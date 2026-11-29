@@ -19,7 +19,7 @@ A 004 não depende de 002 nem de 003; pode vir antes da 003 se a 003 travar.
 
 **Divisão da 005 decidida pelo Diretor em 25/11/2026:** 005a e depois 005b (37 CA passavam da faixa de um ciclo). O teclado na tela fica na 005a, para ela já ser jogável no celular. Os IDs `CA-005-NN` valem nas duas. Ordem: 001 → 004 → 005a → 005b → 002 → 003.
 
-**Homologação antes da 003, decidida pelo Diretor em 29/11/2026:** depois do merge da 002, completar o `release.yml` (build, atestado de proveniência e publicação) e publicar a primeira versão parcial por tag assinada pelo Diretor. Só então a 003. No mesmo dia: a publicação vai para uma URL de homologação (pode ser sub-URL), idealmente temporária e própria de cada versão, sem afetar a URL principal; o trabalho é o item [B-11](../produto/backlog.md), spec 006 enxuta. A hospedagem e a entrada da CSP ([#10](https://github.com/axmbo/sudoku-pwa/issues/10)) se decidem no planejamento.
+**Homologação antes da 003, decidida pelo Diretor em 29/11/2026:** depois do merge da 002, completar o `release.yml` (build, atestado de proveniência e publicação) e publicar a primeira versão parcial por tag assinada pelo Diretor. Só então a 003 (ordem: 001 → 004 → 005a → 005b → 002 → 006 → 003). No mesmo dia: a publicação vai para uma URL de homologação (pode ser sub-URL), idealmente temporária e própria de cada versão, sem afetar a URL principal; o trabalho é o item [B-11](../produto/backlog.md), spec 006 enxuta. A hospedagem e a entrada da CSP ([#10](https://github.com/axmbo/sudoku-pwa/issues/10)) se decidem no planejamento.
 
 ## Estimativa por ciclo
 
@@ -42,6 +42,6 @@ A 004 não depende de 002 nem de 003; pode vir antes da 003 se a 003 travar.
 
 ## Critérios de saída da fase
 
-- As cinco specs `concluída` e arquivadas, com retro de cada ciclo.
+- As specs da fase (001 a 006, a 005 em duas) `concluída` e arquivadas, com retro de cada ciclo.
 - `npm run check` verde; cobertura e mutation score do domínio dentro dos gates de `PROCESSO.md` §6 (mutation ≥ 70% em `src/domain/`; mutante sobrevivente em código novo é major).
 - Erro médio de estimativa de tokens medido nos 5 ciclos (a meta < 30% vale a partir daqui, skill `pdca`).

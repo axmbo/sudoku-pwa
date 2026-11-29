@@ -23,7 +23,7 @@ Fontes: `PROCESSO.md` §8–9; definições de coluna em `docs/process/metricas.
 4. Orquestrador (M-021), em toda retro: some as sessões de topo do período do ciclo (mesmo `jq`, um arquivo por sessão) em linha `orquestrador` de `metrics.csv`, anotando em `obs` o que a janela inclui e o modelo. Desde a v0.12 (M-028) ele roda em `sonnet`; a comparação de base é o ciclo 04 (opus, 1,19M).
 5. Consultas (M-028): uma linha `consulta-NN` por consulta, do log do subagente `consultor` (recorte por tempo; ver `metricas.md`); a retro soma tokens e minutos das consultas e conta quantas foram seguidas, contrariadas ou escaladas.
 6. Sem dado: `n/d`. **Nunca estime o real.**
-7. Piloto M-034 (retro da 003), auditado linha a linha contra a lista de `PROCESSO.md` §1: (a) decisões de faixa 1 e 2 com "antes subiria: sim"; (b) as que o Diretor teria tomado de outro jeito (sem marca, `n/d`); (c) candidatas a faixa 2; (d) reservadas tomadas sem o Diretor. Condição de saída: `melhorias.md`, M-034.
+7. Piloto M-034 (retro da 003), auditado linha a linha contra a lista de `PROCESSO.md` §1: (a) decisões de faixa 1 e 2 com "antes subiria: sim"; (b) as que o Diretor teria tomado de outro jeito (campo `marca`; sem resposta, `n/d`); (c) candidatas a faixa 2; (e) reservadas tomadas sem o Diretor (sem (d): não há consulta nova). Condição de saída: `melhorias.md`, M-034.
 
 Script de apoio (jq), sobre um arquivo e janela de tempo:
 ```bash

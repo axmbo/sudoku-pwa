@@ -4,8 +4,8 @@
 
 - **Fase:** 1 (domínio e primeira UI). Regras vivas: `PROCESSO.md` v0.13 (histórico no [CHANGELOG-processo](process/CHANGELOG-processo.md)). `main` em `e82f180` (28/11/2026 22:10 BRT).
 - **Specs concluídas e arquivadas** (entregas, números e dívidas no RESUMO de cada uma): [001](../specs/_arquivo/001-tabuleiro-conflitos/RESUMO.md), [004](../specs/_arquivo/004-estado-de-jogo/RESUMO.md), [005a](../specs/_arquivo/005a-grade-acessivel/RESUMO.md), [005b](../specs/_arquivo/005b-anotacoes-e-tema/RESUMO.md). Retros dos ciclos 01 a 04 em [process/retro](process/retro/); a próxima revisão estrutural é no ciclo 06. M-023 aprovada, implementação pendente ([#28](https://github.com/axmbo/sudoku-pwa/issues/28)).
-- **Spec ativa: 002 (solver, B-02), planejada em 28/11/2026**, branch `feat/002-solver`, sem issue: [spec](../specs/002-solver/spec.md) (21 CA), [plan](../specs/002-solver/plan.md), [tasks](../specs/002-solver/tasks.md) (T01 a T05; âncora 2,23M e 148 min, sem orquestrador), [notas](../specs/002-solver/notas.md); sem ADR novo. Pilotos: M-024 (skill `implementar` 2.3) e M-028 (orquestrador em `sonnet`, `consultor` em `opus`), comparados na retro com os 1,19M (opus) do ciclo 04; candidata [M-029](process/melhorias.md).
-- **Próximo:** `/analisar 002`.
+- **Spec ativa: 002 (solver, B-02), analisada (ok na r2) em 28/11/2026**, branch `feat/002-solver`, sem issue: [spec](../specs/002-solver/spec.md) (21 CA), [plan](../specs/002-solver/plan.md), [tasks](../specs/002-solver/tasks.md) (T01 a T05; âncora 2,23M e 148 min, sem orquestrador), [análise](../specs/002-solver/analise.md), [notas](../specs/002-solver/notas.md); sem ADR novo. Pilotos: M-024 (skill `implementar` 2.3) e M-028 (orquestrador em `sonnet`, `consultor` em `opus`), comparados na retro com os 1,19M (opus) do ciclo 04; candidata [M-029](process/melhorias.md).
+- **Próximo:** `/implementar 002 T01`.
 
 ## Decisões do Diretor (22/11/2026 a 28/11/2026; as da 005a no RESUMO dela)
 

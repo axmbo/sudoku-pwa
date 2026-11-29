@@ -9,6 +9,13 @@ describe('solve', () => {
       value: { status: 'solved', solution: solutionGrid, effort: 0 },
     });
   });
+
+  it('CA-002-14: grade com 8 linhas é recusada como malformada, sem solução', () => {
+    expect(solve(solutionGrid.slice(0, 8))).toStrictEqual({
+      ok: false,
+      reason: 'malformed-grid',
+    });
+  });
 });
 
 describe('countSolutions', () => {

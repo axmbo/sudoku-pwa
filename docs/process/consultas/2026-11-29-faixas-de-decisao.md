@@ -20,8 +20,6 @@
    6. Qual alternativa você recomenda, e que mudanças de texto exigiria?
 9. **Posição preliminar do Orquestrador:** C (três faixas com teto de 3 consultas de faixa 2 por spec).
 
-## Parecer (Consultor, gravado pelo Orquestrador)
-
 ## Parecer (Consultor)
 
 1. **Problema analisado:** a M-034 (`docs/process/melhorias.md:259-284`) deve reduzir as interrupções ao Diretor sem que uma decisão reservada, cara de desfazer ou de preferência dele seja tomada sem ele. Avaliei os critérios, a lista reservada, a regra de concordância, os conflitos, o piloto e os exemplos.

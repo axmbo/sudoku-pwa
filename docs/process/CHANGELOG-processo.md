@@ -9,6 +9,7 @@ Aprovado pelo Diretor (M-034, alternativa B, [melhorias.md](melhorias.md); [cons
 - `PROCESSO.md` §1: bloco "Faixas de decisão" (faixas 1 e 3, faixa 2 só marcada, lista reservada, autorização permanente P1, critérios, registro e conferência); §3: `docs/process/decisoes.md`.
 - `CLAUDE.md` regra 8 aponta para as faixas. Skills `prosseguir`, `retomar`, `revisao`, `pdca` e `retro` e agente `revisor`: ponteiros, conferência e medidas.
 - Sem gatilho G5: skill `consulta`, template e agente `consultor` inalterados. P2 e P3 não aprovadas até aqui.
+- Correções da revisão do PR #39 (aprovadas pelo Diretor): na faixa 2 o Orquestrador decide e registra; campo `marca`; o que não casar com os critérios vai para a faixa 3; P1 independe do piloto; skill `implementar` repassa a regra de comando longo e cita a exceção da M-031.
 
 ## v0.14 — 29/11/2026
 
@@ -17,7 +18,7 @@ Aprovado pelo Diretor na retro do ciclo 05 (M-029, M-031 e M-032, [melhorias.md]
 - Skill `implementar`, passo 4: comando longo em `run_in_background`, sem laço `while pgrep -f` (M-029); parada de tarefa com escopo novo reabre estimativa e agentes, e medição acima de 5 min roda com o Orquestrador (M-031).
 - Skill `pdca`, "Estimar": base pela mediana do real da mesma camada, âncoras de domínio e de fechamento, vazão de 0,6M tokens/h (M-032).
 - Piloto M-024 descartado: sai da skill `implementar` 2.3; volta a valer um contexto por agente por tarefa (M-004).
-- M-028 mantida, com nova medição na spec 003; M-030 mantida. Sem mudança de regra.
+- M-028 mantida, com nova medição na spec 003; M-030 mantida; M-033 decidida (TTL de 5 min mantido). Sem mudança de regra.
 
 ## v0.13 — 28/11/2026
 

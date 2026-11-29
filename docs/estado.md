@@ -27,7 +27,7 @@ Decisões 9 a 12 (spec 004): [RESUMO da 004](../specs/_arquivo/004-estado-de-jog
 17. R8 acima de 500 ms (29/11/2026): acelerar o passo da busca sem mudar ordem, respostas nem esforço; não chegando à meta, aceitar o número, sem reforçar a poda.
 18. Homologação (29/11/2026): depois do merge da 002 e antes da 003, completar o `release.yml` e publicar uma versão parcial por tag assinada ([plano](process/plano-fase-1.md)); CSP (#10) se decide no planejamento.
 19. Retro do ciclo 05 (29/11/2026): aprovadas M-029, M-031 e M-032; M-024 descartada; M-028 e M-030 mantidas (v0.14); M-033 na alternativa A (TTL de 5 min, medir de novo na 003).
-20. Homologação não usa a URL principal (29/11/2026): endereço separado, idealmente temporário e próprio de cada versão; hospedagem a decidir (ajusta o "deploy no Pages" da decisão 18).
+20. Homologação (29/11/2026): não usa a URL principal; pode ser uma sub-URL, desde que publicar a homologação não afete a URL principal; idealmente temporária e própria de cada versão; hospedagem a decidir no planejamento (ajusta o "deploy no Pages" da decisão 18).
 
 ## Pendências do Diretor
 

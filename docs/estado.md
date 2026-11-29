@@ -29,7 +29,7 @@ Decisões 9 a 12 (spec 004): [RESUMO da 004](../specs/_arquivo/004-estado-de-jog
 19. Retro do ciclo 05 (29/11/2026): aprovadas M-029, M-031 e M-032; M-024 descartada; M-028 e M-030 mantidas (v0.14); M-033 na alternativa A (TTL de 5 min, medir de novo na 003).
 20. Homologação (29/11/2026): não usa a URL principal; pode ser uma sub-URL, desde que publicar a homologação não afete a URL principal; idealmente temporária e própria de cada versão; hospedagem a decidir no planejamento (ajusta o "deploy no Pages" da decisão 18).
 21. Homologação conduzida por SDD (29/11/2026): item B-11 no backlog e spec 006 enxuta.
-22. M-034 (29/11/2026): alternativa B aprovada, em piloto na spec 003 (v0.15); autorizações permanentes P2 e P3 aprovadas no mesmo dia (v0.16; [melhorias](process/melhorias.md)).
+22. M-034 (29/11/2026): alternativa B aprovada, em piloto na spec 003 (v0.15); autorizações permanentes P2 (inclusive na retro) e P3 aprovadas no mesmo dia (v0.16; [melhorias](process/melhorias.md)).
 
 ## Pendências do Diretor
 

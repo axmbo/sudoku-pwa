@@ -49,7 +49,7 @@ Em cada ponto da busca:
 2. Escolhe a **restrição com menos opções**, examinando em ordem fixa: (a) cada célula vazia, índice 0 a 80, cujas opções são os dígitos admitidos; (b) cada unidade na ordem de `ALL_UNITS`, dígitos 1 a 9 ausentes nela, cujas opções são as células vazias da unidade que admitem o dígito. Empate: vale a primeira examinada (só troca por contagem estritamente menor).
 3. Tenta as opções em ordem crescente (dígito ou índice) e retrocede. Zero opções é beco sem saída.
 
-A T02 implementa só (a); a T04 acrescenta (b), guiada por teste vermelho. Representação interna livre (máscaras de bits são o esperado). Profundidade máxima de 81, sem risco de pilha.
+A T02 implementa só (a), em `solve`; a T03 liga `countSolutions`, ainda sem (b); a T04 acrescenta (b), guiada por teste vermelho. Representação interna livre (máscaras de bits são o esperado). Profundidade máxima de 81, sem risco de pilha.
 
 Não se recomenda parar o exame ao achar contagem zero: não muda nada observável e cria mutante equivalente.
 
@@ -67,7 +67,7 @@ Consequências testáveis: grade completa ⇒ 0; beco visível já na entrada �
 
 ## Grades de referência
 
-**Quando nascem:** `reference-grids.ts` é criado na T05. Nas T01 a T04, só entram as fixtures de `grid.ts` e `puzzle.ts`, R2, R5, R6, R7 e variantes com prova em comentário, como **texto no próprio teste**; R3, R4, R8, R9 e R10 não são usadas. Na T05, a `eng-testes` pode passar esses testes a importar R5 a R7 do arquivo, sem mudar asserção. A ordem das tarefas não muda: tetos e respostas registradas dependem da busca completa (T04).
+**Quando nascem:** `reference-grids.ts` é criado na T05. Nas T01 a T04, só entram as fixtures de `grid.ts` e `puzzle.ts`, R1, R2, R5, R6, R7 e variantes com prova em comentário, como **texto no próprio teste**; R3, R4, R8, R9 e R10 não são usadas. A ordem das tarefas não muda: tetos e respostas registradas dependem da busca completa (T04).
 
 Ficam em `__arbitraries__/reference-grids.ts` (o hook do `dev` bloqueia o diretório: ele não afrouxa teto). Cada entrada tem `id`, grade em texto de 81 caracteres (`.` = vazio), `source`, resposta registrada (`status` e `solution`; `count`) e, por operação, `measured` e `ceiling`.
 
@@ -89,7 +89,8 @@ Solução de R2 (linhas): `534678912 672195348 198342567 859761423 426853791 713
 - **Oráculo independente** (`oracle.ts`): backtracking pela célula vazia com menos candidatos, laços explícitos sobre as vizinhas, corte em 2, sem importar código de produção. Tem testes próprios em R5, R6, R7, na grade de 4 soluções (T03) e numa completa.
 - **Tempo do oráculo em R3 e R4** (não confirmado): limite de **10 s** por grade, medido na T05 com a suíte inteira (`--reporter=verbose`) e registrado em `notas.md`. O timeout do teste é 30 s, folga de 3x para a suíte em paralelo; o limite de 10 s é critério de medição, não asserção.
 - **Regra de parada:** acima de 10 s, a T05 para e leva ao Orquestrador (trocar a grade ou o oráculo). Não se passa a confiar a unicidade à fonte sem essa decisão.
-- **Sob Stryker:** R3 e R4 não rodam (`describe` "grades de referência" fora da mutação) e o limite de 10 s não se aplica; os testes pequenos de `oracle.test.ts` rodam, com os 120 s da config.- Se uma grade não tiver a propriedade declarada (transcrição errada), troca-se a grade por outra com fonte, com registro em `notas.md`; nunca se ajusta a propriedade.
+- **Sob Stryker:** R3 e R4 não rodam (`describe` "grades de referência" fora da mutação) e o limite de 10 s não se aplica; os testes pequenos de `oracle.test.ts` rodam, com os 120 s da config.
+- Se uma grade não tiver a propriedade declarada (transcrição errada), troca-se a grade por outra com fonte, com registro em `notas.md`; nunca se ajusta a propriedade.
 - Solução registrada de R1, R3, R4 e R10: saída do solver, aceita só depois de passar no validador independente.
 
 ## Tetos de esforço (decisão do autor 5)
@@ -144,7 +145,7 @@ Arquivos: `solver.test.ts` (exemplos rápidos e valores exatos), `solver.prop.te
 - Testes que matam mutante usam grades de poucas vazias ou com prova à mão: mutante que torna a busca exponencial vira timeout, e o custo do timeout cresce com o tempo dos testes.
 - Propriedades já limitadas a 10 rodadas por `tests/stryker.setup.ts`.
 - Atenção: os testes do solver cobrem `flattenGrid`, `findConflicts` e `unitCells`, o que acrescenta testes aos mutantes desses arquivos.
-- Na T02 a T04, iterar com `stryker run --mutate src/domain/solver.ts`; na T05, rodada completa local antes do PR, com tempo em `notas.md`. Referência medida: 22 min local e 17m44s no CI (25/11/2026, 004); número atual: n/d. Proposta: acima de 40 min (limite do job: 60), parar e levar ao Diretor.
+- Na T02 a T04, iterar com `stryker run --mutate src/domain/solver.ts`; na T05, depois do commit do `dev` com o `testNamePattern`, a `eng-testes` faz a rodada completa local antes do PR (`npm run test:mut -- --force`, para o incremental não subestimar o tempo), com tempo em `notas.md`. Referência medida: 22 min local e 17m44s no CI (25/11/2026, 004); número atual: n/d. Proposta: acima de 40 min (limite do job: 60), parar e levar ao Diretor.
 
 ## Orçamento de performance
 

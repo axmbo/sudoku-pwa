@@ -2,6 +2,15 @@
 
 Toda mudança aprovada em regra (`PROCESSO.md`, `CLAUDE.md`, constituição, skills, agentes) entra aqui com versão. Mudanças vêm de candidatas aprovadas em [melhorias.md](melhorias.md).
 
+## v0.14 — 29/11/2026
+
+Aprovado pelo Diretor na retro do ciclo 05 (M-029, M-031 e M-032, [melhorias.md](melhorias.md)):
+
+- Skill `implementar`, passo 4: comando longo em `run_in_background`, sem laço `while pgrep -f` (M-029); parada de tarefa com escopo novo reabre estimativa e agentes, e medição acima de 5 min roda com o Orquestrador (M-031).
+- Skill `pdca`, "Estimar": base pela mediana do real da mesma camada, âncoras de domínio e de fechamento, vazão de 0,6M tokens/h (M-032).
+- Piloto M-024 descartado: sai da skill `implementar` 2.3; volta a valer um contexto por agente por tarefa (M-004).
+- M-028 mantida, com nova medição na spec 003; M-030 mantida. Sem mudança de regra.
+
 ## v0.13 — 28/11/2026
 
 Aprovado pelo Diretor (M-030, [melhorias.md](melhorias.md)):

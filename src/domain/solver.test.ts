@@ -307,6 +307,31 @@ describe('countSolutions', () => {
     });
   });
 
+  it('CA-002-12: grade com quatro soluções tem duas ou mais e para na segunda, com esforço 12', () => {
+    // R2 sem dois retângulos independentes: (3,5), (3,8), (4,5) e (4,8), que trocam 1 e 3, e
+    // (6,3), (6,8), (7,3) e (7,8), que trocam 4 e 5. São 2 x 2 = 4 soluções.
+    // Cada retângulo custa 1 escolha e 3 forçadas por ramo. Até a 2ª solução: 4 do primeiro e
+    // 4 + 4 dos dois ramos do segundo, 12 passos; sem o corte, o dobro, 24.
+    // Igual com a poda: todo (unidade, dígito) ausente tem 2 posições enquanto o mínimo por
+    // célula é 2, e ao menos 1 quando o mínimo é 1; nunca estritamente menos que o mínimo.
+    const input = gridFromLines(
+      '534678912',
+      '672195348',
+      '198342567',
+      '85976.42.',
+      '42685.79.',
+      '713924856',
+      '961.3728.',
+      '287.1963.',
+      '345286179',
+    );
+
+    expect(countSolutions(input)).toStrictEqual({
+      ok: true,
+      value: { count: 'two-or-more', effort: 12 },
+    });
+  });
+
   it('CA-002-14: grade com 8 linhas é recusada como malformada, sem contagem', () => {
     expect(countSolutions(solutionGrid.slice(0, 8))).toStrictEqual({
       ok: false,

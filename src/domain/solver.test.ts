@@ -338,6 +338,31 @@ describe('countSolutions', () => {
     });
   });
 
+  it('CA-002-12: o corte vale no ramo que ainda teria outra solução, com esforço 14', () => {
+    // Três soluções. Vazias: (5,3), (5,5), (6,3), (6,8), (7,3), (7,5) e (7,8).
+    // Com o 4 em (5,3), 6 forçadas e 1 solução: 7 passos. Com o 9: (5,5), (7,5), o 4 em (6,3)
+    // e 3 forçadas dão a 2ª solução, mais 7 passos; o 5 em (6,3), que daria a 3ª, não é
+    // tentado. Se o ramo buscasse mais de uma solução, seriam 18.
+    // Igual com a poda: nos dois nós de escolha, (5,3) e (6,3), todo (unidade, dígito) ausente
+    // tem 2 ou mais posições; nos demais o mínimo por célula é 1 e há ao menos 1.
+    const input = gridFromLines(
+      '534678912',
+      '672195348',
+      '198342567',
+      '859761423',
+      '426853791',
+      '713.2.856',
+      '961.3728.',
+      '287.1.63.',
+      '345286179',
+    );
+
+    expect(countSolutions(input)).toStrictEqual({
+      ok: true,
+      value: { count: 'two-or-more', effort: 14 },
+    });
+  });
+
   it('CA-002-11: grade com exatamente duas soluções tem duas ou mais, com esforço 8', () => {
     // R5: cada uma das 2 soluções custa 1 escolha e 3 forçadas. A poda não muda o valor.
     expect(countSolutions(r5Grid)).toStrictEqual({

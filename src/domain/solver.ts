@@ -50,22 +50,37 @@ function mostConstrainedCell(values: readonly (Digit | null)[]) {
     .at(0);
 }
 
-/** Devolve uma solução da grade de entrada; por ora, sem retrocesso. */
+/**
+ * Completa `values` no lugar, tentando os candidatos em ordem crescente e retrocedendo; sem
+ * solução, `values` volta ao que era. `effort` conta as colocações, inclusive as desfeitas.
+ */
+function search(values: (Digit | null)[]): { found: boolean; effort: number } {
+  const next = mostConstrainedCell(values);
+  if (next === undefined) {
+    return { found: true, effort: 0 };
+  }
+  let effort = 0;
+  for (const digit of next.options) {
+    values[next.cell] = digit;
+    const branch = search(values);
+    effort += 1 + branch.effort;
+    if (branch.found) {
+      return { found: true, effort };
+    }
+  }
+  values[next.cell] = null;
+  return { found: false, effort };
+}
+
+/** Devolve uma solução da grade de entrada; com várias, sempre a mesma. */
 export function solve(input: unknown): Result<SolveOutcome, SolverRefusal> {
   const grid = readGrid(input);
   if (!grid.ok) {
     return grid;
   }
   const values = [...grid.value];
-  let effort = 0;
-  let next = mostConstrainedCell(values);
-  while (next?.options[0] !== undefined) {
-    values[next.cell] = next.options[0];
-    effort += 1;
-    next = mostConstrainedCell(values);
-  }
-  // Sobrou vazia: ela não admite dígito.
-  if (next !== undefined) {
+  const { found, effort } = search(values);
+  if (!found) {
     return { ok: true, value: Object.freeze({ status: 'unsolvable', effort }) };
   }
   const solution: Grid = Object.freeze(

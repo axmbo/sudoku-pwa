@@ -327,6 +327,103 @@ describe('solve', () => {
     });
   });
 
+  it('CA-002-20: no empate com um dígito de dois lugares, vale a célula com dois candidatos', () => {
+    // R2 sem as colunas 3 a 5 das linhas 0, 3 e 8; mais de uma solução. Candidatos: (0,3) 67;
+    // (0,4) 678; (0,5) 68; (3,3) 67; (3,4) 67; (3,5) 16; (8,3) 26; (8,4) 68; (8,5) 68.
+    // Com um só lugar: o 1 em (3,5) e o 2 em (8,3). Depois deles, o mínimo é 2, tanto por
+    // célula quanto por unidade (o 7 na linha 0, por exemplo): vale a célula (0,3), com o 6, e o
+    // resto é forçado. É a R2: 9 passos. A unidade primeiro poria o 7 em (0,3).
+    const input = gridFromLines(
+      '534...912',
+      '672195348',
+      '198342567',
+      '859...423',
+      '426853791',
+      '713924856',
+      '961537284',
+      '287419635',
+      '345...179',
+    );
+
+    expect(solve(input)).toStrictEqual({
+      ok: true,
+      value: { status: 'solved', solution: r2Grid, effort: 9 },
+    });
+  });
+
+  it('CA-002-20: entre unidades empatadas, vêm as linhas, depois as colunas e os blocos', () => {
+    // Variante da R2 com mais de uma solução e 36 vazias (linha: colunas): 0: 245; 1: 1678;
+    // 2: 2348; 3: 3468; 4: 056; 5: 02568; 6: 4578; 7: 1237; 8: 01457.
+    // Na raiz, o mínimo por célula é 3, e há linhas, colunas e blocos com um dígito de 2
+    // lugares. Vêm as linhas: o 6 da linha 3, em (3,4). No 5º passo nenhuma linha tem menos de
+    // 3, e a coluna 2 (o 3, em (5,2)) vem antes do bloco 1. Seguem, com 2 candidatos, o 4 em
+    // (4,0), o 7 em (0,5), o 4 em (0,2), o 7 em (1,1), o 3 em (1,6) e o 3 em (2,3); o resto é
+    // forçado: 36 passos, sem retrocesso. Outra ordem das unidades acaba noutra solução.
+    const input = gridFromLines(
+      '53.6..912',
+      '6.2195...',
+      '19...256.',
+      '859..1.2.',
+      '.2685..91',
+      '.1.92..5.',
+      '9615..2..',
+      '2...196.5',
+      '..52..1.9',
+    );
+    const solution = gridFromLines(
+      '534687912',
+      '672195348',
+      '198342567',
+      '859761423',
+      '426853791',
+      '713924856',
+      '961538274',
+      '287419635',
+      '345276189',
+    );
+
+    expect(solve(input)).toStrictEqual({
+      ok: true,
+      value: { status: 'solved', solution, effort: 36 },
+    });
+  });
+
+  it('CA-002-20: na mesma unidade, entre dígitos empatados, vale o menor', () => {
+    // Variante da R2 com mais de uma solução e 34 vazias (linha: colunas): 0: 12345; 1: 167;
+    // 2: 478; 3: 3468; 4: 056; 5: 0258; 6: 158; 7: 2367; 8: 01457.
+    // Na raiz, o mínimo por célula é 3 e a linha 0 tem dois dígitos com 2 lugares: o 3, em
+    // (0,1) e (0,2), e o 8, em (0,4) e (0,5). Vem o 3, em (0,1). Seguem, com 2 candidatos, o 4
+    // em (0,2), o 6 em (0,3), o 7 em (0,4) e o 3 em (4,0); o resto é forçado: 34 passos, sem
+    // retrocesso. Começar pelo 8 acaba noutra solução.
+    const input = gridFromLines(
+      '5.....912',
+      '6.2195..8',
+      '1983.25..',
+      '859..1.2.',
+      '.2685..91',
+      '.1.92.85.',
+      '9.153.28.',
+      '28..19..5',
+      '..52..1.9',
+    );
+    const solution = gridFromLines(
+      '534678912',
+      '672195348',
+      '198342567',
+      '859761423',
+      '326854791',
+      '417923856',
+      '961537284',
+      '283419675',
+      '745286139',
+    );
+
+    expect(solve(input)).toStrictEqual({
+      ok: true,
+      value: { status: 'solved', solution, effort: 34 },
+    });
+  });
+
   it('CA-002-14: grade com 8 linhas é recusada como malformada, sem solução', () => {
     expect(solve(solutionGrid.slice(0, 8))).toStrictEqual({
       ok: false,

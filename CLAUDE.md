@@ -15,7 +15,7 @@ Carregado em toda sessão e em todo subagente próprio. Limite: 80 linhas. Detal
 2. **Ponteiros, não conteúdo.** Ao delegar, passe caminhos e seções, nunca arquivos colados.
 3. **Saída em arquivo, retorno curto.** Subagente grava em arquivo e devolve ≤ 15 linhas: o que fez, onde gravou, pendências, tokens/tempo se houver.
 4. **Revisão só do diff.**
-5. **Modelo certo.** `sonnet` por padrão; `opus` só com justificativa escrita; `haiku` para o mecânico.
+5. **Modelo certo.** `sonnet` por padrão, inclusive o Orquestrador; `opus` no `consultor`, por gatilho da skill `consulta`, ou com justificativa escrita; `haiku` para o mecânico.
 6. **Um item de backlog por ciclo**, com commit ao final.
 7. **Nunca invente métricas.** Sem número real, `n/d` (ver `docs/process/metricas.md`).
 8. **Pare e pergunte** quando a decisão for cara de desfazer e puder ir para mais de um lado.

@@ -20,7 +20,8 @@ Fontes: `PROCESSO.md` §8–9; definições de coluna em `docs/process/metricas.
 1. Recorte o log `~/.claude/projects/<projeto>/<sessão>.jsonl` do commit anterior ao commit da tarefa.
 2. Some `message.usage` deduplicando por `message.id`; subagentes em `<sessão>/subagents/agent-<id>.jsonl`, em linha própria.
 3. `tokens_real = in + cache_write + out`; `cache_read_real` à parte; `usd_real` = `n/d`.
-4. Orquestrador (M-021), em toda retro: some as sessões de topo do período do ciclo (mesmo `jq`, um arquivo por sessão) em linha `orquestrador` de `metrics.csv`, anotando em `obs` o que a janela inclui. Trocar o modelo do orquestrador só depois de 2 ciclos medidos, por decisão do Diretor.
+4. Orquestrador (M-021), em toda retro: some as sessões de topo do período do ciclo (mesmo `jq`, um arquivo por sessão) em linha `orquestrador` de `metrics.csv`, anotando em `obs` o que a janela inclui e o modelo. Desde a v0.12 (M-028) ele roda em `sonnet`; a comparação de base é o ciclo 04 (opus, 1,19M).
+4b. Consultas (M-028): uma linha `consulta-NN` por consulta, do log do subagente `consultor`; a retro soma tokens e minutos das consultas e conta quantas foram seguidas, contrariadas ou escaladas.
 5. Sem dado: `n/d`. **Nunca estime o real.**
 
 Script de apoio (jq), sobre um arquivo e janela de tempo:

@@ -2,6 +2,16 @@
 
 Toda mudança aprovada em regra (`PROCESSO.md`, `CLAUDE.md`, constituição, skills, agentes) entra aqui com versão. Mudanças vêm de candidatas aprovadas em [melhorias.md](melhorias.md).
 
+## v0.12 — 28/11/2026
+
+Aprovado pelo Diretor (M-028, [melhorias.md](melhorias.md); M-021 alternativa B):
+
+- Papel novo `consultor` (`.claude/agents/consultor.md`): `opus`, `effort: high`, só leitura, contexto próprio, só consultivo. Teste estático `tests/repo/consultor.test.ts` garante modelo, esforço e ferramentas.
+- `PROCESSO.md` §1: escalonamento ao consultor (gatilhos G1 a G4, autoridade, fronteiras com `arquiteto` e `revisor`, uma rodada de esclarecimento); modelos com o orquestrador em `sonnet`. §3: `consulta-NN.md`. §5: G1 na 3ª rodada da revisão.
+- Skill nova `consulta` e template `specs/_templates/consulta.md` (dossiê, parecer, decisão).
+- Gatilhos nas skills `revisar` (G1), `implementar` (G2, G3), `analisar` (G3) e `planejar` (G4); skills `pdca` e `retro` medem e avaliam as consultas.
+- `CLAUDE.md` regra 5 e `.claude/settings.json` (`model: sonnet` para a sessão principal).
+
 ## v0.11 — 28/11/2026
 
 Aprovado pelo Diretor na retro do ciclo 04 ([ciclo-04](retro/ciclo-04.md), [melhorias.md](melhorias.md)):

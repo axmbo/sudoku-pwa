@@ -27,6 +27,38 @@ Feita por subagente contra a doc atual (sub-agents, model-config, hooks, permiss
 | 12 | Precedência do modelo do subagente: parâmetro `model` da ferramenta Agent › frontmatter › `CLAUDE_CODE_SUBAGENT_MODEL` › modelo da sessão. Na sessão: `/model` › `--model` › `ANTHROPIC_MODEL` › `model` do settings. `opus` resolve para o Opus mais recente na API da Anthropic. (sub-agents, model-config) | O Orquestrador não passa `model` ao acionar o `consultor`; `model: sonnet` no settings do projeto, com o `/model` como saída. |
 | 13 | Existe `/advisor <modelo>` (experimental): consulta server-side que recebe a conversa inteira e é herdada pelos subagentes. Existe `opusplan`. (advisor, model-config) | Avaliados e não adotados (M-028, alternativas B e C). |
 
+## Conferência de 29/11/2026 (spec 006, regras de Bash em `permissions.deny`)
+
+Feita contra a doc atual (permissions), que já cita versões até a 2.1.326; o comportamento na 2.1.278 é validado no passo manual da T01, em sessão nova.
+
+| # | Fato confirmado (página) | Decisão para o projeto |
+|---|---|---|
+| 14 | Em `Bash(padrão)`, `*` vale qualquer texto, inclusive espaços, em qualquer posição. Um ` *` final também casa o comando sem argumento, só quando é o único curinga. O sufixo `:*` equivale a ` *` e só vale no fim. Sem `*`, casa o comando exato. (permissions) | `tests/repo/agent-guards.test.ts` aplica essa semântica às regras, sem executar comando. |
+| 15 | Regra de `deny` vale para qualquer subcomando de comando composto (`&&`, `\|\|`, `;`, `\|`, `\|&`, `&`, quebra de linha), inclusive em subshell, substituição e corpo de laço. Os invólucros `timeout`, `time`, `nice`, `nohup`, `stdbuf`, `command`, `builtin`, `noglob`, o `xargs` sem flag e atribuições de variável no início são ignorados na comparação. (permissions) | Não há regra à parte para essas formas. |
+| 16 | A regra compara o texto do comando como foi escrito; a mesma ação escrita de outro jeito passa, e a doc diz que isso não é fronteira de segurança (para isso, sandbox ou hook `PreToolUse`). A doc não prevê remoção de aspas. (permissions) | As travas só barram a forma que o agente costuma escrever. |
+
+### O que as travas não pegam
+
+Conferido pela semântica dos itens 14 a 16 aplicada ao texto, não pela execução dos comandos.
+
+- **Outra forma de chamar:** `git -C . push`, caminho absoluto do binário, `sh -c`, script em arquivo, `curl` com o token e edição do próprio `settings.json`.
+- **Flag entre as palavras do subcomando:** `gh pr -R o/r merge 41`, `gh run -R o/r rerun 123`.
+- **Aspas:** `git push origin "v0.1.0"` (também com aspas simples, e `":v0.1.0"`) e `-X "DELETE"`. `refs/tags/` e `gh-pages` seguem barrados entre aspas.
+- **Destino no refspec:** `git push origin HEAD:v0.1.0` e `+HEAD:v0.1.0`.
+- **Tag sem nada no comando:** com `push.followTags` na configuração do Git, um push comum leva tags anotadas.
+- **Método em `gh api`:** minúsculas, `-X=POST` e flags agrupadas (`-iXPOST`).
+- **Campo em `gh api`:** flag depois de endpoint sem `repos/` nem `user/` (`orgs/...`, `users/...`, `gists`); e outra flag antes da flag de campo, com o endpoint depois (`gh api --silent -f title=x repos/o/r/issues`).
+- **GraphQL:** consulta lida de arquivo (`@arquivo`).
+- **Fora das regras:** `gh run cancel` e `delete`, `gh workflow enable` e `disable`, `gh secret set`, `gh variable set`, `gh repo edit` e `delete`, `gh pr review --approve`.
+
+### O que as travas barram a mais
+
+- `git push * v*`: push de branch cujo nome comece com `v` (a convenção `<tipo>/slug` evita).
+- `git push *gh-pages*`: push de branch com `gh-pages` no nome.
+- Leitura GraphQL: `graphql` precisa vir antes das flags (`gh api -f query=... graphql` é barrado), e consulta com a palavra `mutation`, mesmo em `mutationType`, é barrada.
+- Leitura com `-X GET -f` em `repos/` (use parâmetros na URL) e resposta em thread de review por `gh api`, mesmo aprovada: `allow` não abre exceção em `deny` (item 6).
+- Reexecutar CI, disparar workflow e `gh release` ficam com o Diretor (decisão de 29/11/2026).
+
 ## Ressalvas
 
 - O subagente leu só os primeiros 100 mil caracteres das páginas de hooks e skills. Se um detalhe de 4 ou 5 falhar na prática, o comportamento observado prevalece e esta tabela é corrigida.

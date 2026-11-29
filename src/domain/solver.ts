@@ -30,26 +30,20 @@ function readGrid(input: unknown): Result<readonly (Digit | null)[], SolverRefus
 
 const DIGITS: readonly Digit[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-interface Tables {
-  /** Os índices das células de cada uma das 27 unidades. */
-  readonly units: readonly (readonly number[])[];
-  /** Por célula, os 27 índices (com repetição, e ela mesma) da sua linha, coluna e bloco. */
-  readonly cellUnits: readonly (readonly number[])[];
+/** Os índices das células de cada uma das 27 unidades, montados a cada pedido (plano 002). */
+type Units = readonly (readonly number[])[];
+
+/**
+ * Máscara dos dígitos presentes nas células em `indexes`: o bit `d` representa o dígito `d`. A
+ * célula vazia marca o bit 0, que nenhum dígito usa.
+ */
+function usedMask(values: readonly (Digit | null)[], indexes: readonly number[]): number {
+  return indexes.reduce((mask, i) => mask | (1 << (values[i] ?? 0)), 0);
 }
 
-/** Montadas a cada pedido, sem tabela calculada no nível do módulo (plano 002). */
-function buildTables(): Tables {
-  const units = ALL_UNITS.map(unitCells);
-  const cellUnits = Array.from({ length: 81 }, (_, cell) =>
-    units.filter((cells) => cells.includes(cell)).flat(),
-  );
-  return { units, cellUnits };
-}
-
-/** Dígitos ausentes das células em `indexes`, em ordem crescente. */
-function candidates(values: readonly (Digit | null)[], indexes: readonly number[]): Digit[] {
-  const used = new Set(indexes.map((i) => values[i]));
-  return DIGITS.filter((digit) => !used.has(digit));
+/** Os dígitos cujo bit está em `mask`, em ordem crescente. */
+function digitsIn(mask: number): Digit[] {
+  return DIGITS.filter((digit) => mask & (1 << digit));
 }
 
 /** Uma tentativa da busca: um dígito numa célula vazia. */
@@ -65,22 +59,36 @@ interface Placement {
  */
 function tightestConstraint(
   values: readonly (Digit | null)[],
-  { units, cellUnits }: Tables,
+  units: Units,
 ): Placement[] | undefined {
-  /** Os candidatos de cada vazia, calculados uma vez por nó; `undefined` na preenchida. */
-  const options = cellUnits.map((indexes, cell) =>
-    values[cell] === null ? candidates(values, indexes) : undefined,
-  );
-  const byCell = options.flatMap((digits, cell) =>
-    digits === undefined ? [] : [digits.map((digit) => ({ cell, digit }))],
-  );
-  const byDigit = units.flatMap((unit) =>
-    candidates(values, unit).map((digit) =>
-      unit.filter((cell) => options[cell]?.includes(digit)).map((cell) => ({ cell, digit })),
-    ),
-  );
-  // A ordenação é estável: o empate fica com a restrição que vem antes.
-  return [...byCell, ...byDigit].sort((a, b) => a.length - b.length).at(0);
+  const usedByUnit = units.map((cells) => ({ cells, used: usedMask(values, cells) }));
+  /** Por célula, a máscara dos dígitos que ela admite; zero na preenchida. */
+  const open = values.map((value) => (value === null ? ~0 : 0));
+  for (const { cells, used } of usedByUnit) {
+    for (const cell of cells) {
+      // `Number` só satisfaz o tipo do índice: `cell` está sempre em `open`.
+      open[cell] = Number(open[cell]) & ~used;
+    }
+  }
+  let tightest: Placement[] | undefined;
+  const examine = (options: Placement[]): void => {
+    // Só troca por contagem estritamente menor: no empate, fica a primeira examinada.
+    if (tightest === undefined || options.length < tightest.length) {
+      tightest = options;
+    }
+  };
+  open.forEach((mask, cell) => {
+    if (values[cell] === null) {
+      examine(digitsIn(mask).map((digit) => ({ cell, digit })));
+    }
+  });
+  usedByUnit.forEach(({ cells, used }) => {
+    digitsIn(~used).forEach((digit) => {
+      const places = cells.filter((cell) => Number(open[cell]) & (1 << digit));
+      examine(places.map((cell) => ({ cell, digit })));
+    });
+  });
+  return tightest;
 }
 
 /**
@@ -90,10 +98,10 @@ function tightestConstraint(
  */
 function search(
   values: (Digit | null)[],
-  tables: Tables,
+  units: Units,
   limit: number,
 ): { found: number; effort: number } {
-  const next = tightestConstraint(values, tables);
+  const next = tightestConstraint(values, units);
   if (next === undefined) {
     return { found: 1, effort: 0 };
   }
@@ -101,7 +109,7 @@ function search(
   let effort = 0;
   for (const { cell, digit } of next) {
     values[cell] = digit;
-    const branch = search(values, tables, limit - found);
+    const branch = search(values, units, limit - found);
     found += branch.found;
     effort += 1 + branch.effort;
     if (found === limit) {
@@ -119,7 +127,7 @@ export function solve(input: unknown): Result<SolveOutcome, SolverRefusal> {
     return grid;
   }
   const values = [...grid.value];
-  const { found, effort } = search(values, buildTables(), 1);
+  const { found, effort } = search(values, ALL_UNITS.map(unitCells), 1);
   if (found === 0) {
     return { ok: true, value: Object.freeze({ status: 'unsolvable', effort }) };
   }
@@ -135,7 +143,7 @@ export function countSolutions(input: unknown): Result<CountOutcome, SolverRefus
   if (!grid.ok) {
     return grid;
   }
-  const { found, effort } = search([...grid.value], buildTables(), 2);
+  const { found, effort } = search([...grid.value], ALL_UNITS.map(unitCells), 2);
   const count = found === 0 ? 'none' : found === 1 ? 'one' : 'two-or-more';
   return { ok: true, value: Object.freeze({ count, effort }) };
 }

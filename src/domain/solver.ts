@@ -91,11 +91,12 @@ export function solve(input: unknown): Result<SolveOutcome, SolverRefusal> {
   return { ok: true, value: Object.freeze({ status: 'solved', solution, effort }) };
 }
 
-/** Conta as soluções da grade de entrada, com corte em 2; por ora, só trata a grade já completa. */
+/** Conta as soluções da grade de entrada; por ora, para na primeira e só distingue nenhuma de uma. */
 export function countSolutions(input: unknown): Result<CountOutcome, SolverRefusal> {
   const grid = readGrid(input);
   if (!grid.ok) {
     return grid;
   }
-  return { ok: true, value: Object.freeze({ count: 'one', effort: 0 }) };
+  const { found, effort } = search([...grid.value]);
+  return { ok: true, value: Object.freeze({ count: found ? 'one' : 'none', effort }) };
 }

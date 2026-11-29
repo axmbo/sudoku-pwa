@@ -7,7 +7,19 @@ export type SolveOutcome =
   | { readonly status: 'solved'; readonly solution: Grid; readonly effort: number }
   | { readonly status: 'unsolvable'; readonly effort: number };
 
+export type SolutionCount = 'none' | 'one' | 'two-or-more';
+export interface CountOutcome {
+  readonly count: SolutionCount;
+  readonly effort: number; // passos de busca, inteiro >= 0
+}
+
 /** Devolve uma solução da grade de entrada; por ora, só trata a grade já completa. */
 export function solve(input: unknown): Result<SolveOutcome, SolverRefusal> {
   return { ok: true, value: { status: 'solved', solution: input as Grid, effort: 0 } };
+}
+
+/** Conta as soluções da grade de entrada, com corte em 2; por ora, só trata a grade já completa. */
+export function countSolutions(input: unknown): Result<CountOutcome, SolverRefusal> {
+  void input; // provisório: a entrada passa a ser lida no próximo ciclo
+  return { ok: true, value: { count: 'one', effort: 0 } };
 }

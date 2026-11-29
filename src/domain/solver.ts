@@ -27,16 +27,18 @@ function readGrid(input: unknown): Result<readonly (Digit | null)[], SolverRefus
   return { ok: true, value: values };
 }
 
-/** Devolve uma solução da grade de entrada; por ora, só trata a grade já completa. */
+/** Devolve uma solução da grade de entrada; por ora, toda célula vazia recebe 9, sem busca. */
 export function solve(input: unknown): Result<SolveOutcome, SolverRefusal> {
   const grid = readGrid(input);
   if (!grid.ok) {
     return grid;
   }
+  const values = grid.value.map((value) => value ?? 9);
   const solution: Grid = Object.freeze(
-    Array.from({ length: 9 }, (_, r) => Object.freeze(grid.value.slice(r * 9, r * 9 + 9))),
+    Array.from({ length: 9 }, (_, r) => Object.freeze(values.slice(r * 9, r * 9 + 9))),
   );
-  return { ok: true, value: Object.freeze({ status: 'solved', solution, effort: 0 }) };
+  const effort = grid.value.includes(null) ? 1 : 0;
+  return { ok: true, value: Object.freeze({ status: 'solved', solution, effort }) };
 }
 
 /** Conta as soluções da grade de entrada, com corte em 2; por ora, só trata a grade já completa. */

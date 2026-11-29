@@ -30,15 +30,20 @@ function readGrid(input: unknown): Result<readonly (Digit | null)[], SolverRefus
 
 const DIGITS: readonly Digit[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-/** Por célula, os 27 índices (com repetição, e ela mesma) da sua linha, coluna e bloco. */
-type CellUnits = readonly (readonly number[])[];
+interface Tables {
+  /** Os índices das células de cada uma das 27 unidades. */
+  readonly units: readonly (readonly number[])[];
+  /** Por célula, os 27 índices (com repetição, e ela mesma) da sua linha, coluna e bloco. */
+  readonly cellUnits: readonly (readonly number[])[];
+}
 
-/** Montada a cada pedido, sem tabela calculada no nível do módulo (plano 002). */
-function buildCellUnits(): CellUnits {
+/** Montadas a cada pedido, sem tabela calculada no nível do módulo (plano 002). */
+function buildTables(): Tables {
   const units = ALL_UNITS.map(unitCells);
-  return Array.from({ length: 81 }, (_, cell) =>
+  const cellUnits = Array.from({ length: 81 }, (_, cell) =>
     units.filter((cells) => cells.includes(cell)).flat(),
   );
+  return { units, cellUnits };
 }
 
 /** Dígitos ausentes das células em `indexes`, em ordem crescente. */
@@ -47,14 +52,28 @@ function candidates(values: readonly (Digit | null)[], indexes: readonly number[
   return DIGITS.filter((digit) => !used.has(digit));
 }
 
-/** A vazia com menos candidatos (empate: a de menor índice); `undefined` na grade completa. */
-function mostConstrainedCell(values: readonly (Digit | null)[], cellUnits: CellUnits) {
-  return cellUnits
-    .flatMap((indexes, cell) =>
-      values[cell] === null ? [{ cell, options: candidates(values, indexes) }] : [],
-    )
-    .sort((a, b) => a.options.length - b.options.length)
-    .at(0);
+interface EmptyCell {
+  readonly cell: number;
+  readonly options: readonly Digit[];
+}
+
+/** As vazias, em ordem de índice, cada uma com os seus candidatos. */
+function emptyCells(values: readonly (Digit | null)[], { cellUnits }: Tables): EmptyCell[] {
+  return cellUnits.flatMap((indexes, cell) =>
+    values[cell] === null ? [{ cell, options: candidates(values, indexes) }] : [],
+  );
+}
+
+/** Há um dígito ausente da unidade que nenhuma das vazias dela admite? */
+function hasDigitWithoutPlace(
+  values: readonly (Digit | null)[],
+  unit: readonly number[],
+  empties: readonly EmptyCell[],
+): boolean {
+  const admitted = new Set(
+    empties.filter(({ cell }) => unit.includes(cell)).flatMap(({ options }) => options),
+  );
+  return candidates(values, unit).some((digit) => !admitted.has(digit));
 }
 
 /**
@@ -64,10 +83,15 @@ function mostConstrainedCell(values: readonly (Digit | null)[], cellUnits: CellU
  */
 function search(
   values: (Digit | null)[],
-  cellUnits: CellUnits,
+  tables: Tables,
   limit: number,
 ): { found: number; effort: number } {
-  const next = mostConstrainedCell(values, cellUnits);
+  const empties = emptyCells(values, tables);
+  if (tables.units.some((unit) => hasDigitWithoutPlace(values, unit, empties))) {
+    return { found: 0, effort: 0 };
+  }
+  // A vazia com menos candidatos (empate: a de menor índice); nenhuma na grade completa.
+  const next = empties.sort((a, b) => a.options.length - b.options.length).at(0);
   if (next === undefined) {
     return { found: 1, effort: 0 };
   }
@@ -75,7 +99,7 @@ function search(
   let effort = 0;
   for (const digit of next.options) {
     values[next.cell] = digit;
-    const branch = search(values, cellUnits, limit - found);
+    const branch = search(values, tables, limit - found);
     found += branch.found;
     effort += 1 + branch.effort;
     if (found === limit) {
@@ -93,7 +117,7 @@ export function solve(input: unknown): Result<SolveOutcome, SolverRefusal> {
     return grid;
   }
   const values = [...grid.value];
-  const { found, effort } = search(values, buildCellUnits(), 1);
+  const { found, effort } = search(values, buildTables(), 1);
   if (found === 0) {
     return { ok: true, value: Object.freeze({ status: 'unsolvable', effort }) };
   }
@@ -109,7 +133,7 @@ export function countSolutions(input: unknown): Result<CountOutcome, SolverRefus
   if (!grid.ok) {
     return grid;
   }
-  const { found, effort } = search([...grid.value], buildCellUnits(), 2);
+  const { found, effort } = search([...grid.value], buildTables(), 2);
   const count = found === 0 ? 'none' : found === 1 ? 'one' : 'two-or-more';
   return { ok: true, value: Object.freeze({ count, effort }) };
 }

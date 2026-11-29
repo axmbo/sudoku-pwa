@@ -2,6 +2,12 @@
 
 Toda mudança aprovada em regra (`PROCESSO.md`, `CLAUDE.md`, constituição, skills, agentes) entra aqui com versão. Mudanças vêm de candidatas aprovadas em [melhorias.md](melhorias.md).
 
+## v0.16 — 29/11/2026
+
+Aprovado pelo Diretor depois do merge do #39 (M-034, [melhorias.md](melhorias.md)):
+
+- `PROCESSO.md` §1: autorizações permanentes P2 (push sem `--force` e PR nos passos em que a skill manda) e P3 (label `full-ci`), com a mesma vigência da P1; redação do critério 4. Skill `prosseguir`: exemplo de ação reservada ajustado.
+
 ## v0.15 — 29/11/2026
 
 Aprovado pelo Diretor (M-034, alternativa B, [melhorias.md](melhorias.md); [consulta 01](consultas/2026-11-29-faixas-de-decisao.md)). Piloto na spec 003:
@@ -9,7 +15,7 @@ Aprovado pelo Diretor (M-034, alternativa B, [melhorias.md](melhorias.md); [cons
 - `PROCESSO.md` §1: bloco "Faixas de decisão" (faixas 1 e 3, faixa 2 só marcada, lista reservada, autorização permanente P1, critérios, registro e conferência); §3: `docs/process/decisoes.md`.
 - `CLAUDE.md` regra 8 aponta para as faixas. Skills `prosseguir`, `retomar`, `revisao`, `pdca` e `retro` e agente `revisor`: ponteiros, conferência e medidas.
 - Sem gatilho G5: skill `consulta`, template e agente `consultor` inalterados. P2 e P3 não aprovadas até aqui.
-- Correções da revisão do PR #39 (aprovadas pelo Diretor): na faixa 2 o Orquestrador decide e registra; campo `marca`; o que não casar com os critérios vai para a faixa 3; P1 independe do piloto; skill `implementar` repassa a regra de comando longo e cita a exceção da M-031.
+- Correções da revisão do PR #39 (aprovadas pelo Diretor): na faixa 2 o Orquestrador decide e registra; campo `marca`; o que não casar com os critérios vai para a faixa 3; P1 independe do piloto; skill `implementar` repassa a regra de comando longo e cita a exceção da M-031; a conferência do `revisor` excetua mudança decidida pelo Diretor; no `prosseguir`, a etapa roda até a ação reservada e para.
 
 ## v0.14 — 29/11/2026
 

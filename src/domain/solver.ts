@@ -32,20 +32,22 @@ const DIGITS: readonly Digit[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 const UNIT_CELLS = ALL_UNITS.map(unitCells);
 
-/** Dígitos ausentes de todas as unidades da célula, em ordem crescente. */
-function candidates(values: readonly (Digit | null)[], cell: number): Digit[] {
-  const used = new Set(
-    UNIT_CELLS.filter((cells) => cells.includes(cell)).flatMap((cells) =>
-      cells.map((i) => values[i]),
-    ),
-  );
+/** Por célula, os 27 índices (com repetição, e ela mesma) da sua linha, coluna e bloco. */
+const CELL_UNITS = Array.from({ length: 81 }, (_, cell) =>
+  UNIT_CELLS.filter((cells) => cells.includes(cell)).flat(),
+);
+
+/** Dígitos ausentes das células em `indexes`, em ordem crescente. */
+function candidates(values: readonly (Digit | null)[], indexes: readonly number[]): Digit[] {
+  const used = new Set(indexes.map((i) => values[i]));
   return DIGITS.filter((digit) => !used.has(digit));
 }
 
 /** A vazia com menos candidatos (empate: a de menor índice); `undefined` na grade completa. */
 function mostConstrainedCell(values: readonly (Digit | null)[]) {
-  return values
-    .flatMap((value, cell) => (value === null ? [{ cell, options: candidates(values, cell) }] : []))
+  return CELL_UNITS.flatMap((indexes, cell) =>
+    values[cell] === null ? [{ cell, options: candidates(values, indexes) }] : [],
+  )
     .sort((a, b) => a.options.length - b.options.length)
     .at(0);
 }

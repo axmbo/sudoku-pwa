@@ -134,19 +134,15 @@ Ordem obrigatória: T01 → T05. Nas T01 a T04, os testes que matam mutantes usa
   - `src/domain/__arbitraries__/oracle.ts`
   - `src/domain/board.ts#L15-20` (`Grid`), `src/domain/digit.ts`
   - `src/domain/solver.test.ts` só se trocar o texto de R5 a R7 pelo import (opcional)
-  - `dev`: só `estado.md`, esta seção e "Decisões provisórias" de `tasks.md`, `plan.md#Custo sob Stryker`, `vitest.stryker.config.ts` e `tests/stryker.setup.ts`
+  - `dev`: só `estado.md`, esta seção e "Decisões confirmadas" de `tasks.md`, `plan.md#Custo sob Stryker`, `vitest.stryker.config.ts` e `tests/stryker.setup.ts`
   - `vitest.stryker.config.ts`, `tests/stryker.setup.ts`
 - **Estimativa:** tokens 92k/140k/270k · minutos 24/34/68 (`eng-testes` 110k, `dev` 30k; os minutos da `eng-testes` somam 18/22/40 de espera da rodada completa do Stryker) · contexto inicial ≈ 8,9k (`eng-testes`; 12,9k com o opcional) e 4,3k (`dev`)
 - **Agentes:** `eng-testes` → `dev` (só a configuração do Stryker)
 
 Total: 417k/650k/1,50M tokens e 46/78/198 minutos de subagente (`eng-testes` e `dev`; vazão 0,88/0,7/0,57M tokens/h, M-009(b)). Fora desse total, o fechamento por tarefa em `haiku` (M-030): 60k/80k/100k cada, 300k/400k/500k nas cinco. Manifestos em ~4 caracteres por token (`wc -m` dos arquivos atuais, `estado.md` ≈ 2,3k; arquivos ainda não criados: tamanho projetado, hipótese), sem L0 nem skills pré-carregadas: nenhum passa de 15k; o maior é a T03 (`dev`, 14,2k). Piloto M-024 (skill `implementar`, passo 2.3): `eng-testes` e `dev` seguem abertos de T01 a T04, que compartilham `solver.ts` e `solver.test.ts`, enquanto o contexto não passar de 60k; a T05 não altera esses arquivos e abre agentes novos. Linhas por tarefa x agente em `docs/process/metrics.csv`.
 
-## Decisões provisórias (perguntas do arquiteto)
+## Decisões confirmadas (perguntas do arquiteto)
 
-Adotada a recomendação. As duas paradas foram confirmadas pelo Orquestrador (`notas.md`, 28/11); a exclusão da mutação aguarda o Diretor. A segunda coluna diz o que muda na T05 com a outra opção:
-
-| Provisório | Outra opção: o que muda |
-|---|---|
-| Referências fora da mutação | saem `vitest.stryker.config.ts` (arquivos e manifesto, com `tests/stryker.setup.ts`), a isenção de configuração e o `dev`; o timeout dos testes de referência passa de 30 s para 120 s (o explícito sobrepõe o da config do Stryker); medir a rodada completa com eles |
-| Parar se um pedido passar de 500 ms | sai a parada; a duração segue registrada em `notas.md` |
-| Parar se a mutação completa passar de 40 min | sai a parada (ou entra o novo limite); o tempo segue registrado; o job continua limitado a 60 min |
+- Referências fora da mutação (Diretor, 28/11/2026).
+- Parar se um pedido passar de 500 ms nas referências (Orquestrador, `notas.md`, 28/11/2026).
+- Parar se a mutação completa passar de 40 min (Orquestrador, `notas.md`, 28/11/2026).

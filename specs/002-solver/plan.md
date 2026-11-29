@@ -89,8 +89,7 @@ Solução de R2 (linhas): `534678912 672195348 198342567 859761423 426853791 713
 - **Oráculo independente** (`oracle.ts`): backtracking pela célula vazia com menos candidatos, laços explícitos sobre as vizinhas, corte em 2, sem importar código de produção. Tem testes próprios em R5, R6, R7, na grade de 4 soluções (T03) e numa completa.
 - **Tempo do oráculo em R3 e R4** (não confirmado): limite de **10 s** por grade, medido na T05 com a suíte inteira (`--reporter=verbose`) e registrado em `notas.md`. O timeout do teste é 30 s, folga de 3x para a suíte em paralelo; o limite de 10 s é critério de medição, não asserção.
 - **Regra de parada:** acima de 10 s, a T05 para e leva ao Orquestrador (trocar a grade ou o oráculo). Não se passa a confiar a unicidade à fonte sem essa decisão.
-- **Sob Stryker:** R3 e R4 não rodam (`describe` "grades de referência" fora da mutação) e o limite de 10 s não se aplica; os testes pequenos de `oracle.test.ts` rodam, com os 120 s da config. Se o Diretor mantiver as referências na mutação, o timeout explícito delas passa a 120 s (o explícito sobrepõe o da config) e os 10 s continuam medidos só no `npm run check`.
-- Se uma grade não tiver a propriedade declarada (transcrição errada), troca-se a grade por outra com fonte, com registro em `notas.md`; nunca se ajusta a propriedade.
+- **Sob Stryker:** R3 e R4 não rodam (`describe` "grades de referência" fora da mutação) e o limite de 10 s não se aplica; os testes pequenos de `oracle.test.ts` rodam, com os 120 s da config.- Se uma grade não tiver a propriedade declarada (transcrição errada), troca-se a grade por outra com fonte, com registro em `notas.md`; nunca se ajusta a propriedade.
 - Solução registrada de R1, R3, R4 e R10: saída do solver, aceita só depois de passar no validador independente.
 
 ## Tetos de esforço (decisão do autor 5)
@@ -162,7 +161,7 @@ Arquivos: `solver.test.ts` (exemplos rápidos e valores exatos), `solver.prop.te
 
 1. Restrição com menos opções por célula **e** por posição de dígito na unidade, em vez de só por célula: continua o "menor candidato" do ADR 0005 e poda becos que a escolha por célula só descobre tarde. O relato de Norvig (1439 s em um caso sem solução, em Python e com propagação) mostra que o pior caso existe; o ganho aqui **não foi medido**. Não cria dependência nem muda fronteira, por isso não vira ADR.
 2. Recusa e resposta como valor, nomes `solve` e `countSolutions`, contagem como literal (o tipo impede número acima de 2).
-3. Exclusão das referências da mutação, no padrão das exclusões já decididas (25 e 28/11/2026); pede confirmação do Diretor.
+3. Exclusão das referências da mutação, no padrão das exclusões já decididas (25 e 28/11/2026); confirmada pelo Diretor em 28/11/2026.
 
 ## Riscos
 

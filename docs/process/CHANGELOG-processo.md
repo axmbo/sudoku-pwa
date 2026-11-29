@@ -7,6 +7,7 @@ Toda mudança aprovada em regra (`PROCESSO.md`, `CLAUDE.md`, constituição, ski
 Aprovado pelo Diretor depois do merge do #39 (M-034, [melhorias.md](melhorias.md)):
 
 - `PROCESSO.md` §1: autorizações permanentes P2 (push sem `--force` e PR nos passos em que a skill manda) e P3 (label `full-ci`), com a mesma vigência da P1; redação do critério 4. Skill `prosseguir`: exemplo de ação reservada ajustado.
+- P2 estendida à retro (Diretor, 29/11/2026): skill `retro`, passo 6, faz push e PR depois das decisões, com revisão do `revisor`.
 
 ## v0.15 — 29/11/2026
 

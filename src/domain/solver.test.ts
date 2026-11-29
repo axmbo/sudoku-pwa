@@ -286,6 +286,47 @@ describe('solve', () => {
     });
   });
 
+  it('CA-002-20: dígito com dois lugares na unidade vem antes da célula com três candidatos', () => {
+    // R2 sem os 27 valores 1, 2 e 8 e sem os 9 de (0,6) e (8,8); mais de uma solução. Vazias:
+    // (0,5), (0,6), (0,7), (0,8), (1,2), (1,3), (1,8), (2,0), (2,2), (2,5), (3,0), (3,5),
+    // (3,7), (4,1), (4,3), (4,8), (5,1), (5,4), (5,6), (6,2), (6,6), (6,7), (7,0), (7,1),
+    // (7,4), (8,3), (8,4), (8,6) e (8,8). Todas admitem 128; (0,6), (0,8), (8,6) e (8,8),
+    // também o 9.
+    // Na raiz, o mínimo por célula é 3. Só o 9 tem 2 lugares numa unidade (linhas 0 e 8,
+    // colunas 6 e 8, blocos 2 e 8); 1, 2 e 8 têm 3 ou 4. Vem a linha 0, a primeira: o 9 em
+    // (0,6), antes de (0,8). Depois, sem retrocesso: (8,8)=9, o 1 em (0,5), o 2 em (0,7), o 2
+    // em (1,2) e o resto forçado: 29 passos, um por vazia.
+    // Começar por (0,8) acaba noutra solução. Sem os 2 lugares, a busca começa em (0,5) e
+    // também acaba noutra, com 36 passos.
+    const input = gridFromLines(
+      '53467....',
+      '67..9534.',
+      '.9.34.567',
+      '.5976.4.3',
+      '4.6.5379.',
+      '7.39.4.56',
+      '96.537..4',
+      '..74.9635',
+      '345..6.7.',
+    );
+    const solution = gridFromLines(
+      '534671928',
+      '672895341',
+      '198342567',
+      '259768413',
+      '486153792',
+      '713924856',
+      '961537284',
+      '827419635',
+      '345286179',
+    );
+
+    expect(solve(input)).toStrictEqual({
+      ok: true,
+      value: { status: 'solved', solution, effort: 29 },
+    });
+  });
+
   it('CA-002-14: grade com 8 linhas é recusada como malformada, sem solução', () => {
     expect(solve(solutionGrid.slice(0, 8))).toStrictEqual({
       ok: false,

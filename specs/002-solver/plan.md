@@ -106,6 +106,7 @@ Solução de R2 (linhas): `534678912 672195348 198342567 859761423 426853791 713
 - **Sempre conclusiva:** a busca é finita e não tem limite nem "desisti"; todo pedido aceito termina.
 - **Meta de tempo (proposta, não confirmada, não é teste nem CA):** até 500 ms por pedido em cada grade de referência, na máquina de desenvolvimento e sem cobertura. Com CPU 4x do ADR 0001 equivale a cerca de 2 s, o maior orçamento de geração de lá. Medida pela duração por teste do relatório `--reporter=verbose` (sem `performance.now` no domínio).
 - **Se estourar** (em especial R8 ou R10), a T05 para e o Orquestrador leva ao Diretor: reforçar a poda dentro desta spec ou aceitar o número.
+- **Estourou em R8 (Diretor, 29/11/2026):** acelerar o passo (representação por máscaras de bits e escolha da restrição em uma passada), **sem mudar a ordem da busca**: respostas, soluções e esforço ficam idênticos. Se R8 continuar acima de 500 ms, registra-se o número em `notas.md` e a spec segue, sem reforçar a poda.
 - **Limite honesto:** as referências são amostra; não há cota provada para entrada arbitrária. O uso previsto na 003 (grades derivadas de uma completa) não passa pelos casos patológicos; cancelamento é do Worker (003).
 
 ## Estratégia de teste

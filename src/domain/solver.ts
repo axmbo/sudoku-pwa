@@ -33,7 +33,10 @@ export function solve(input: unknown): Result<SolveOutcome, SolverRefusal> {
   if (!grid.ok) {
     return grid;
   }
-  return { ok: true, value: { status: 'solved', solution: input as Grid, effort: 0 } };
+  const solution: Grid = Object.freeze(
+    Array.from({ length: 9 }, (_, r) => Object.freeze(grid.value.slice(r * 9, r * 9 + 9))),
+  );
+  return { ok: true, value: Object.freeze({ status: 'solved', solution, effort: 0 }) };
 }
 
 /** Conta as soluções da grade de entrada, com corte em 2; por ora, só trata a grade já completa. */

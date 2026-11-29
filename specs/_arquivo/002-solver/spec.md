@@ -1,12 +1,12 @@
 # Spec 002 — Solver
 
 - **Status:** aprovada
-- **Issue:** nenhuma (item [B-02](../../docs/produto/backlog.md))
+- **Issue:** nenhuma (item [B-02](../../../docs/produto/backlog.md))
 - **Autor:** `produto-ux` · **Aprovação do Diretor:** 28/11/2026
 
 ## Problema e motivação
 
-O jogo já representa a grade e aponta conflitos (spec 001), mas não sabe dizer se uma grade tem solução, qual é ela, nem se é a única. Sem isso não há como criar puzzles novos nem garantir a solução única prometida ao jogador (princípio 7 da [constituição](../../docs/constituicao.md)). Esta spec entrega essa capacidade, sem nada visível na tela.
+O jogo já representa a grade e aponta conflitos (spec 001), mas não sabe dizer se uma grade tem solução, qual é ela, nem se é a única. Sem isso não há como criar puzzles novos nem garantir a solução única prometida ao jogador (princípio 7 da [constituição](../../../docs/constituicao.md)). Esta spec entrega essa capacidade, sem nada visível na tela.
 
 ## Histórias
 

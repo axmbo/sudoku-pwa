@@ -1,7 +1,7 @@
 # Plano 002 — Solver
 
 - **Spec:** [spec.md](spec.md) · **Autor:** `arquiteto` (28/11/2026)
-- **ADRs:** [0007](../../docs/adr/0007-convencoes-do-dominio.md) (`Result`, `unknown` na fronteira, saída congelada), [0005](../../docs/adr/0005-worker-e-gerador-deterministico.md) (backtracking com menor candidato, corte em 2, sem sorte no domínio), [0001](../../docs/adr/0001-stack-e-ferramentas.md) (orçamento). **Nenhum ADR novo** (ver "Decisões do plano").
+- **ADRs:** [0007](../../../docs/adr/0007-convencoes-do-dominio.md) (`Result`, `unknown` na fronteira, saída congelada), [0005](../../../docs/adr/0005-worker-e-gerador-deterministico.md) (backtracking com menor candidato, corte em 2, sem sorte no domínio), [0001](../../../docs/adr/0001-stack-e-ferramentas.md) (orçamento). **Nenhum ADR novo** (ver "Decisões do plano").
 
 ## Módulos e fronteiras
 

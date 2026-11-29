@@ -65,6 +65,7 @@ Ordem obrigatória: T01 → T05. Nas T01 a T04, os testes que matam mutantes usa
 
 ## T03 — Contar soluções com corte em 2
 
+- **Status:** concluída em 29/11/2026 (1227 testes, branches do domínio 100%; real dos agentes em `metrics.csv`, 304,0k tokens contra 402k prováveis; `eng-testes` fechada por contexto de 129,2k, M-024; `dev` segue aberto para a T04; M-026 não disparou, T03 em 0,76×).
 - **CA cobertos:** CA-002-09, 10, 11, 12, 13, 14 e 17 (propriedades), 18, 20
 - **tdd:** sim
 - **Testes esperados:**

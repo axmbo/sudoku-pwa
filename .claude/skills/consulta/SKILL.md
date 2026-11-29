@@ -25,6 +25,7 @@ Correção simples e localizada; bug já diagnosticado; refatoração de rotina;
 2. Acione o agente `consultor` com o caminho do arquivo e as perguntas. **Não passe `model`**: o `opus` do frontmatter vale, e o parâmetro o sobrescreveria (é a exceção justificada à regra de usar modelo barato em subagente). Passe `effort: xhigh` só se a decisão for irreversível ou tocar princípio da constituição; nunca `max`.
 3. Grave o parecer devolvido na seção **Parecer**, sem editar.
 4. Esclarecimento: no máximo **uma** rodada, por `SendMessage` ao mesmo agente (o contexto dele continua). Registre na seção própria.
+   **Reaproveitar o consultor.** Consulta nova sobre o mesmo tema ou a mesma spec, na mesma sessão, vai por `SendMessage` ao consultor já aberto, com o caminho do dossiê novo, enquanto o contexto dele estiver abaixo de ~60k. Diga na mensagem que é uma consulta nova, que pede parecer completo. Tema diferente, contexto acima disso ou depois do `/clear`: consultor novo, com o dossiê apontando para as consultas anteriores. Registre em `obs` se a consulta reaproveitou o consultor.
 5. Escreva a **Decisão**: seguiu, seguiu em parte, contrariou (com o motivo, obrigatório) ou escalou.
 6. Sem conclusão satisfatória depois da rodada de esclarecimento, ou com "intervenção do Diretor: sim": leve ao Diretor no relatório gerencial (`PROCESSO.md` §1, M-011), com as duas posições, quando nenhum subagente estiver rodando. Decisão reservada ao Diretor continua com ele, mesmo com Orquestrador e Consultor de acordo.
 

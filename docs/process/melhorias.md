@@ -209,4 +209,4 @@ Formato:
 - Prós/contras: A tem contexto independente, parecer auditável e opus só sob demanda; o dossiê escrito pelo sonnet é o gargalo, e a qualidade da coordenação em sonnet é desconhecida (medir). Custo por consulta estimado em 40k a 150k tokens opus, sem medição. **Recomendação: A**, com piloto na spec 002 e comparação com o ciclo 04 na retro.
 - Etapa 2 (condicional): Bash com hook `PreToolUse` de lista branca só leitura, se os pareceres do piloto registrarem verificações que pediam comando.
 - Lugar de promoção: teste estático + agente + skill + `PROCESSO.md` §1 + `CLAUDE.md` regra 5 + `.claude/settings.json`
-- Estado: **aprovada em 28/11/2026, alternativa A**; Bash fora (etapa 2 só com dado do piloto); esforço `high`, `xhigh` por regra da skill; registro por esta candidata e CHANGELOG, sem ADR (v0.12)
+- Estado: **aprovada em 28/11/2026, alternativa A**; Bash fora (etapa 2 só com dado do piloto); esforço `high`, `xhigh` por regra da skill; registro por esta candidata e CHANGELOG, sem ADR; consultor reaproveitado por `SendMessage` no mesmo tema ou spec e na mesma sessão, abaixo de ~60k de contexto (Diretor, 28/11/2026) (v0.12)

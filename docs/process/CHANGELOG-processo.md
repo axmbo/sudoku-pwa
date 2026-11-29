@@ -7,6 +7,7 @@ Toda mudança aprovada em regra (`PROCESSO.md`, `CLAUDE.md`, constituição, ski
 Aprovado pelo Diretor (M-030, [melhorias.md](melhorias.md)):
 
 - Skill `implementar`, passo 5, e agente `curador-pdca`: fechamento de tarefa em `haiku`, com conferência do diff pelo Orquestrador.
+- Piloto M-024, só na spec 002 (Diretor, 28/11/2026): skill `implementar` 2.3 sem `/clear` de T01 a T04 enquanto os agentes ficarem abertos.
 
 ## v0.12 — 28/11/2026
 

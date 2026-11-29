@@ -259,6 +259,33 @@ describe('solve', () => {
     });
   });
 
+  it('CA-002-20: dígito com um só lugar na unidade vem antes da célula com dois candidatos', () => {
+    // R2 com 14 vazias e mais de uma solução. Candidatos: (0,1) 379; (0,3) 367; (0,4) 679;
+    // (0,6) 369; (1,1) 379; (1,4) 79; (1,6) 39; (2,1) 39; (2,3) 36; (2,7) 36; (3,3) 67;
+    // (3,4) 67; (7,6) 36; (7,7) 36.
+    // Na raiz, o mínimo por célula é 2 e só o 9 da linha 2 tem um único lugar, (2,1): vem
+    // primeiro. A escolha seguinte é (0,1), com 37: o 3 força (1,1)=7, (1,4)=9, (1,6)=3,
+    // (2,7)=6, (0,6)=9, (2,3)=3, (7,6)=6 e (7,7)=3. Depois, em (0,3), com 67, o 6 força
+    // (0,4), (3,3) e (3,4). É a R2, sem retrocesso: 14 passos.
+    // A busca só por célula começa em (1,4), com o 7, e acaba noutra solução, com 15 passos.
+    const input = gridFromLines(
+      '5.4..8.12',
+      '6.21.5.48',
+      '1.8.425.7',
+      '859..1423',
+      '426853791',
+      '713924856',
+      '961537284',
+      '287419..5',
+      '345286179',
+    );
+
+    expect(solve(input)).toStrictEqual({
+      ok: true,
+      value: { status: 'solved', solution: r2Grid, effort: 14 },
+    });
+  });
+
   it('CA-002-14: grade com 8 linhas é recusada como malformada, sem solução', () => {
     expect(solve(solutionGrid.slice(0, 8))).toStrictEqual({
       ok: false,

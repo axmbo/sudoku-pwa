@@ -23,6 +23,8 @@ export function solve(input: unknown): Result<SolveOutcome, SolverRefusal> {
 
 /** Conta as soluções da grade de entrada, com corte em 2; por ora, só trata a grade já completa. */
 export function countSolutions(input: unknown): Result<CountOutcome, SolverRefusal> {
-  void input; // provisório: a entrada passa a ser lida no próximo ciclo
+  if (flattenGrid(input) === null) {
+    return { ok: false, reason: 'malformed-grid' };
+  }
   return { ok: true, value: { count: 'one', effort: 0 } };
 }

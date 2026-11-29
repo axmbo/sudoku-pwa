@@ -12,28 +12,19 @@ function frontmatterField(field: string): string | undefined {
   return line?.slice(field.length + 1).trim();
 }
 
-function tools(): string[] {
-  return (frontmatterField('tools') ?? '').split(',').map((t) => t.trim());
-}
-
 describe('agente consultor (M-028)', () => {
   it('INV: roda em opus, com o esforço declarado (campo omitido cai em medium)', () => {
     expect(frontmatterField('model')).toBe('opus');
     expect(frontmatterField('effort')).toBe('high');
   });
 
-  it('INV: declara a lista de ferramentas (sem ela, herda todas)', () => {
-    expect(frontmatterField('tools')).toBeDefined();
+  it('INV: só leitura — ferramentas exatamente na lista branca, em linha (sem ela, herda todas)', () => {
+    expect(frontmatterField('tools')).toBe('Read, Grep, Glob, WebFetch, WebSearch');
   });
 
-  it('INV: só leitura — sem ferramenta que escreve, executa ou cria subagente', () => {
-    for (const proibida of ['Edit', 'Write', 'NotebookEdit', 'Bash', 'Agent', 'Task']) {
-      expect(tools(), `ferramenta proibida: ${proibida}`).not.toContain(proibida);
+  it('INV: sem campo que amplie ou contorne a lista de ferramentas', () => {
+    for (const campo of ['disallowedTools', 'mcpServers', 'hooks', 'memory', 'permissionMode']) {
+      expect(frontmatterField(campo), `campo proibido: ${campo}`).toBeUndefined();
     }
-  });
-
-  it('INV: sem memória própria nem modo de permissão (a garantia vem de tools)', () => {
-    expect(frontmatterField('memory')).toBeUndefined();
-    expect(frontmatterField('permissionMode')).toBeUndefined();
   });
 });

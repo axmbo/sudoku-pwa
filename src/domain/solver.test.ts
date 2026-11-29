@@ -76,4 +76,13 @@ describe('countSolutions', () => {
       reason: 'conflicting-grid',
     });
   });
+
+  it('CA-002-17: resposta da contagem sai congelada (INV: ADR 0007)', () => {
+    const result = countSolutions(solutionGrid);
+
+    if (!result.ok) {
+      throw new Error('esperava a grade aceita');
+    }
+    expect(Object.isFrozen(result.value)).toBe(true);
+  });
 });

@@ -10,6 +10,16 @@ body {
   font-family: system-ui, sans-serif;
 }
 
+/* Identificação inserida só no build de homologação (spec 006): no fluxo, sem cobrir o jogo. */
+.homolog {
+  padding: 0.5rem;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 main {
   box-sizing: border-box;
   width: min(100%, 26.75rem);

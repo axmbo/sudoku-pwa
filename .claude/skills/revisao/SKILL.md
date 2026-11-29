@@ -15,6 +15,7 @@ Fonte do critério de saída: `PROCESSO.md` §5. Revise **só o diff** (`git dif
 5. Constituição e ADRs: domínio puro, determinismo, privacidade, a11y, orçamento.
 6. Segurança: CSP, dependência nova (precisa?), terceiros, segredos, dados pessoais.
 7. Deriva: o código faz o que a spec diz, nem mais nem menos.
+8. Piloto M-034 (spec 003): mudança de decisão sem linha de registro é **major** (`PROCESSO.md` §1, "Conferência").
 
 ## Severidades
 | Nível | Exemplos |

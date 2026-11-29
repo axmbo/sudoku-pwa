@@ -2,6 +2,14 @@
 
 Toda mudança aprovada em regra (`PROCESSO.md`, `CLAUDE.md`, constituição, skills, agentes) entra aqui com versão. Mudanças vêm de candidatas aprovadas em [melhorias.md](melhorias.md).
 
+## v0.15 — 29/11/2026
+
+Aprovado pelo Diretor (M-034, alternativa B, [melhorias.md](melhorias.md); [consulta 01](consultas/2026-11-29-faixas-de-decisao.md)). Piloto na spec 003:
+
+- `PROCESSO.md` §1: bloco "Faixas de decisão" (faixas 1 e 3, faixa 2 só marcada, lista reservada, autorização permanente P1, critérios, registro e conferência); §3: `docs/process/decisoes.md`.
+- `CLAUDE.md` regra 8 aponta para as faixas. Skills `prosseguir`, `retomar`, `revisao`, `pdca` e `retro` e agente `revisor`: ponteiros, conferência e medidas.
+- Sem gatilho G5: skill `consulta`, template e agente `consultor` inalterados. P2 e P3 não aprovadas até aqui.
+
 ## v0.14 — 29/11/2026
 
 Aprovado pelo Diretor na retro do ciclo 05 (M-029, M-031 e M-032, [melhorias.md](melhorias.md)):

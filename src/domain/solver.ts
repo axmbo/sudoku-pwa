@@ -28,8 +28,12 @@ export function solve(input: unknown): Result<SolveOutcome, SolverRefusal> {
 
 /** Conta as soluções da grade de entrada, com corte em 2; por ora, só trata a grade já completa. */
 export function countSolutions(input: unknown): Result<CountOutcome, SolverRefusal> {
-  if (flattenGrid(input) === null) {
+  const values = flattenGrid(input);
+  if (values === null) {
     return { ok: false, reason: 'malformed-grid' };
+  }
+  if (findConflicts(values).length > 0) {
+    return { ok: false, reason: 'conflicting-grid' };
   }
   return { ok: true, value: { count: 'one', effort: 0 } };
 }

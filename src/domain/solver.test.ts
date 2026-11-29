@@ -128,6 +128,18 @@ describe('solve', () => {
     });
   });
 
+  it('CA-002-01: cadeia de únicos nus é resolvida pela solução conhecida, um passo por vazia', () => {
+    // Vazias: (5,1), que admite 1 e 9 (vale 9); (5,2) e (8,1), que só admitem o 1.
+    // Preenchido um dos únicos nus, (5,1) passa a só admitir o 9: k = 3, sem retrocesso.
+    // Começar por (5,1), a vazia de menor índice, com o 1 gastaria um passo a mais.
+    const input = withCells([5, 1, null], [5, 2, null], [8, 1, null]);
+
+    expect(solve(input)).toStrictEqual({
+      ok: true,
+      value: { status: 'solved', solution: solutionGrid, effort: 3 },
+    });
+  });
+
   it('CA-002-14: grade com 8 linhas é recusada como malformada, sem solução', () => {
     expect(solve(solutionGrid.slice(0, 8))).toStrictEqual({
       ok: false,

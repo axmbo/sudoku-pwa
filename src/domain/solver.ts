@@ -52,39 +52,35 @@ function candidates(values: readonly (Digit | null)[], indexes: readonly number[
   return DIGITS.filter((digit) => !used.has(digit));
 }
 
-interface EmptyCell {
-  readonly cell: number;
-  readonly options: readonly Digit[];
-}
-
-/** As vazias, em ordem de índice, cada uma com os seus candidatos. */
-function emptyCells(values: readonly (Digit | null)[], { cellUnits }: Tables): EmptyCell[] {
-  return cellUnits.flatMap((indexes, cell) =>
-    values[cell] === null ? [{ cell, options: candidates(values, indexes) }] : [],
-  );
-}
-
 /** Uma tentativa da busca: um dígito numa célula vazia. */
 interface Placement {
   readonly cell: number;
   readonly digit: Digit;
 }
 
-/** Para cada dígito ausente da unidade, as colocações dele nas vazias que o admitem. */
-function placementsByDigit(
+/**
+ * As opções da restrição que tem menos delas: ou os candidatos de uma célula vazia, ou os lugares
+ * de um dígito ausente de uma unidade. Examina as células por índice e depois as unidades na ordem
+ * de `ALL_UNITS`; no empate, vale a primeira examinada. `undefined` na grade completa.
+ */
+function tightestConstraint(
   values: readonly (Digit | null)[],
-  unit: readonly number[],
-  empties: readonly EmptyCell[],
-): Placement[][] {
-  const inUnit = empties.filter(({ cell }) => unit.includes(cell));
-  return candidates(values, unit).map((digit) =>
-    inUnit.filter(({ options }) => options.includes(digit)).map(({ cell }) => ({ cell, digit })),
+  { units, cellUnits }: Tables,
+): Placement[] | undefined {
+  /** Os candidatos de cada vazia, calculados uma vez por nó; `undefined` na preenchida. */
+  const options = cellUnits.map((indexes, cell) =>
+    values[cell] === null ? candidates(values, indexes) : undefined,
   );
-}
-
-/** A restrição com menos opções (empate: a primeira); `undefined` se não há restrição. */
-function tightest(constraints: Placement[][]): Placement[] | undefined {
-  return constraints.sort((a, b) => a.length - b.length).at(0);
+  const byCell = options.flatMap((digits, cell) =>
+    digits === undefined ? [] : [digits.map((digit) => ({ cell, digit }))],
+  );
+  const byDigit = units.flatMap((unit) =>
+    candidates(values, unit).map((digit) =>
+      unit.filter((cell) => options[cell]?.includes(digit)).map((cell) => ({ cell, digit })),
+    ),
+  );
+  // A ordenação é estável: o empate fica com a restrição que vem antes.
+  return [...byCell, ...byDigit].sort((a, b) => a.length - b.length).at(0);
 }
 
 /**
@@ -97,18 +93,10 @@ function search(
   tables: Tables,
   limit: number,
 ): { found: number; effort: number } {
-  const empties = emptyCells(values, tables);
-  const byCell = tightest(
-    empties.map(({ cell, options }) => options.map((digit) => ({ cell, digit }))),
-  );
-  if (byCell === undefined) {
+  const next = tightestConstraint(values, tables);
+  if (next === undefined) {
     return { found: 1, effort: 0 };
   }
-  // O dígito de uma unidade vence a célula se tiver estritamente menos lugares que ela candidatos.
-  const byDigit = tightest(
-    tables.units.flatMap((unit) => placementsByDigit(values, unit, empties)),
-  );
-  const next = byDigit !== undefined && byDigit.length < byCell.length ? byDigit : byCell;
   let found = 0;
   let effort = 0;
   for (const { cell, digit } of next) {

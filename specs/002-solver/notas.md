@@ -12,3 +12,5 @@ Decisões e descobertas durante a execução. Curto: uma linha por item, com dat
 - 29/11 · T01 · "Resposta congelada" = `result.value`; o invólucro `{ok, value}` e as recusas não são congelados (como em `createBoard`) → `solver.ts`, CA-002-17.
 - 29/11 · T01 · Para a T02: os casos "parcial" do CA-002-17 usam `givensGrid` (10 vazias) e passam a exercitar a busca; os comentários "por ora" de `solver.ts` saem com a busca.
 - 29/11 · T01 · Tokens da T01 passaram do pessimista (200k; 276,8k nos subagentes). Não reancorar ainda: a M-026 pede 2 tarefas seguidas acima de 1,5×.
+- 29/11 · T02 · Orquestrador (detalhe barato de desfazer): a 1ª propriedade entra pela via 7b, depois do verde do retrocesso, com o vermelho provado contra cópia de `87d7265`, para manter um vermelho por vez → `tasks.md`, T02.
+- 29/11 · T02 · R7 sem a poda: 13699 passos (igual à conta do plano) e 771 ms (medição local do `dev`, mediana de 7, script descartado), acima da meta de 500 ms; a T04 deve zerar os passos e a T05 mede.

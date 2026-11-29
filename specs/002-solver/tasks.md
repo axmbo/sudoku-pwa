@@ -46,7 +46,7 @@ Ordem obrigatória: T01 → T05. Nas T01 a T04, os testes que matam mutantes usa
   - `solver.prop.test.ts` (`PROP_TIMEOUT = 30_000`): grade válida completa, por validador do teste (CA-002-02, 06); preenchidas mantidas (CA-002-03, 06); `effort >=` vazias (CA-002-20). A repetibilidade fica na propriedade da T03.
   - `__arbitraries__/solvable.test.ts`: INV do gerador (sem conflito, até 40 vazias, preserva uma solução conhecida); "o gerador solúvel alcança" grades com várias vazias.
 - **Vermelho:** 7a por asserção, a começar pela grade de uma vazia.
-- **via 7b para mutantes:** sim — cadeia de várias vazias, R5, R6, beco, retrocesso, grade vazia, as propriedades que vierem depois da primeira vermelha e os testes do gerador (nascem com a fixture) podem nascer verdes.
+- **via 7b para mutantes:** sim — cadeia de várias vazias, R5, R6, beco, retrocesso, grade vazia, as propriedades (inclusive a primeira, porque o retrocesso a precedeu: vermelho provado contra cópia do solver de `87d7265` no scratchpad e descrito no corpo do commit) e os testes do gerador (nascem com a fixture) podem nascer verdes.
 - **Arquivos a criar/alterar:** `src/domain/solver.ts`, `solver.test.ts`, `solver.prop.test.ts`, `src/domain/__arbitraries__/solvable.ts`, `solvable.test.ts`
 - **Escopo do GREEN:** só a escolha por célula (plano, "Busca", item 2a); não ligar `countSolutions` à busca.
 - **Manifesto de contexto** (lista fechada):

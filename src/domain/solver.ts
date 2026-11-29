@@ -45,5 +45,5 @@ export function countSolutions(input: unknown): Result<CountOutcome, SolverRefus
   if (!grid.ok) {
     return grid;
   }
-  return { ok: true, value: { count: 'one', effort: 0 } };
+  return { ok: true, value: Object.freeze({ count: 'one', effort: 0 }) };
 }

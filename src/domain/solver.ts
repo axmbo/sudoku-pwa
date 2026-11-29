@@ -64,6 +64,10 @@ export function solve(input: unknown): Result<SolveOutcome, SolverRefusal> {
     effort += 1;
     next = mostConstrainedCell(values);
   }
+  // Sobrou vazia: ela não admite dígito.
+  if (next !== undefined) {
+    return { ok: true, value: Object.freeze({ status: 'unsolvable', effort }) };
+  }
   const solution: Grid = Object.freeze(
     Array.from({ length: 9 }, (_, r) => Object.freeze(values.slice(r * 9, r * 9 + 9))),
   );

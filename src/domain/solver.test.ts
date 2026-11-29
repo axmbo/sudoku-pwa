@@ -29,6 +29,30 @@ describe('solve', () => {
       reason: 'conflicting-grid',
     });
   });
+
+  it('CA-002-17: resposta e solution saem congeladas (INV: ADR 0007), sem congelar a entrada', () => {
+    const input = solutionGrid.map((row) => [...row]);
+
+    const result = solve(input);
+
+    if (!result.ok || result.value.status !== 'solved') {
+      throw new Error('esperava a grade resolvida');
+    }
+    const { solution } = result.value;
+    expect({
+      answer: Object.isFrozen(result.value),
+      solution: Object.isFrozen(solution),
+      solutionRows: solution.every((row) => Object.isFrozen(row)),
+      input: Object.isFrozen(input),
+      someInputRow: input.some((row) => Object.isFrozen(row)),
+    }).toStrictEqual({
+      answer: true,
+      solution: true,
+      solutionRows: true,
+      input: false,
+      someInputRow: false,
+    });
+  });
 });
 
 describe('countSolutions', () => {

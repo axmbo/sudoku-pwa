@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { solutionGrid } from './__arbitraries__/puzzle';
+import { givensGrid, solutionGrid } from './__arbitraries__/puzzle';
 import { countSolutions, solve } from './solver';
 
 // Solução com (0,0) trocado de 1 para 2: o 2 se repete na linha 0 e no bloco 0, com (0,1),
@@ -82,6 +82,33 @@ const malformedAndRepeatedGrids: [string, unknown][] = [
     repeatedValueGrid.map((row, r) => (r === 8 ? row.slice(0, 8) : row)),
   ],
 ];
+
+const acceptedGrids: [string, unknown][] = [
+  ['completa', solutionGrid],
+  // Vazias: (0,0), (1,1), (2,2), (2,7), (3,3), (4,4), (5,5), (6,6), (7,7) e (8,8).
+  ['parcial', givensGrid],
+];
+
+const refusedGrids: [string, unknown][] = [
+  ['malformada', withCells([8, 8, 0])],
+  ['com buraco', withHole(solutionGrid, 4)],
+  ['em conflito', repeatedValueGrid],
+];
+
+/** Indica se o valor, ou algo dentro dele, está congelado. */
+function hasFrozenPart(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false;
+  return Object.isFrozen(value) || Object.values(value).some(hasFrozenPart);
+}
+
+/** Congela o valor e tudo o que houver dentro dele. */
+function deepFreeze<T>(value: T): T {
+  if (typeof value === 'object' && value !== null) {
+    Object.values(value).forEach(deepFreeze);
+    Object.freeze(value);
+  }
+  return value;
+}
 
 describe('solve', () => {
   it('CA-002-04: grade completa e sem repetição é resolvida, idêntica à entrada e com esforço 0', () => {
@@ -175,6 +202,30 @@ describe.each(operations)('%s: recusas', (_name, operation) => {
     'CA-002-16: %s e valor repetido é recusada só como malformada',
     (_case, input) => {
       expect(operation(input)).toStrictEqual({ ok: false, reason: 'malformed-grid' });
+    },
+  );
+});
+
+describe.each(operations)('%s: grade de entrada', (_name, operation) => {
+  it.each([...acceptedGrids, ...refusedGrids])(
+    'CA-002-17: grade %s continua idêntica e sem congelamento depois do pedido',
+    (_case, grid) => {
+      const input = structuredClone(grid);
+
+      operation(input);
+
+      expect(input).toStrictEqual(grid);
+      expect(hasFrozenPart(input)).toBe(false);
+    },
+  );
+
+  it.each(acceptedGrids)(
+    'CA-002-17: grade %s congelada é aceita, com a mesma resposta da não congelada',
+    (_case, grid) => {
+      const result = operation(deepFreeze(structuredClone(grid)));
+
+      expect(result.ok).toBe(true);
+      expect(result).toStrictEqual(operation(structuredClone(grid)));
     },
   );
 });

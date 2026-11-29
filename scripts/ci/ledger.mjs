@@ -33,6 +33,7 @@ import { isPrereleaseName } from './release-name.mjs';
  */
 
 const VERSION_FIELDS = ['name', 'commit', 'state', 'files'];
+/** @type {readonly unknown[]} o que se confere contra a lista vem do JSON, sem tipo garantido */
 const STATES = ['online', 'retired'];
 
 /**
@@ -62,18 +63,46 @@ export function parseLedger(text) {
   if (ledger.schema !== 1) throw new Error('schema desconhecido no registro');
   if (ledger.versions === undefined) throw new Error('campo ausente no registro: versions');
 
+  if (!Array.isArray(ledger.versions)) {
+    throw new Error('campo versions do registro não é uma lista');
+  }
+
   const names = new Set();
   for (const version of ledger.versions) {
+    if (!isObject(version)) throw new Error('versão do registro não é um objeto');
     for (const field of VERSION_FIELDS) {
       if (version[field] === undefined) throw new Error(`campo ausente no registro: ${field}`);
     }
-    const { name, state } = version;
+    const { name, commit, state, files } = version;
+    if (typeof name !== 'string') throw new Error('campo name do registro não é texto');
+    requireFilledText(commit, 'campo commit');
+    if (!isObject(files)) throw new Error('campo files do registro não é um objeto');
+    for (const hash of Object.values(files)) requireFilledText(hash, 'valor em files');
     if (!isPrereleaseName(name)) throw new Error(`"${name}" não é de pré-versão`);
     if (names.has(name)) throw new Error(`nome repetido no registro: "${name}"`);
     if (!STATES.includes(state)) throw new Error(`estado desconhecido no registro: "${state}"`);
     names.add(name);
   }
   return ledger;
+}
+
+/**
+ * Objeto no sentido do JSON: nem `null` nem lista.
+ *
+ * @param {unknown} value
+ * @returns {value is Record<string, unknown>}
+ */
+function isObject(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * @param {unknown} value
+ * @param {string} label como a mensagem de recusa cita o valor
+ */
+function requireFilledText(value, label) {
+  if (typeof value !== 'string') throw new Error(`${label} do registro não é texto`);
+  if (value.trim() === '') throw new Error(`${label} do registro está vazio`);
 }
 
 /**

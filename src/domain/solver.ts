@@ -53,25 +53,28 @@ function mostConstrainedCell(values: readonly (Digit | null)[]) {
 }
 
 /**
- * Completa `values` no lugar, tentando os candidatos em ordem crescente e retrocedendo; sem
- * solução, `values` volta ao que era. `effort` conta as colocações, inclusive as desfeitas.
+ * Procura até `limit` soluções, tentando os candidatos em ordem crescente e retrocedendo. Ao
+ * atingir o limite, para e deixa em `values` a última solução achada; antes disso, `values` volta
+ * ao que era. `effort` conta as colocações, inclusive as desfeitas.
  */
-function search(values: (Digit | null)[]): { found: boolean; effort: number } {
+function search(values: (Digit | null)[], limit: number): { found: number; effort: number } {
   const next = mostConstrainedCell(values);
   if (next === undefined) {
-    return { found: true, effort: 0 };
+    return { found: 1, effort: 0 };
   }
+  let found = 0;
   let effort = 0;
   for (const digit of next.options) {
     values[next.cell] = digit;
-    const branch = search(values);
+    const branch = search(values, limit - found);
+    found += branch.found;
     effort += 1 + branch.effort;
-    if (branch.found) {
-      return { found: true, effort };
+    if (found === limit) {
+      return { found, effort };
     }
   }
   values[next.cell] = null;
-  return { found: false, effort };
+  return { found, effort };
 }
 
 /** Devolve uma solução da grade de entrada; com várias, sempre a mesma. */
@@ -81,8 +84,8 @@ export function solve(input: unknown): Result<SolveOutcome, SolverRefusal> {
     return grid;
   }
   const values = [...grid.value];
-  const { found, effort } = search(values);
-  if (!found) {
+  const { found, effort } = search(values, 1);
+  if (found === 0) {
     return { ok: true, value: Object.freeze({ status: 'unsolvable', effort }) };
   }
   const solution: Grid = Object.freeze(
@@ -91,12 +94,13 @@ export function solve(input: unknown): Result<SolveOutcome, SolverRefusal> {
   return { ok: true, value: Object.freeze({ status: 'solved', solution, effort }) };
 }
 
-/** Conta as soluções da grade de entrada; por ora, para na primeira e só distingue nenhuma de uma. */
+/** Conta as soluções da grade de entrada, parando na segunda. */
 export function countSolutions(input: unknown): Result<CountOutcome, SolverRefusal> {
   const grid = readGrid(input);
   if (!grid.ok) {
     return grid;
   }
-  const { found, effort } = search([...grid.value]);
-  return { ok: true, value: Object.freeze({ count: found ? 'one' : 'none', effort }) };
+  const { found, effort } = search([...grid.value], 2);
+  const count = found === 0 ? 'none' : found === 1 ? 'one' : 'two-or-more';
+  return { ok: true, value: Object.freeze({ count, effort }) };
 }

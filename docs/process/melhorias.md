@@ -294,3 +294,10 @@ Formato:
 - Estado: **aprovada em 29/11/2026, alternativa B** (v0.15); P2 e P3 **aprovadas em 29/11/2026** (v0.16), a P2 estendida à retro
 - Faixa 2 na B (Diretor, 29/11/2026, revisão do PR #39): o Orquestrador decide, registra e mostra no relatório; toda candidata é registrada.
 - Piloto da B (spec 003): sem G5, sem teto de consultas e sem a medida de tokens de consulta no critério; medidas (a), (b), candidatas a faixa 2 e (e). **Descartar** se (e) ≥ 1, ou (b) ≥ 2, ou 1 em (b) exigir mais que `git revert`; **manter** (por uma spec) se (e) = 0, (b) ≤ 1, (a) ≥ 3 e ≥ 80% das linhas revistas; **ajustar** nos demais; menos de 5 decisões nas faixas 1 e 2: inconclusivo, estender. Com 3 ou mais candidatas a faixa 2, propor a alternativa C.
+
+## M-035 — Quadro de andamento vira a skill `andamento` (fora de ciclo, 29/11/2026; pedido do Diretor)
+
+- Lição: o quadro do que foi feito e do que falta para o MVP era refeito de memória, e a forma variava entre sessões.
+- Proposta: skill `andamento`, só leitura, com as fontes, a forma e as regras do quadro; a skill `retro` a usa no relatório final.
+- Lugar de promoção: skill `andamento` + skill `retro`
+- Estado: **aprovada em 29/11/2026** (v0.17)

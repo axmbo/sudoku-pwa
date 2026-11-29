@@ -13,3 +13,4 @@ disable-model-invocation: true
 4. Ciclo múltiplo de 3: inclua a revisão estrutural da equipe (`PROCESSO.md` §9).
 5. Spec mergeada: `RESUMO.md` e arquivamento em `specs/_arquivo/`.
 6. `docs/estado.md` atualizado, com a etapa seguinte (em geral `/especificar NNN` da próxima spec do plano da fase) como **Próximo**; commit `docs(process): retro do ciclo NN`. Com as decisões do passo 3 aplicadas: push sem `--force` e PR (autorização P2, `PROCESSO.md` §1), revisado em seguida pelo `revisor` (skill `git-fluxo`); o merge é do Diretor. Sugira `/clear` + `/prosseguir`.
+7. No relatório final ao Diretor, mostre o quadro de andamento (skill `andamento`).

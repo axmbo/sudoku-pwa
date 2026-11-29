@@ -25,7 +25,7 @@ Fonte do critério de saída: `PROCESSO.md` §5. Revise **só o diff** (`git dif
 | **nit** | estilo que o lint não pega, preferência |
 
 ## Critério de saída
-**0 blocker, 0 major, ≤ 3 minor.** Minors aceitos viram issues `débito`. Nits não bloqueiam. Máximo de 3 rodadas; na 4ª, escalar ao Diretor com o impasse resumido.
+**0 blocker, 0 major, ≤ 3 minor.** Minors aceitos viram issues `débito`. Nits não bloqueiam. Máximo de 3 rodadas; a 3ª sem sair aciona o gatilho G1 (skill `consulta`) e, na 4ª, escalar ao Diretor com o impasse resumido e o parecer.
 
 ## Formato do parecer (`specs/NNN-*/revisao-rN.md`)
 ```

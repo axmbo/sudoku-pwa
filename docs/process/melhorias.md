@@ -157,7 +157,7 @@ Formato:
 - Proposta (diff): skill `pdca`, "Coletar o real": passo "orquestrador: some as sessões de topo do intervalo do ciclo (jq da skill, um arquivo por sessão), em linha `orquestrador` de `metrics.csv`, com a ressalva de que a janela pode incluir trabalho fora da spec". Alternativa B: trocar o modelo do orquestrador para sonnet em ciclos de implementação (decisão do Diretor, custo menor, risco de pior coordenação); C: não medir.
 - Prós/contras: A custa uma consulta `jq` por retro (~2k de tokens) e conserta a âncora; B é a maior alavanca de custo, mas sem dado de qualidade; C mantém o ponto cego. **Recomendação: A agora; B só depois de 2 ciclos medidos** (decisão sobre o modelo é do Diretor).
 - Lugar de promoção: skill `pdca` e `metricas.md`
-- Estado: **promovida** em 27/11/2026 (v0.10) à skill `pdca` (Coletar o real, passo 4) e à skill `retro`; troca de modelo do orquestrador só após 2 ciclos medidos, por decisão do Diretor. Alternativa B decidida em 28/11/2026, com 2 ciclos medidos (03 e 04): orquestrador em `sonnet` junto com a M-028 (v0.12)
+- Estado: **promovida** em 27/11/2026 (v0.10) à skill `pdca` (Coletar o real, passo 4) e à skill `retro`; troca de modelo do orquestrador só após 2 ciclos medidos, por decisão do Diretor. Alternativa B decidida em 28/11/2026, com 2 ciclos medidos (03, teto, e 04): orquestrador em `sonnet` junto com a M-028 (v0.12)
 
 ## M-022 — `min_real` com uma definição só (ciclo 03, 27/11/2026)
 - Lição: `metricas.md` define `min_real` como relógio com a espera do Diretor; a 005a registrou o tempo de trabalho do subagente (duração da notificação ou do log), e a 004 misturou as duas formas. Sem definição única, a vazão da M-009(b) não é comparável.
@@ -210,3 +210,9 @@ Formato:
 - Etapa 2 (condicional): Bash com hook `PreToolUse` de lista branca só leitura, se os pareceres do piloto registrarem verificações que pediam comando.
 - Lugar de promoção: teste estático + agente + skill + `PROCESSO.md` §1 + `CLAUDE.md` regra 5 + `.claude/settings.json`
 - Estado: **aprovada em 28/11/2026, alternativa A**; Bash fora (etapa 2 só com dado do piloto); esforço `high`, `xhigh` por regra da skill; registro por esta candidata e CHANGELOG, sem ADR; consultor reaproveitado por `SendMessage` no mesmo tema ou spec e na mesma sessão, abaixo de ~60k de contexto (Diretor, 28/11/2026) (v0.12)
+
+## M-029 — Nunca esperar comando longo com `while pgrep -f ...` (28/11/2026; registrada a pedido do Diretor, a avaliar na retro da 002)
+- Lição: o padrão de `pgrep -f` casa com a própria linha de comando do laço de espera, que nunca termina; um laço assim ficou 4h28 vivo (28/11/2026, de 11:45 a 16:14 BRT) e foi encerrado à mão.
+- Proposta (diff): skill `git-fluxo` ou `gestao-contexto` (a decidir na retro): "comando longo roda com `run_in_background`, e o agente espera a notificação de término; nunca laço `while pgrep -f`". Alternativa: hook ou permissão que negue `pgrep -f` em laço.
+- Lugar de promoção: a decidir na retro da 002
+- Estado: candidata

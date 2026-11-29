@@ -45,4 +45,11 @@ describe('countSolutions', () => {
       reason: 'malformed-grid',
     });
   });
+
+  it('CA-002-15: grade completa com valor repetido é recusada como em conflito, sem contagem', () => {
+    expect(countSolutions(repeatedValueGrid)).toStrictEqual({
+      ok: false,
+      reason: 'conflicting-grid',
+    });
+  });
 });

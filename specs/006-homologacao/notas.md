@@ -14,3 +14,10 @@ Decisões e descobertas durante a execução. Curto: uma linha por item, com dat
 - 29/11 · planejar · Diretor: aprovou o ADR 0009 e o plano, com os cinco limites (sem garantia contra a credencial dele; "só a `main`" depende da prova P1; origem compartilhada; falha de atestado para publicar e retirar; retirada não confere o atestado do que remove).
 - 29/11 · planejar · Diretor: aprovou o texto do `PROCESSO.md` §7 (M-006), a aplicar na T10.
 - 29/11 · planejar · Orquestrador: o `curador-pdca` rodou depois das decisões que mudavam as tarefas (ordem diferente da skill, para não estimar duas vezes).
+- 29/11 · analisar · A2: o `report` decide `refused`/`failed` pelo `reason` (`tag-job-failed` é `failed`, CA-006-09 e 10) e o `url` vem do `prepare` → plano, "Resultado ao Diretor"; T06, T10.
+- 29/11 · analisar · A3: `prepare` lê `GITHUB_REPOSITORY` e usa `<remote>/main`; `confirm` tira tudo de `plan.json`, inclusive operação, remoto e margem → plano, "Contrato do `pages-apply.mjs`"; T08.
+- 29/11 · analisar · A4: a T10 cria o `pages.yml` só com a publicação; a T11 acrescenta o disparo manual e o job `settle` → T10, T11.
+- 29/11 · analisar · A8: `inputs.version` vazia vale como ausente; na recusa do `gh`, o `detail` da proveniência traz o stderr dele → plano; T05, T08.
+- 29/11 · analisar · N4: `outDir` de `buildNextSite` é a raiz do site; o `ledger.json` é gravado pelo `pages-apply.mjs` (no E2E, pelo próprio teste) → plano, "Hospedagem e endereço"; T07, T08.
+- 29/11 · analisar · `--version` vazia ou só com espaços vale como ausente no `pages-apply.mjs`; ausente em `publish` ou `retire` sai 2 → plano, "Contrato do `pages-apply.mjs`"; T08.
+- 29/11 · analisar · r2 (B1, C1): vazio ou só com espaços vale como ausente também em `inputs.version`, no `report.mjs` e em `--commit`, `--build-dir` e `--expect` do `pages-apply.mjs` → plano; T05, T06, T08.

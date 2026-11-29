@@ -1,6 +1,6 @@
 # Plano 006 — Publicação de homologação
 
-- **Spec:** [spec.md](spec.md) · **Autor:** `arquiteto` · **Revisão 2** (29/11/2026, após a [consulta 01](consulta-01.md) e as decisões do Diretor)
+- **Spec:** [spec.md](spec.md) · **Autor:** `arquiteto` · **Revisão 3** (29/11/2026, interfaces fechadas pela análise r1; a revisão 2, posterior à [consulta 01](consulta-01.md), foi a aprovada pelo Diretor)
 - **ADRs:** [0001](../../docs/adr/0001-stack-e-ferramentas.md) (orçamento, `@lhci/cli`), [0006](../../docs/adr/0006-plataforma-versionamento-ci.md) (scripts em `scripts/ci/`, actions fixadas por SHA), [0009](../../docs/adr/0009-homologacao-no-github-pages.md) (Aceito em 29/11/2026, junto com este plano).
 
 ## Decisões de desenho
@@ -9,6 +9,8 @@
 Branch órfã `gh-pages` como armazenamento e deploy por Actions (ADR 0009). `https://sudoku.axmbo.dev/hml/<tag>/`; a raiz fica reservada ao endereço principal. A URL base é constante em `pages-apply.mjs` (os testes a substituem por opção); `iniciar` só conclui se o domínio responder em HTTPS, então o domínio está provado antes da primeira tag.
 
 Armazenamento: `ledger.json`, `site/hml/state.sha256` (SHA-256 do registro em forma canônica) e `site/hml/<tag>/`. Qualquer outro arquivo, link simbólico ou entrada não regular falha fechada.
+
+Em `buildNextSite`, `storeDir` é o armazenamento inteiro (`ledger.json` e `site/`) e `outDir` é a nova raiz do site (o conteúdo de `site/`, com `hml/`, que contém o `state.sha256`), que vira o artefato do Pages. Ele não grava `ledger.json`: quem grava é o `pages-apply.mjs`, em `<work-dir>/store`, com o registro `next` e a cópia de `outDir` em `site/` (no `init`, o registro vazio e o `state.sha256` dele). O E2E compõe do mesmo jeito o armazenamento da publicação seguinte.
 
 ### Nome e build (G3-c)
 - Nome de pré-versão (CA-006-27): `^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*$`. Conferido **depois** da assinatura. "Mesmo conteúdo" significa mesmo commit.
@@ -54,7 +56,7 @@ type TagVerifier = (tag: string, signersFile: string, mainRef: string) => { read
 function runCheckRequest(argv: readonly string[], env: NodeJS.ProcessEnv, deps?: { readonly cwd: string; readonly verifyTag: TagVerifier }): number; // código de saída
 ```
 
-- **Evento:** `GITHUB_EVENT_NAME` (`workflow_run` ou `workflow_dispatch`), `GITHUB_EVENT_PATH`, `GITHUB_REF` e `GITHUB_REPOSITORY`. Publicação lê `workflow_run.{path,event,head_repository.full_name,head_branch,head_sha}` (`head_branch` como nome da tag e o formato de `path`: não confirmado; prova P3). Manual lê `inputs.operacao` e `inputs.version`.
+- **Evento:** `GITHUB_EVENT_NAME` (`workflow_run` ou `workflow_dispatch`), `GITHUB_EVENT_PATH`, `GITHUB_REF` e `GITHUB_REPOSITORY`. Publicação lê `workflow_run.{path,event,head_repository.full_name,head_branch,head_sha}` (`head_branch` como nome da tag e o formato de `path`: não confirmado; prova P3). Manual lê `inputs.operacao` e `inputs.version`; `version` vazia ou só com espaços vale como ausente.
 - **Jobs:** só na publicação, `--jobs` com a resposta da API de jobs da execução de origem (`{ "jobs": [{ "name", "conclusion" }] }`); os jobs de `release.yml` não declaram `name`.
 - **Saídas** (como as do `pages-apply.mjs`; quebra de linha em valor vira espaço): `operation` (`publish`, `retire`, `init`, `restore`) e `version` sempre que o evento permitir lê-los, inclusive na recusa; `commit` só em publicação aceita; `stage`, `reason`, `detail` em toda saída 1 ou 3.
 - **Código:** 0 aceito; 1 erro inesperado (`check`, `unexpected`); 2 uso (argumento desconhecido, variável ausente, outro evento ou `operacao`, publicação sem `--jobs`); 3 recusado.
@@ -65,7 +67,7 @@ function runCheckRequest(argv: readonly string[], env: NodeJS.ProcessEnv, deps?:
 | sempre | ref diferente da `main` | `not-main` | `check` |
 | publicação 1 | origem: caminho diferente de `.github/workflows/release.yml`, evento diferente de `push` ou outro repositório | `origin-not-release` | `check` |
 | publicação 2 | `refs/tags/<tag>` inexistente (conferido antes do script; o passo do YAML que busca a tag tolera a ausência) | `tag-moved` | `check` |
-| publicação 3 | `verify-tag.sh` da `main`, com a lista `.github/allowed_signers_tags` da `origin/main`, sai 1 (o `detail` é a linha `Erro:`; outro código é erro inesperado) | `tag-rejected` | `tag-verify` |
+| publicação 3 | `verify-tag.sh` da `main`, com a lista `.github/allowed_signers_tags` da `origin/main`, sai 1 (o `detail` é a linha `Erro:`). Só o 0 aceita; outro status ou `null` (sinal) é erro inesperado | `tag-rejected` | `tag-verify` |
 | publicação 4 | nome que não é de pré-versão | `name-not-prerelease` | `tag-verify` |
 | publicação 5 | commit da tag diferente do da execução de origem | `tag-moved` | `check` |
 | publicação 6 | `verify-tag`, `build` ou `attest` sem sucesso (vale o primeiro) | `tag-job-failed` | `tag-verify`, `tag-build` ou `tag-attest` |
@@ -86,9 +88,11 @@ pages-apply.mjs settle  --confirmed <v> --restored <v> --since <v> --max-age <v>
 
 A janela de cache é o `max-age` lido no ar (600 s na falta); a margem padrão é proposta em 120 s e os testes a zeram.
 
+O `prepare` lê o repositório da proveniência de `GITHUB_REPOSITORY` (ausente: uso incorreto) e confere o commit contra `<remote>/main` (padrão `origin/main`). `--version`, `--commit`, `--build-dir` e `--expect` vazias ou só com espaços, como o YAML as entrega, valem como ausentes; a falta de opção que a operação exige (`--version` em `publish` e `retire`; `--commit` e `--build-dir` em `publish`) é uso incorreto (2). O `confirm` não recebe outras opções: tira de `plan.json` a operação, o remoto, a margem, o commit base, os resumos, as URLs e os hashes esperados, a raiz observada e o `max-age`.
+
 | Fase | Faz | Saídas (`GITHUB_OUTPUT`; sem a variável, stdout; uma linha por chave) | Muda o remoto |
 |---|---|---|---|
-| `prepare` | busca o armazenamento; integridade; proveniência; estado no ar; `decide`; monta `<work-dir>/site`, `<work-dir>/store` e `<work-dir>/plan.json` (commit base, resumos, URLs e hashes esperados, raiz observada, `max-age`) | `decision` (`apply`, `unchanged`, `refused`), `url`, `previous_digest`, `next_digest`, `max_age`, `restored` (`previous` ou `next`, só com `--expect`) | não |
+| `prepare` | busca o armazenamento; integridade; proveniência; estado no ar; `decide`; monta `<work-dir>/site`, `<work-dir>/store` e `<work-dir>/plan.json` (o que o `confirm` lê) | `decision` (`apply`, `unchanged`, `refused`), `url`, `previous_digest`, `next_digest`, `max_age`, `restored` (`previous` ou `next`, só com `--expect`) | não |
 | `confirm` | confere no ar: `state.sha256`, versão publicada (200 e hash) ou retirada (404), raiz igual à observada, `index.html` das demais; envia o armazenamento sobre o commit base, sem forçar (`restore` não envia) | `confirmed=true`, `url`, `gone_since` | sim, só `gh-pages` |
 | `settle` | sem `confirmed` nem `restored=next`: `concluded=false`, sem esperar, sai 0. Com um dos dois: espera até `since + max-age` (sem `since`, a partir de agora) e confere o 404; com 404, `concluded=true`, sai 0; sem o 404 confirmado, `concluded=false`, sai 7 (`settle`, `cache-window-incomplete`; o `detail` é o último status ou erro) | `concluded` | não |
 
@@ -130,7 +134,7 @@ Roda dentro do repositório. `fetch` copia o conteúdo de `gh-pages` para `<d>`,
 | 8 | `push`: envio recusado (hook, remoto adiantado ou branch já criada) |
 
 ### Proveniência (R1, lacuna da F2, CA-006-12)
-`provenance.mjs` é o dono único: para cada conteúdo distinto, `gh attestation verify` com repositório, `--signer-workflow <repo>/.github/workflows/release.yml`, `--source-ref refs/tags/<tag>`, `--source-digest <commit>`, `--deny-self-hosted-runners` e `--limit` alto (o padrão de 30 pode esconder o atestado certo quando o mesmo arquivo se repete entre versões); e commit alcançável da `origin/main`. Usado pelo `prepare` (arquivos novos e todos os que continuam no ar) e por `verify-published.mjs`. `state.sha256` é gerado aqui e conferido contra o registro, não por atestado.
+`provenance.mjs` é o dono único: para cada conteúdo distinto, `gh attestation verify` com repositório, `--signer-workflow <repo>/.github/workflows/release.yml`, `--source-ref refs/tags/<tag>`, `--source-digest <commit>`, `--deny-self-hosted-runners` e `--limit` alto (o padrão de 30 pode esconder o atestado certo quando o mesmo arquivo se repete entre versões); e commit alcançável da `origin/main`. Usado pelo `prepare` (arquivos novos e todos os que continuam no ar) e por `verify-published.mjs`. `state.sha256` é gerado aqui e conferido contra o registro, não por atestado. Quando o `gh` recusa, o `detail` do `ProvenanceResult` traz o stderr dele.
 
 ### `verify-published.mjs`
 
@@ -165,19 +169,21 @@ O YAML só entrega a `report.mjs` o `toJSON(needs)` (`NEEDS_JSON`), a operação
 report.mjs [--operation publish|retire|init|restore] [--version <tag>] [--measurement <measure.json>]
 ```
 
-- **Entradas:** `NEEDS_JSON` (`{ "<job>": { "result", "outputs" } }`; job ausente vale `skipped`), `GITHUB_EVENT_NAME`, `GITHUB_EVENT_PATH`, `GITHUB_STEP_SUMMARY`. Opção vazia vale como ausente. Sem operação ou tag, deduz do evento (`workflow_run`: `publish` e `head_branch`; manual: `inputs`). Medição ausente ou ilegível: `n/d` na publicação.
+- **Entradas:** `NEEDS_JSON` (`{ "<job>": { "result", "outputs" } }`; job ausente vale `skipped`), `GITHUB_EVENT_NAME`, `GITHUB_EVENT_PATH`, `GITHUB_STEP_SUMMARY`. Opção ou entrada vazia ou só com espaços vale como ausente. Sem operação ou tag, deduz do evento (`workflow_run`: `publish` e `head_branch`; manual: `inputs`). Medição ausente ou ilegível: `n/d` na publicação.
 - **Saída:** o texto de `renderReport` no resumo (sem a variável, stdout). Não grava `GITHUB_OUTPUT`.
 - **Código:** 0 em `published`, `unchanged`, `initialized`, `restored` e `retired`; 1 em `refused`, `failed`, `retire-unfinished` e erro inesperado; 2 uso (argumento desconhecido, `NEEDS_JSON` ausente ou ilegível, operação indeduzível).
 
 | Ordem | Situação | `Outcome` | Estado no ar |
 |---|---|---|---|
-| 1 | `check` sem sucesso | recusa (código 3) ou falha; etapa e motivo das saídas dele | inalterado |
+| 1 | `check` sem sucesso | recusa ou falha, pelo motivo; etapa e motivo das saídas dele | inalterado |
 | 2 | `prepare` sem sucesso | recusa ou falha, com as saídas dele | inalterado; **não confirmado** se o motivo for divergência |
 | 3 | `unchanged` | `unchanged` com endereço | inalterado |
 | 4 | `deploy` com `confirmed` | `published`, `initialized`, `restored`; retirada: `retired` se `settle` concluiu, senão `retire-unfinished` | aplicado |
 | 5 | sem `confirmed`, reversão **com sucesso** e `restored=next` | como a 4, marcada "confirmada pela reversão" (o armazenamento já tinha sido enviado) | aplicado |
 | 6 | sem `confirmed`, reversão **com sucesso** e `restored=previous` | falha com etapa e motivo do `deploy` | inalterado |
 | 7 | demais casos sem `confirmed`: reversão ausente, pulada, cancelada ou falha, **mesmo com `restored` preenchido** | falha com etapa e motivo do `deploy` | **não confirmado** |
+
+`refused` ou `failed` sai do motivo, porque o código de saída não chega ao `report`: é `refused` com `not-main`, `origin-not-release`, `tag-moved`, `tag-rejected`, `name-not-prerelease`, `name-bound-to-other-content`, `not-online`, `version-required` ou `version-not-allowed`; com qualquer outro é `failed`, inclusive `tag-job-failed` (o `check-request.mjs` sai 3, mas o que houve foi falha de um job da tag). O `url` de `published` e de `unchanged` é a saída `url` do job `prepare`, inclusive na confirmação pela reversão; o `url` do `deploy` e o da reversão não são usados.
 
 `restored` sai do `prepare` da reversão, antes do deploy dela: sozinho não prova o que está no ar. Job sem saída própria: `stage` é o do job e o motivo é `cancelled` (cancelado) ou `unexpected`. Em `retire-unfinished`, o motivo é o do `settle`, com a mesma regra na falta. `skipped` nunca vira sucesso. "Nada novo foi publicado" só aparece com estado inalterado; "estado no ar não confirmado" no outro caso. Retirada aplicada e não concluída nunca diz "não aplicada".
 
@@ -430,12 +436,12 @@ São **11 tarefas**, acima do limite de ~8 (`PROCESSO.md` §5). **Dividida pela 
 
 | Parte | Tarefas | CA que fecham nela | Entrega |
 |---|---|---|---|
-| **006a**, nada com permissão de escrita | T01 a T07 (7) | 15, 30, 31, 33, 34 (5 CA) | travas, identificação, bibliotecas testadas, E2E com escuta de CSP (fecha a #10) |
-| **006b**, publicar e retirar | T08 a T11 (4) | 01 a 14, 16 a 29, 32, 35, 36 (31 CA) | comando, workflows, runbook e provas |
+| **006a**, nada com permissão de escrita | T01 a T07 (7) | 15, 20, 30, 31, 33, 34 (6 CA) | travas, identificação, bibliotecas testadas, E2E com escuta de CSP (fecha a #10) |
+| **006b**, publicar e retirar | T08 a T11 (4) | 01 a 14, 16 a 19, 21 a 29, 32, 35, 36 (30 CA) | comando, workflows, runbook e provas |
 
 - As tarefas da 006a produzem evidência parcial de CA que só fecham na 006b; os IDs `CA-006-XX` não mudam.
 - Nenhuma parte publica sem ter retirada: tudo o que escreve entra junto na 006b.
-- Os CA 18 e 32 têm o E2E na 006a, mas fecham na 006b: os roteiros manuais deles (T11) só rodam com versão publicada.
+- Os CA 16, 18 e 32 têm o E2E na 006a, mas fecham na 006b: os passos manuais ou com tag real deles (T11) só rodam com versão publicada.
 - Alternativa descartada: não dividir, como exceção ao §5.
 
 ## Orçamento de performance

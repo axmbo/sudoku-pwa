@@ -118,6 +118,7 @@ Ordem obrigatória: T01 → T05. Nas T01 a T04, os testes que matam mutantes usa
 
 ## T05 — Grades de referência, tetos, ambiente e custo
 
+- **Status:** concluída em 29/11/2026 (1293 testes, cobertura 100%, mutação da rodada completa 99,90%; real dos agentes em `metrics.csv`, 1064,5k tokens de `eng-testes` e `dev` contra 140k prováveis (7,6×; pessimista 270k, 3,9×), mais 69,1k do `web-fetch` sem estimativa; minutos de trabalho 91 contra 34 prováveis; agentes encerrados ao fim da tarefa, M-024; M-026: segunda tarefa seguida acima de 1,5× (T04 1,88×, T05 7,6×), sem reancoragem, por decisão do Orquestrador: não restam tarefas).
 - **CA cobertos:** CA-002-19, 21; reforço de 01, 05, 08
 - **tdd:** isento — teste de invariante sobre estado existente sem código de produção novo; configuração de build/CI (`vitest.stryker.config.ts`). Provar o vermelho uma vez em cópia no scratchpad e descrever no corpo do commit: teto abaixo do medido; resposta registrada trocada; grade sem a propriedade declarada; solver que consulta a sorte do ambiente (CA-002-19).
 - **Testes esperados** (`describe` com "grades de referência", timeout de 30 s):

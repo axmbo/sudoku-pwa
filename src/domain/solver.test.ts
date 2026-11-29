@@ -32,6 +32,11 @@ function withHole(items: readonly unknown[], index: number): unknown[] {
   return holed;
 }
 
+/** Grade escrita como 9 linhas de 9 caracteres; `.` é a célula vazia. */
+function gridFromLines(...lines: string[]): (number | null)[][] {
+  return lines.map((line) => [...line].map((ch) => (ch === '.' ? null : Number(ch))));
+}
+
 const malformedGrids: [string, unknown][] = [
   ['grade sem linhas', []],
   ['grade com 10 linhas', [...solutionGrid, solutionGrid[0]]],
@@ -137,6 +142,27 @@ describe('solve', () => {
     expect(solve(input)).toStrictEqual({
       ok: true,
       value: { status: 'solved', solution: solutionGrid, effort: 3 },
+    });
+  });
+
+  it('CA-002-07: grade com vazia que não admite dígito é sem solução, com esforço 0', () => {
+    // R6. Preenchidas: (0,1) a (0,8), com 1 a 8, e (4,0), com 9; todas as outras são vazias.
+    // (0,0) não admite dígito: 1 a 8 estão na linha 0 e o 9 está na coluna 0.
+    const input = gridFromLines(
+      '.12345678',
+      '.........',
+      '.........',
+      '.........',
+      '9........',
+      '.........',
+      '.........',
+      '.........',
+      '.........',
+    );
+
+    expect(solve(input)).toStrictEqual({
+      ok: true,
+      value: { status: 'unsolvable', effort: 0 },
     });
   });
 

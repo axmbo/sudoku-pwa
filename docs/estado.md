@@ -4,8 +4,8 @@
 
 - **Fase:** 1 (domínio e primeira UI). Regras vivas: `PROCESSO.md` v0.15 (histórico no [CHANGELOG-processo](process/CHANGELOG-processo.md)). `main` em `ce96e0f` (29/11/2026 12:05 BRT, merge do #36).
 - **Specs concluídas e arquivadas** (entregas, números e dívidas no RESUMO de cada uma): [001](../specs/_arquivo/001-tabuleiro-conflitos/RESUMO.md), [002](../specs/_arquivo/002-solver/RESUMO.md), [004](../specs/_arquivo/004-estado-de-jogo/RESUMO.md), [005a](../specs/_arquivo/005a-grade-acessivel/RESUMO.md), [005b](../specs/_arquivo/005b-anotacoes-e-tema/RESUMO.md). Retros dos ciclos 01 a 05 em [process/retro](process/retro/); a próxima revisão estrutural é no ciclo 06. M-023 aprovada, implementação pendente ([#28](https://github.com/axmbo/sudoku-pwa/issues/28)).
-- **Retro da 002 (ciclo 05) feita em 29/11/2026**, na branch `docs/002-retro` (sem PR aberto): [ciclo-05](process/retro/ciclo-05.md); candidatas decididas (decisão 19). 002 mergeada pelo [#36](https://github.com/axmbo/sudoku-pwa/pull/36) em 29/11/2026 12:05 BRT, CI da `main` verde. Nenhum agente de implementação aberto.
-- **Próximo:** `/especificar B-11` (com /clear antes; spec 006; só depois do merge da `docs/002-retro`).
+- **Retro da 002 (ciclo 05) feita em 29/11/2026**, no PR [#39](https://github.com/axmbo/sudoku-pwa/pull/39) (`docs/002-retro`, aberto em 29/11/2026, merge do Diretor pendente): [ciclo-05](process/retro/ciclo-05.md); candidatas decididas (decisão 19). 002 mergeada pelo [#36](https://github.com/axmbo/sudoku-pwa/pull/36) em 29/11/2026 12:05 BRT, CI da `main` verde. Nenhum agente de implementação aberto.
+- **Próximo:** `/especificar B-11` (com /clear antes; spec 006; só depois do merge do #39).
 
 ## Decisões do Diretor (22/11/2026 a 29/11/2026; as da 005a no RESUMO dela)
 

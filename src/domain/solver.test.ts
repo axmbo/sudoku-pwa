@@ -51,6 +51,22 @@ const r2Grid = gridFromLines(
   '345286179',
 );
 
+/**
+ * R6: sem solução evidente. Preenchidas: (0,1) a (0,8), com 1 a 8, e (4,0), com 9; todas as
+ * outras são vazias. (0,0) não admite dígito: 1 a 8 estão na linha 0 e o 9 está na coluna 0.
+ */
+const r6Grid = gridFromLines(
+  '.12345678',
+  '.........',
+  '.........',
+  '.........',
+  '9........',
+  '.........',
+  '.........',
+  '.........',
+  '.........',
+);
+
 const malformedGrids: [string, unknown][] = [
   ['grade sem linhas', []],
   ['grade com 10 linhas', [...solutionGrid, solutionGrid[0]]],
@@ -188,21 +204,7 @@ describe('solve', () => {
   });
 
   it('CA-002-07: grade com vazia que não admite dígito é sem solução, com esforço 0', () => {
-    // R6. Preenchidas: (0,1) a (0,8), com 1 a 8, e (4,0), com 9; todas as outras são vazias.
-    // (0,0) não admite dígito: 1 a 8 estão na linha 0 e o 9 está na coluna 0.
-    const input = gridFromLines(
-      '.12345678',
-      '.........',
-      '.........',
-      '.........',
-      '9........',
-      '.........',
-      '.........',
-      '.........',
-      '.........',
-    );
-
-    expect(solve(input)).toStrictEqual({
+    expect(solve(r6Grid)).toStrictEqual({
       ok: true,
       value: { status: 'unsolvable', effort: 0 },
     });
@@ -295,6 +297,13 @@ describe('countSolutions', () => {
     expect(countSolutions(solutionGrid)).toStrictEqual({
       ok: true,
       value: { count: 'one', effort: 0 },
+    });
+  });
+
+  it('CA-002-09: grade com vazia que não admite dígito não tem solução, com esforço 0', () => {
+    expect(countSolutions(r6Grid)).toStrictEqual({
+      ok: true,
+      value: { count: 'none', effort: 0 },
     });
   });
 

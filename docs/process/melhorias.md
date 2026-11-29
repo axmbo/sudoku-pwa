@@ -254,4 +254,4 @@ Formato:
 - Prós/contras: B' quase não perde em tarefa normal e ganha onde há espera longa; o ganho vem de 1 tarefa, encolhe se a M-031 cortar as pausas, e o campo é `experimental` (conferir o formato, regra 13). A não muda nada e deixa a cauda cara. **Recomendação: B'**, revisando na retro da 003.
 - Proposta (diff): `.claude/agents/eng-testes.md`, front matter: `experimental: cacheTtl` de 1 h (sintaxe a conferir na versão instalada; v2.1.248+).
 - Lugar de promoção: agente `eng-testes`
-- Estado: candidata
+- Estado: **decidida em 29/11/2026, alternativa A** (Diretor): TTL de 5 min mantido, sem mudança de regra; a retro da 003 mede de novo, já com a M-031 em vigor

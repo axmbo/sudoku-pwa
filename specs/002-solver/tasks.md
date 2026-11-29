@@ -11,6 +11,7 @@ Ordem obrigatória: T01 → T05. Nas T01 a T04, os testes que matam mutantes usa
 
 ## T01 — Contrato, recusas e grade completa
 
+- **Status:** concluída em 29/11/2026 (1183 testes; real dos agentes em `metrics.csv`; agentes fechados pelo limite de 60k, M-024).
 - **CA cobertos:** CA-002-04, 10 (grade completa), 14, 15, 16, 17 (exemplos)
 - **tdd:** sim
 - **Testes esperados:** `src/domain/solver.test.ts`

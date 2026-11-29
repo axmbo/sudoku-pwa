@@ -68,22 +68,30 @@ export function parseLedger(text) {
   }
 
   const names = new Set();
-  for (const version of ledger.versions) {
-    if (!isObject(version)) throw new Error('versão do registro não é um objeto');
-    for (const field of VERSION_FIELDS) {
-      if (version[field] === undefined) throw new Error(`campo ausente no registro: ${field}`);
-    }
-    const { name, commit, state, files } = version;
-    if (typeof name !== 'string') throw new Error('campo name do registro não é texto');
-    requireFilledText(commit, 'campo commit');
-    if (!isObject(files)) throw new Error('campo files do registro não é um objeto');
-    for (const hash of Object.values(files)) requireFilledText(hash, 'valor em files');
-    if (!isPrereleaseName(name)) throw new Error(`"${name}" não é de pré-versão`);
-    if (names.has(name)) throw new Error(`nome repetido no registro: "${name}"`);
-    if (!STATES.includes(state)) throw new Error(`estado desconhecido no registro: "${state}"`);
-    names.add(name);
-  }
+  for (const version of ledger.versions) checkVersion(version, names);
   return ledger;
+}
+
+/**
+ * Lança no primeiro defeito da versão.
+ *
+ * @param {unknown} version
+ * @param {Set<string>} names nomes das versões anteriores; recebe o desta
+ */
+function checkVersion(version, names) {
+  if (!isObject(version)) throw new Error('versão do registro não é um objeto');
+  for (const field of VERSION_FIELDS) {
+    if (version[field] === undefined) throw new Error(`campo ausente no registro: ${field}`);
+  }
+  const { name, commit, state, files } = version;
+  if (typeof name !== 'string') throw new Error('campo name do registro não é texto');
+  requireFilledText(commit, 'campo commit');
+  if (!isObject(files)) throw new Error('campo files do registro não é um objeto');
+  for (const hash of Object.values(files)) requireFilledText(hash, 'valor em files');
+  if (!isPrereleaseName(name)) throw new Error(`"${name}" não é de pré-versão`);
+  if (names.has(name)) throw new Error(`nome repetido no registro: "${name}"`);
+  if (!STATES.includes(state)) throw new Error(`estado desconhecido no registro: "${state}"`);
+  names.add(name);
 }
 
 /**

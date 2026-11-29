@@ -2,6 +2,12 @@
 
 Toda mudança aprovada em regra (`PROCESSO.md`, `CLAUDE.md`, constituição, skills, agentes) entra aqui com versão. Mudanças vêm de candidatas aprovadas em [melhorias.md](melhorias.md).
 
+## v0.13 — 28/11/2026
+
+Aprovado pelo Diretor (M-030, [melhorias.md](melhorias.md)):
+
+- Skill `implementar`, passo 5, e agente `curador-pdca`: fechamento de tarefa em `haiku`, com conferência do diff pelo Orquestrador.
+
 ## v0.12 — 28/11/2026
 
 Aprovado pelo Diretor (M-028, [melhorias.md](melhorias.md); M-021 alternativa B):

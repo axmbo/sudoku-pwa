@@ -19,6 +19,8 @@ A 004 não depende de 002 nem de 003; pode vir antes da 003 se a 003 travar.
 
 **Divisão da 005 decidida pelo Diretor em 25/11/2026:** 005a e depois 005b (37 CA passavam da faixa de um ciclo). O teclado na tela fica na 005a, para ela já ser jogável no celular. Os IDs `CA-005-NN` valem nas duas. Ordem: 001 → 004 → 005a → 005b → 002 → 003.
 
+**Homologação antes da 003, decidida pelo Diretor em 29/11/2026:** depois do merge da 002, completar o `release.yml` (build, atestado de proveniência e deploy no Pages, como em `PROCESSO.md` §7) e publicar a primeira versão parcial por tag assinada pelo Diretor. Só então a 003. Se a CSP ([#10](https://github.com/axmbo/sudoku-pwa/issues/10)) entra junto se decide no planejamento.
+
 ## Estimativa por ciclo
 
 Âncora: o passo 5 (esqueleto, 6 tarefas de domínio com TDD e 2 rodadas de revisão) custou 558k tokens, 1,4× o pessimista dele. Faixas otimista / provável / pessimista; tokens = in + cache write + out ([métricas](metricas.md)).

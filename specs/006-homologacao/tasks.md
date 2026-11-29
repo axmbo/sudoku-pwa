@@ -4,7 +4,7 @@
 - **Autores:** `arquiteto` + `eng-testes` · **Análise de consistência:** ok em 29/11/2026, r2 ([analise.md](analise.md))
 - **Estado:** revisão 3, corrigida pela [análise r1](analise.md), com manifestos e estimativas. [ADR 0009](../../docs/adr/0009-homologacao-no-github-pages.md) aceito e divisão aprovada pelo Diretor em 29/11/2026; os 4 achados menores da r2 foram corrigidos em seguida.
 
-**Divisão** (plano, "Divisão da spec"; um PR e uma revisão por parte): **006a**, nada com permissão de escrita, T01 a T07; **006b**, publicar e retirar, T08 a T11. Ordem: T01 primeiro; T02; T03; T03b (acrescentada pelo Diretor em 29/11/2026, M-031); T04 e T05 depois de T03b (T05 também usa T02); T06 depois de T03; T07 depois de T02 e T04. Na 006b: T08 (depois de T04 e T05), T09 (depois de T02 e T06), T10 (depois de T06, T08 e T09), T11. Nenhuma tarefa cria tag, faz push de tag, publica ou muda configuração do GitHub.
+**Divisão** (plano, "Divisão da spec"; um PR e uma revisão por parte): **006a**, nada com permissão de escrita, T01 a T07; **006b**, publicar e retirar, T08 a T11. Ordem: T01 primeiro; T02; T03; T03b (acrescentada pelo Diretor em 29/11/2026, M-031); T04 e T05 depois de T03b (T05 também usa T02); T04b (acrescentada pelo Diretor em 29/11/2026, M-031) entre o RED e o GREEN da T04, com um só GREEN para as duas; T06 depois de T03; T07 depois de T02, T04 e T04b. Na 006b: T08 (depois de T04 e T05), T09 (depois de T02 e T06), T10 (depois de T06, T08 e T09), T11. Nenhuma tarefa cria tag, faz push de tag, publica ou muda configuração do GitHub.
 
 **CA por parte, pela coluna de testes:** a 006a fecha sozinha 15, 20, 30, 31, 33 e 34 (a T11 ainda confere o 20 e o 30 no endereço real). Os CA 16, 18 e 32 têm na 006a só o E2E; o passo manual ou com tag real deles é da T11, então fecham na 006b. Total: 006a, 6 CA; 006b, 30.
 
@@ -130,6 +130,28 @@ Regras para os testes de todas as tarefas:
   - `src/domain/solver.prop.test.ts#L1-20` (convenção de `PROP_TIMEOUT`)
 - **Estimativa** (otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 107/261/1043 mil (7/26/120 min); `dev` 55/103/411 mil (4/10/47 min); fechamento 90/120/155 mil. ctx inicial ~7,0 mil.
 - **Agentes:** `eng-testes` → `dev`
+
+## T04b — Armazenamento e montagem falham fechados
+
+- **CA cobertos:** CA-006-11, 21. Entra por decisão do Diretor de 29/11/2026, depois do RED da T04 e antes do GREEN (M-031; `notas.md`).
+- **tdd:** sim
+- **Testes esperados:**
+  - `tests/repo/store-branch.test.ts`: remoto inacessível sai 1 com `Erro:`, no `fetch` (com e sem `--init`, nunca tratado como branch ausente, sem `base=` no stdout) e no `push` (CA-006-11, 21); uso incorreto sai 2 (sem comando, comando ou opção desconhecidos, opção sem valor, `--dest` ou `--src` ausente), remoto inalterado (CA-006-11); `--remote` com outro nome é o remoto usado no `fetch` e no `push`, sem tocar o `origin` (CA-006-11, 21); `push --base` com a `gh-pages` apagada no remoto sai 8 e não a recria (CA-006-11).
+  - `tests/repo/site.test.ts` (CA-006-11): na publicação, `buildNextSite` lança quando o `buildDir` não bate com os hashes de `operation.files` (arquivo alterado, faltando ou sobrando), com o motivo e o caminho, sem deixar `outDir` utilizável.
+  - Os casos da T04 não mudam.
+- **via 7b para mutantes:** não
+- **Arquivos a criar/alterar:** `scripts/ci/store-branch.sh`, `scripts/ci/site.mjs`. **Um só GREEN** do `dev` cobre T04 e T04b.
+- **Manifesto de contexto** (lista fechada; ~10 mil tokens sem L0, estimado pelos bytes):
+  - `CLAUDE.md` (L0, automático)
+  - `docs/estado.md`
+  - `specs/006-homologacao/tasks.md`: "Regras para os testes" e a seção desta tarefa
+  - `specs/006-homologacao/spec.md#L100-105`, `#L150-153`
+  - `specs/006-homologacao/plan.md#L8-13`, `#L119-134`, `#L244-285`
+  - `tests/repo/store-branch.test.ts`, `tests/repo/site-contract.ts`
+  - `tests/repo/site.test.ts#L141-270`, `#L446-504`
+  - `vitest.config.ts`
+- **Estimativa** (otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 75/100/200 mil (5/10/23 min); o `dev` e o fechamento são os da T04. ctx inicial ~10 mil.
+- **Agentes:** `eng-testes` → `dev` (o GREEN da T04)
 
 ## T05 — Conferência do pedido e da proveniência
 

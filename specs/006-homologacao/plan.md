@@ -10,7 +10,7 @@ Branch órfã `gh-pages` como armazenamento e deploy por Actions (ADR 0009). `ht
 
 Armazenamento: `ledger.json`, `site/hml/state.sha256` (SHA-256 do registro em forma canônica) e `site/hml/<tag>/`. Qualquer outro arquivo, link simbólico ou entrada não regular falha fechada.
 
-Em `buildNextSite`, `storeDir` é o armazenamento inteiro (`ledger.json` e `site/`) e `outDir` é a nova raiz do site (o conteúdo de `site/`, com `hml/`, que contém o `state.sha256`), que vira o artefato do Pages. Ele não grava `ledger.json`: quem grava é o `pages-apply.mjs`, em `<work-dir>/store`, com o registro `next` e a cópia de `outDir` em `site/` (no `init`, o registro vazio e o `state.sha256` dele). O E2E compõe do mesmo jeito o armazenamento da publicação seguinte.
+Em `buildNextSite`, `storeDir` é o armazenamento inteiro (`ledger.json` e `site/`) e `outDir` é a nova raiz do site (o conteúdo de `site/`, com `hml/`, que contém o `state.sha256`), que vira o artefato do Pages. Na publicação, ele confere o `buildDir` contra `operation.files` (mesmos caminhos e hashes) e lança, sem deixar saída utilizável. Ele não grava `ledger.json`: quem grava é o `pages-apply.mjs`, em `<work-dir>/store`, com o registro `next` e a cópia de `outDir` em `site/` (no `init`, o registro vazio e o `state.sha256` dele). O E2E compõe do mesmo jeito o armazenamento da publicação seguinte.
 
 ### Nome e build (G3-c)
 - Nome de pré-versão (CA-006-27): `^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*$`. Conferido **depois** da assinatura. "Mesmo conteúdo" significa mesmo commit.
@@ -123,7 +123,7 @@ store-branch.sh fetch --dest <d> [--init] [--remote origin]
 store-branch.sh push  --src <d> [--base <sha>] [--remote origin]
 ```
 
-Roda dentro do repositório. `fetch` copia o conteúdo de `gh-pages` para `<d>`, sem `.git`, e imprime `base=<sha>`; com `--init`, exige a branch ausente, imprime `base=` e não cria nada. `push` cria o commit com o conteúdo de `<d>` sobre `--base` (sem `--base`, commit órfão, só no início) e envia só `gh-pages`, sem forçar. Nada depende de `.git` entre jobs. Erro em stderr com `Erro:`.
+Roda dentro do repositório. `fetch` copia o conteúdo de `gh-pages` para `<d>`, sem `.git`, e imprime `base=<sha>`; com `--init`, exige a branch ausente, imprime `base=` e não cria nada. `push` cria o commit com o conteúdo de `<d>` sobre `--base` (sem `--base`, commit órfão, só no início) e envia só `gh-pages`, sem forçar; com `--base`, a `gh-pages` apagada no remoto faz o envio ser recusado, sem recriar a branch. Nada depende de `.git` entre jobs. Erro em stderr com `Erro:`.
 
 | Código | Significado (mesma numeração do `pages-apply.mjs`) |
 |---|---|
@@ -131,7 +131,7 @@ Roda dentro do repositório. `fetch` copia o conteúdo de `gh-pages` para `<d>`,
 | 1 | erro inesperado, inclusive remoto inacessível |
 | 2 | uso incorreto |
 | 4 | `fetch`: branch ou `ledger.json` ausente; com `--init`, branch existente |
-| 8 | `push`: envio recusado (hook, remoto adiantado ou branch já criada) |
+| 8 | `push`: envio recusado (hook, remoto adiantado, branch já criada ou apagada) |
 
 ### Proveniência (R1, lacuna da F2, CA-006-12)
 `provenance.mjs` é o dono único: para cada conteúdo distinto, `gh attestation verify` com repositório, `--signer-workflow <repo>/.github/workflows/release.yml`, `--source-ref refs/tags/<tag>`, `--source-digest <commit>`, `--deny-self-hosted-runners` e `--limit` alto (o padrão de 30 pode esconder o atestado certo quando o mesmo arquivo se repete entre versões); e commit alcançável da `origin/main`. Usado pelo `prepare` (arquivos novos e todos os que continuam no ar) e por `verify-published.mjs`. `state.sha256` é gerado aqui e conferido contra o registro, não por atestado. Quando o `gh` recusa, o `detail` do `ProvenanceResult` traz o stderr dele.

@@ -1,7 +1,7 @@
 # Spec 006 — Publicação de homologação
 
 - **Status:** aprovada
-- **Issue:** pendente (nenhuma indicada pelo Diretor)
+- **Issue:** #40
 - **Autor:** `produto-ux` · **Aprovação do Diretor:** 29/11/2026
 - **Item do backlog:** B-11 · spec enxuta (decisão 21 de [estado](../../docs/estado.md))
 

@@ -104,11 +104,9 @@ function search(
   if (byCell === undefined) {
     return { found: 1, effort: 0 };
   }
-  // O dígito sem lugar ou com um só na unidade vence a célula se tiver estritamente menos opções.
+  // O dígito de uma unidade vence a célula se tiver estritamente menos lugares que ela candidatos.
   const byDigit = tightest(
-    tables.units
-      .flatMap((unit) => placementsByDigit(values, unit, empties))
-      .filter((placements) => placements.length < 2),
+    tables.units.flatMap((unit) => placementsByDigit(values, unit, empties)),
   );
   const next = byDigit !== undefined && byDigit.length < byCell.length ? byDigit : byCell;
   let found = 0;

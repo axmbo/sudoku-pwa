@@ -19,7 +19,7 @@ A 004 não depende de 002 nem de 003; pode vir antes da 003 se a 003 travar.
 
 **Divisão da 005 decidida pelo Diretor em 25/11/2026:** 005a e depois 005b (37 CA passavam da faixa de um ciclo). O teclado na tela fica na 005a, para ela já ser jogável no celular. Os IDs `CA-005-NN` valem nas duas. Ordem: 001 → 004 → 005a → 005b → 002 → 003.
 
-**Homologação antes da 003, decidida pelo Diretor em 29/11/2026:** depois do merge da 002, completar o `release.yml` (build, atestado de proveniência e deploy no Pages, como em `PROCESSO.md` §7) e publicar a primeira versão parcial por tag assinada pelo Diretor. Só então a 003. Se a CSP ([#10](https://github.com/axmbo/sudoku-pwa/issues/10)) entra junto se decide no planejamento.
+**Homologação antes da 003, decidida pelo Diretor em 29/11/2026:** depois do merge da 002, completar o `release.yml` (build, atestado de proveniência e publicação) e publicar a primeira versão parcial por tag assinada pelo Diretor. Só então a 003. No mesmo dia: a publicação vai para uma URL de homologação (pode ser sub-URL), idealmente temporária e própria de cada versão, sem afetar a URL principal; o trabalho é o item [B-11](../produto/backlog.md), spec 006 enxuta. A hospedagem e a entrada da CSP ([#10](https://github.com/axmbo/sudoku-pwa/issues/10)) se decidem no planejamento.
 
 ## Estimativa por ciclo
 

@@ -101,6 +101,7 @@ O Diretor ainda não tem como abrir uma versão parcial do jogo num celular real
   - Dado versões já publicadas, no ar ou retiradas, ou nenhuma
   - Quando uma nova publicação é recusada, falha ou é interrompida (a medição de qualidade não conta, CA-006-28)
   - Então nenhuma versão nova fica acessível, nem em parte, as que estavam no ar continuam como estavam e as retiradas continuam retiradas
+  - Nota (Diretor, 29/11/2026): o critério se mede no estado final, depois de a falha ser tratada
 
 ### Retirada
 
@@ -231,6 +232,7 @@ O Diretor ainda não tem como abrir uma versão parcial do jogo num celular real
 | 13 | Volta de versão retirada | (a) pode voltar com o mesmo nome e conteúdo, no mesmo endereço | 35 |
 | 14 | Nome após publicação que falhou | (a) nunca publicado, a tag pode ser refeita com o mesmo nome e outro conteúdo; o nome só fica preso ao publicar | 36 |
 | 15 | Divisão da spec | (a) decide-se no planejamento, com as tarefas contadas pelo arquiteto | — |
+| 16 | Falha depois de o site ir ao ar (planejamento) | o CA vale como estado final; aceita-se a janela até a reversão, e, se ela falhar, o resultado diz que o estado no ar não está confirmado | 11 |
 
 A numeração segue a da conversa com o Diretor (9 a 12 são pendências fora da spec).
 

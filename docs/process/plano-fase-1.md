@@ -22,6 +22,8 @@ A 004 não depende de 002 nem de 003; pode vir antes da 003 se a 003 travar.
 
 **Homologação antes da 003, decidida pelo Diretor em 29/11/2026:** depois do merge da 002, completar o `release.yml` (build, atestado de proveniência e publicação) e publicar a primeira versão parcial por tag assinada pelo Diretor. Só então a 003 (ordem: 001 → 004 → 005a → 005b → 002 → 006 → 003). No mesmo dia: a publicação vai para uma URL de homologação (pode ser sub-URL), idealmente temporária e própria de cada versão, sem afetar a URL principal; o trabalho é o item [B-11](../produto/backlog.md), spec 006 enxuta. A hospedagem e a entrada da CSP ([#10](https://github.com/axmbo/sudoku-pwa/issues/10)) se decidem no planejamento.
 
+**Divisão da 006 decidida pelo Diretor em 29/11/2026:** 006a (sem permissão de escrita) e depois 006b (publicar e retirar), pela linha de permissão ([plano 006](../../specs/006-homologacao/plan.md), "Divisão da spec"). Domínio `sudoku.axmbo.dev` e [ADR 0009](../adr/0009-homologacao-no-github-pages.md). Ordem: 001 → 004 → 005a → 005b → 002 → 006a → 006b → 003.
+
 ## Estimativa por ciclo
 
 Âncora: o passo 5 (esqueleto, 6 tarefas de domínio com TDD e 2 rodadas de revisão) custou 558k tokens, 1,4× o pessimista dele. Faixas otimista / provável / pessimista; tokens = in + cache write + out ([métricas](metricas.md)).

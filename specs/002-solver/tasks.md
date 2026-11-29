@@ -92,6 +92,7 @@ Ordem obrigatória: T01 → T05. Nas T01 a T04, os testes que matam mutantes usa
 
 ## T04 — Poda por posição de dígito na unidade
 
+- **Status:** concluída em 29/11/2026 (1234 testes, branches e mutação do domínio 100%; real dos agentes em `metrics.csv`, 604,1k tokens contra 321k prováveis (1,88×) e 66,6 min contra 27,6; `eng-testes` fechada por contexto de 180,4k e `dev` de 79,5k, M-024; M-026 não disparou, T03 em 0,76×).
 - **CA cobertos:** CA-002-08, 20 (reforço; sustenta o CA-002-21)
 - **tdd:** sim
 - **Testes esperados:** `solver.test.ts`

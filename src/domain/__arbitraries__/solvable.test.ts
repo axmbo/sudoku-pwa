@@ -2,7 +2,14 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { Digit } from '../digit';
 import { SOLUTION } from './grid';
-import { isCompleteValidGrid, MAX_EMPTY, solvableGrid } from './solvable';
+import { candidatesAt, countByOracle } from './oracle';
+import {
+  acceptedGrid,
+  alteredGrid,
+  isCompleteValidGrid,
+  MAX_EMPTY,
+  solvableGrid,
+} from './solvable';
 
 const PROP_TIMEOUT = 30_000;
 
@@ -36,6 +43,44 @@ describe('solvableGrid', () => {
     expect(Math.max(...empties)).toBeGreaterThanOrEqual(35);
     expect(firstRows.size).toBeGreaterThan(50);
   });
+});
+
+describe('alteredGrid', () => {
+  it(
+    'INV: gerador alterado diverge da solução conhecida em uma preenchida, sem criar conflito',
+    () => {
+      fc.assert(
+        fc.property(alteredGrid, ({ grid, solution: known }) => {
+          const filled = grid.flatMap((line, r) =>
+            line.flatMap((value, c) => (value === null ? [] : [{ r, c, value }])),
+          );
+
+          expect(isCompleteValidGrid(known)).toBe(true);
+          expect(filled.filter(({ r, c, value }) => known[r]?.[c] !== value)).toHaveLength(1);
+          expect(
+            filled.filter(({ r, c, value }) => !candidatesAt(grid, r, c).includes(value)),
+          ).toStrictEqual([]);
+          expect(81 - filled.length).toBeLessThanOrEqual(MAX_EMPTY);
+        }),
+      );
+    },
+    PROP_TIMEOUT,
+  );
+});
+
+describe('acceptedGrid', () => {
+  it(
+    'INV: os geradores de grades alcançam nenhuma, uma e duas ou mais soluções, pelo oráculo',
+    () => {
+      const counts = fc.sample(acceptedGrid, { seed: 2002, numRuns: 100 }).map(countByOracle);
+      const share = (count: string) => counts.filter((found) => found === count).length;
+
+      expect(share('none')).toBeGreaterThanOrEqual(10);
+      expect(share('one')).toBeGreaterThanOrEqual(10);
+      expect(share('two-or-more')).toBeGreaterThanOrEqual(10);
+    },
+    PROP_TIMEOUT,
+  );
 });
 
 describe('isCompleteValidGrid', () => {

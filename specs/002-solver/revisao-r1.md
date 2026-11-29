@@ -20,7 +20,7 @@ Veredito: **sai** (0 blocker, 0 major, 1 minor, 4 nit)
 - **TDD:** em T01 a T04, `test` precede `feat` em cada ciclo; vias 7a e 7b declaradas em `tasks.md` e justificadas nos corpos; símbolo novo com a falha colada. T05: os dois motivos são da lista fechada, com prova do vermelho em `cf85a4c`. `862989c` não muda comportamento nem testes (REFACTOR autorizado pela decisão 17; resposta e esforço idênticos e 0 sobreviventes, segundo o commit). `ea6ccb5` e `c096533` mudam só auxiliar de teste, com prova descrita.
 - **Mutação:** nenhum código mutável mudou após a rodada completa de 29/11 (09:44 a 10:13 BRT); depois de `862989c` (09:08) só mudaram testes, `__arbitraries__` e documentos. O sobrevivente em `serialize.ts:95` não é código novo, e a justificativa de equivalência procede.
 - **Tetos (primeira medição):** `ceiling = ceil(measured * 5/4)` confere nas dez grades e com `notas.md`; só R8 exige busca longa (8341 passos). Tempo de R8 dentro da meta na medida isolada; acima dela em paralelo e com cobertura, registrado e coberto pela decisão 17.
-- **CI (tempos no CI: n/d):** job `check` com limite de 10 min contra 161 s locais; R4 com timeout de 30 s contra 8,3 a 9,2 s locais com cobertura. A mutação roda no PR só com `full-ci`; `reports/` não tem cache no CI, logo é rodada completa: 28 min 27 s locais contra limite de 60 (em 25/11 foram 22 min local e 17m44s no CI; extrapolar para a 002 é hipótese). Margens suficientes.
+- **CI (tempos no CI: n/d):** job `check` com limite de 10 min contra 161 s locais; R4 com timeout de 30 s contra 8,3 a 8,6 s locais com cobertura. A mutação roda no PR só com `full-ci`; `reports/` não tem cache no CI, logo é rodada completa: 28 min 27 s locais contra limite de 60 (em 25/11 foram 22 min local e 17m44s no CI; extrapolar para a 002 é hipótese). Margens suficientes.
 - **Processo e docs:** v0.13, M-030 e o ajuste do M-024 têm aprovação do Diretor no `CHANGELOG-processo.md` (decisão 15 para o M-024); decisões 9 a 12 movidas para o RESUMO da 004 (15 linhas); backlog coerente com a spec.
 - **Segurança:** sem dependência nova, rede, segredo, dado pessoal ou mudança de CSP.
 
@@ -39,3 +39,4 @@ CA-002-01 a 21 cobertos. Órfãos: só os `INV:` de `oracle.test.ts` e `solvable
 - 1, 3 e 4: corrigidos nos documentos, no próprio PR (só texto, barato de desfazer); nenhum vira issue.
 - 2: label `full-ci` aplicada ao PR.
 - 5: coleta no fechamento da revisão.
+- Correção de 29/11/2026 (revisão pós-PR, aprovada pelo Diretor): em "CI", a faixa local da R4 dizia 8,3 a 9,2 s. O erro veio do pedido do Orquestrador ao `revisor`; 9,2 s era da versão anterior do oráculo (`ea6ccb5`).

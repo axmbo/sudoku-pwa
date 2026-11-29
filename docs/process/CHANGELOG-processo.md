@@ -2,6 +2,12 @@
 
 Toda mudança aprovada em regra (`PROCESSO.md`, `CLAUDE.md`, constituição, skills, agentes) entra aqui com versão. Mudanças vêm de candidatas aprovadas em [melhorias.md](melhorias.md).
 
+## v0.17 — 29/11/2026
+
+Pedido pelo Diretor (M-035, [melhorias.md](melhorias.md)):
+
+- Skill nova `andamento` (`/andamento`): quadro no chat com os itens do MVP por fase e o estágio do ciclo atual, só leitura. Skill `retro`, passo 7: mostra o quadro no relatório final.
+
 ## v0.16 — 29/11/2026
 
 Aprovado pelo Diretor depois do merge do #39 (M-034, [melhorias.md](melhorias.md)):

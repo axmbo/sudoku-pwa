@@ -41,3 +41,5 @@ Decisões e descobertas durante a execução. Curto: uma linha por item, com dat
 - 29/11 · T04 · D (Orquestrador): `assertIntegrity` ignora pasta vazia, inclusive de versão retirada ou não listada; aceito, porque o Git não a guarda e a montagem só copia versões no ar.
 - 29/11 · T04 · para a T08: o `outDir` de `buildNextSite` não pode existir (o pai sim); chamar `assertIntegrity` antes, porque a montagem não confere os hashes das versões vindas do armazenamento nem recusa a pasta raiz copiada que seja link.
 - 29/11 · T04 · riscos menores para a revisão da 006a: `wait-url.mjs` não limita o tempo de cada requisição (uma pendurada pode passar do prazo) e, em `waitOnline`, o prazo vale por versão.
+- 29/11 · T04c · `892051e` (eng-testes, via 7b, 2 casos para o `pre-push` do `store-branch.sh`): vermelho provado contra cópia sem o `pre-push` (2 falham, 30 passam).
+- 29/11 · consulta à API (pendência 7 do estado) · "Private vulnerability reporting" desligado (`enabled: false`), embora `SECURITY.md` mande usá-lo; Diretor decide se liga em Security and quality > Overview.

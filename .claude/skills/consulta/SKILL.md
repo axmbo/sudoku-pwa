@@ -18,7 +18,7 @@ Regra: `PROCESSO.md` §1, "Escalonamento ao consultor" (M-028). O Orquestrador c
 **De julgamento (facultativos):** decisão arquitetural de longo prazo ou que afete vários módulos; bug sem causa clara ou difícil de reproduzir; conflito entre requisitos, specs ou documentos; risco à segurança, à integridade dos dados ou de regressão alta; decisão difícil de reverter; várias alternativas plausíveis sem vencedora clara; imprevisto sem procedimento no processo; confiança baixa do Orquestrador numa decisão importante.
 
 ## Quando não acionar
-Correção simples e localizada; bug já diagnosticado; refatoração de rotina; ajuste de UI sem consequência arquitetural; tarefa com spec clara; decisão convencional, reversível e de baixo risco; atividade com procedimento estabelecido; tema já decidido pelo Diretor; rotina antes de toda pergunta ao Diretor. Sem gatilho citado, não há consulta.
+Correção simples e localizada; bug já diagnosticado; refatoração de rotina; ajuste de UI sem consequência arquitetural; tarefa com spec clara; decisão convencional, reversível e de baixo risco; atividade com procedimento estabelecido; tema já decidido pelo Diretor. Pergunta de rotina ao Diretor não é gatilho. Sem gatilho citado, não há consulta.
 
 ## Como consultar
 1. Copie `specs/_templates/consulta.md` para `specs/NNN-*/consulta-NN.md` (ou `docs/process/consultas/AAAA-MM-DD-slug.md` fora de spec) e preencha o **Dossiê**: os 9 itens, com ponteiros (regra de ouro 2) e a posição preliminar por último.
@@ -27,7 +27,7 @@ Correção simples e localizada; bug já diagnosticado; refatoração de rotina;
 4. Esclarecimento: no máximo **uma** rodada, por `SendMessage` ao mesmo agente (o contexto dele continua). Registre na seção própria.
    **Reaproveitar o consultor.** Consulta nova sobre o mesmo tema ou a mesma spec, na mesma sessão, vai por `SendMessage` ao consultor já aberto, com o caminho do dossiê novo, enquanto o contexto dele estiver abaixo de ~60k. Diga na mensagem que é uma consulta nova, que pede parecer completo. Tema diferente, contexto acima disso ou depois do `/clear`: consultor novo, com o dossiê apontando para as consultas anteriores. Registre em `obs` se a consulta reaproveitou o consultor.
 5. Escreva a **Decisão**: seguiu, seguiu em parte, contrariou (com o motivo, obrigatório) ou escalou.
-6. Sem conclusão satisfatória depois da rodada de esclarecimento, ou com "intervenção do Diretor: sim": leve ao Diretor no relatório gerencial (`PROCESSO.md` §1, M-011), com as duas posições, quando nenhum subagente estiver rodando. Decisão reservada ao Diretor continua com ele, mesmo com Orquestrador e Consultor de acordo.
+6. Sem conclusão satisfatória depois da rodada de esclarecimento, ou com "intervenção do Diretor: sim": leve ao Diretor no relatório gerencial (`PROCESSO.md` §1, M-011), com as duas posições, quando nenhum subagente estiver rodando. O que é reservado ao Diretor segue a "Autoridade" do `PROCESSO.md` §1.
 
 ## Registrar
 - Uma linha em `notas.md` da spec apontando para o arquivo (ou no `estado.md`, se for decisão do Diretor).

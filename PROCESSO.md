@@ -30,7 +30,7 @@ Definições em [.claude/agents/](.claude/agents/). Princípios: quem implementa
 
 **Escalonamento ao consultor (M-028).** Capacidade de raciocínio sob demanda, não etapa obrigatória.
 
-- **Quando:** gatilhos objetivos G1 (rodada 3 da revisão sem sair), G2 (mesma falha após 2 tentativas de correção), G3 (agentes divergem e spec ou plano não resolvem) e G4 (ADR com dependência tecnológica relevante ou que toque os princípios 5 a 8 da constituição), mais gatilhos de julgamento. Sem gatilho citado, não há consulta. Lista e exclusões na skill `consulta`.
+- **Quando:** só com gatilho citado: os objetivos G1 a G4, disparados nas skills de etapa, ou um de julgamento. A lista, as exclusões e o procedimento são da skill `consulta` (dona única).
 - **Como:** dossiê em arquivo (`consulta-NN.md`, template em `specs/_templates/`); o `consultor` devolve o parecer e o Orquestrador o grava no mesmo arquivo, com a decisão. No máximo **uma** rodada de esclarecimento; sem conclusão, o tema vai ao Diretor com as duas posições.
 - **Autoridade:** o Consultor não aprova, não altera requisito, documento ou código, não autoriza mudança de processo, merge ou release, nem revoga decisão do Diretor. O Orquestrador não é obrigado a seguir o parecer, mas registra o motivo quando o contraria. Concordância entre os dois não substitui aprovação do Diretor.
 - **Fronteiras:** o `arquiteto` é autor de plano e ADR; o `revisor` dá o parecer de gate sobre o diff; o `consultor` responde a uma pergunta. Ele não revisa o diff nem escreve ADR no lugar deles; pode avaliar uma proposta deles quando houver gatilho.

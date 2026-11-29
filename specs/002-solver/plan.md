@@ -89,6 +89,7 @@ Solução de R2 (linhas): `534678912 672195348 198342567 859761423 426853791 713
 - **Oráculo independente** (`oracle.ts`): backtracking pela célula vazia com menos candidatos, laços explícitos sobre as vizinhas, corte em 2, sem importar código de produção. Tem testes próprios em R5, R6, R7, na grade de 4 soluções (T03) e numa completa.
 - **Tempo do oráculo em R3 e R4** (não confirmado): limite de **10 s** por grade, medido na T05 com a suíte inteira (`--reporter=verbose`) e registrado em `notas.md`. O timeout do teste é 30 s, folga de 3x para a suíte em paralelo; o limite de 10 s é critério de medição, não asserção.
 - **Regra de parada:** acima de 10 s, a T05 para e leva ao Orquestrador (trocar a grade ou o oráculo). Não se passa a confiar a unicidade à fonte sem essa decisão.
+- **Ajuste do limite (Orquestrador, 29/11/2026):** com o oráculo acelerado (`ea6ccb5`), R4 na suíte com cobertura ficou em 9,2 e 10,2 s. Depois da parada ao achar célula sem candidato, aceita-se **até 12 s** (folga de 2,5x no timeout). Acima disso, parar de novo. Tempo no CI: n/d, conferir no PR.
 - **Sob Stryker:** R3 e R4 não rodam (`describe` "grades de referência" fora da mutação) e o limite de 10 s não se aplica; os testes pequenos de `oracle.test.ts` rodam, com os 120 s da config.
 - Se uma grade não tiver a propriedade declarada (transcrição errada), troca-se a grade por outra com fonte, com registro em `notas.md`; nunca se ajusta a propriedade.
 - Solução registrada de R1, R3, R4 e R10: saída do solver, aceita só depois de passar no validador independente.

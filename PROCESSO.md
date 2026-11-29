@@ -1,13 +1,13 @@
 # Processo de engenharia — Sudoku PWA
 
-Fonte única do processo (versão **v0.11**, ver [CHANGELOG-processo](docs/process/CHANGELOG-processo.md)). Agentes, skills, `CLAUDE.md` e `CONTRIBUTING.md` detalham ou resumem e apontam para cá; não copiam. Mudança neste arquivo só via PDCA (seção 9) com aprovação do Diretor.
+Fonte única do processo (versão **v0.12**, ver [CHANGELOG-processo](docs/process/CHANGELOG-processo.md)). Agentes, skills, `CLAUDE.md` e `CONTRIBUTING.md` detalham ou resumem e apontam para cá; não copiam. Mudança neste arquivo só via PDCA (seção 9) com aprovação do Diretor.
 
 ## 1. Papéis
 
 | Papel | Quem | Responsabilidade |
 |---|---|---|
 | Diretor | humano | aprova escopo, specs, ADRs, mudanças de processo, merge e cada release (tag assinada) |
-| Orquestrador / Tech Lead | sessão principal do Claude Code | coordena, estima, mede; não escreve código de produção, exceto integração trivial |
+| Orquestrador / Tech Lead | sessão principal do Claude Code | coordena, estima, mede, decide dentro da sua autoridade; não escreve código de produção, exceto integração trivial |
 | `produto-ux` | agente | `spec.md`: histórias, CA em Dado/Quando/Então, UX e acessibilidade como requisito |
 | `arquiteto` | agente | `plan.md`, ADRs, fronteiras de módulos, tipos públicos, orçamento de performance |
 | `eng-testes` | agente | plano de testes e testes **antes** do código (vermelho) |
@@ -16,6 +16,7 @@ Fonte única do processo (versão **v0.11**, ver [CHANGELOG-processo](docs/proce
 | `qa-auditor` | agente | E2E, axe, Lighthouse, offline, orçamento de performance; relata números |
 | `devsecops` | agente, raro | plataforma, pipelines, segurança, assinatura, `SECURITY.md` |
 | `curador-pdca` | agente | contexto (`estado.md`, manifestos, podas) e PDCA (métricas, retro, melhorias) |
+| `consultor` | agente, só leitura, `opus` | segunda opinião independente ao Orquestrador, sob demanda; só consultivo |
 
 Definições em [.claude/agents/](.claude/agents/). Princípios: quem implementa não revisa; quem revisa não edita código; o mínimo de agentes que cobre os ângulos. `curador-pdca` nasceu da fusão de `curador-contexto` + `analista-pdca` (volume inicial baixo, mesmos dados); o PDCA separa se ele estourar o orçamento.
 
@@ -27,7 +28,14 @@ Definições em [.claude/agents/](.claude/agents/). Princípios: quem implementa
 - **Pergunta complexa vai uma por vez**, para o Diretor poder pedir esclarecimento antes de decidir.
 - **Retomar e seguir:** `/clear` e depois `/prosseguir`, que lê a etapa em `estado.md` e a executa (skill `prosseguir`).
 
-**Modelos:** todos em `sonnet` por padrão. `opus` só por tarefa, com a justificativa registrada na tarefa ou no ADR (candidatos: ADR de plataforma/ameaças, revisão do gerador/solver). `haiku` para consolidação mecânica. O PDCA compara a qualidade dos achados por modelo.
+**Escalonamento ao consultor (M-028).** Capacidade de raciocínio sob demanda, não etapa obrigatória.
+
+- **Quando:** gatilhos objetivos G1 (rodada 3 da revisão sem sair), G2 (mesma falha após 2 tentativas de correção), G3 (agentes divergem e spec ou plano não resolvem) e G4 (ADR com dependência tecnológica relevante ou que toque os princípios 5 a 8 da constituição), mais gatilhos de julgamento. Sem gatilho citado, não há consulta. Lista e exclusões na skill `consulta`.
+- **Como:** dossiê em arquivo (`consulta-NN.md`, template em `specs/_templates/`); o `consultor` devolve o parecer e o Orquestrador o grava no mesmo arquivo, com a decisão. No máximo **uma** rodada de esclarecimento; sem conclusão, o tema vai ao Diretor com as duas posições.
+- **Autoridade:** o Consultor não aprova, não altera requisito, documento ou código, não autoriza mudança de processo, merge ou release, nem revoga decisão do Diretor. O Orquestrador não é obrigado a seguir o parecer, mas registra o motivo quando o contraria. Concordância entre os dois não substitui aprovação do Diretor.
+- **Fronteiras:** o `arquiteto` é autor de plano e ADR; o `revisor` dá o parecer de gate sobre o diff; o `consultor` responde a uma pergunta. Ele não revisa o diff nem escreve ADR no lugar deles; pode avaliar uma proposta deles quando houver gatilho.
+
+**Modelos:** Orquestrador (sessão principal) em `sonnet`, pelo `model` de `.claude/settings.json` (o `/model` da sessão sobrescreve). Agentes em `sonnet` por padrão; o `consultor` em `opus` com esforço `high`. `opus` num especialista continua possível por tarefa, com a justificativa registrada na tarefa ou no ADR, quando o próprio artefato pede mais capacidade (candidatos: ADR de plataforma/ameaças, revisão do gerador/solver); quando falta julgamento, use o `consultor`. `haiku` para consolidação mecânica. O PDCA compara a qualidade dos achados e o custo por modelo.
 
 ## 2. Regras de ouro
 
@@ -47,6 +55,7 @@ specs/NNN-<slug>/
   plan.md    COMO: módulos, tipos públicos, ADRs, riscos, estratégia de teste
   tasks.md   tarefas atômicas, cada uma com CA cobertos, testes, arquivos e MANIFESTO
   notas.md   decisões e descobertas da execução (curto)
+  consulta-NN.md  dossiê, parecer do consultor e decisão (quando houver)
   RESUMO.md  ≤ 20 linhas, ao arquivar
 docs/estado.md              snapshot vivo (≤ 40 linhas)
 ```
@@ -96,7 +105,7 @@ Nada vai para revisão por LLM antes de `npm run check` verde (typecheck + lint 
 
 - Severidades: **blocker**, **major**, **minor**, **nit**.
 - **Critério de saída: 0 blocker, 0 major, ≤ 3 minor** (os minors aceitos viram issues `débito`). Nits não bloqueiam.
-- Máximo de **3 rodadas**; na 4ª, parar e escalar ao Diretor com o resumo do impasse.
+- Máximo de **3 rodadas**; a 3ª sem sair aciona o `consultor` (G1) e, na 4ª, parar e escalar ao Diretor com o resumo do impasse e o parecer.
 - Cada rodada revisa só o que mudou desde a anterior.
 
 Checklist e formato do parecer na skill `revisao`.

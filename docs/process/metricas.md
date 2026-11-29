@@ -16,6 +16,7 @@ Fonte única das definições das colunas de [metrics.csv](metrics.csv). A estim
 - Some deduplicando por `message.id` (o streaming repete a mesma mensagem) e recorte por intervalo de tempo. O real de um passo vai do commit do passo anterior até o commit do próprio passo.
 - Subagentes gravam logs próprios em `~/.claude/projects/<projeto>/<sessão>/subagents/agent-<id>.jsonl`, e esse arquivo é somado à parte, numa linha própria. O `subagent_tokens` da notificação de término usa outra regra e não é usado.
 - Um `/clear` inicia outro arquivo de sessão, e o recorte por tempo continua valendo.
+- **Consulta (M-028):** cada consulta ao `consultor` tem linha própria, `tarefa` = `consulta-NN` e `agente` = `consultor`, somada do log do subagente (inclusive a rodada de esclarecimento, que continua o mesmo arquivo). Em `obs`: o gatilho, a decisão (seguiu, em parte, contrariou, escalou) e as verificações que pediriam Bash.
 - Número indisponível = `n/d`. Nunca estimar o real.
 
 ## Tempo

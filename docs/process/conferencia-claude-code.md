@@ -15,6 +15,18 @@ Feita em 22/11/2026 contra a documentação oficial (code.claude.com/docs), para
 | 7 | Transcritos de subagente ficam em `~/.claude/projects/<proj>/<sessão>/subagents/agent-<id>.jsonl`. Confirmado localmente. (sub-agents) | O real do subagente é somado desse arquivo, numa linha própria do `metrics.csv` (ver `metricas.md`). |
 | 8 | Skill com `disable-model-invocation: true` não pode ser chamada pela ferramenta Skill; só o usuário a dispara por `/nome`. (skills; registrado em 24/11/2026, M-011) | O `/prosseguir` não invoca a skill da etapa: lê o `SKILL.md` dela e segue o procedimento. Assim as skills de etapa continuam fora do alcance da invocação automática pelo modelo, e o `/prosseguir`, disparado pelo Diretor, vale como o disparo dele. |
 
+## Conferência de 28/11/2026 (M-028, consultor)
+
+Feita por subagente contra a doc atual (sub-agents, model-config, hooks, permission-modes, advisor), que já descreve versões até a 2.1.321; o comportamento na 2.1.278 é validado na primeira consulta.
+
+| # | Fato confirmado (página) | Decisão para o projeto |
+|---|---|---|
+| 9 | `effort` no frontmatter aceita low, medium, high, xhigh e max, e sobrescreve o esforço da sessão. Omitido, o Opus 5.5 roda em `medium`. (sub-agents, model-config) | O `consultor` declara `effort: high`; `xhigh` só por regra da skill `consulta`. |
+| 10 | `permissionMode` do subagente é ignorado quando o pai está em bypassPermissions, acceptEdits ou auto, e em `plan` o Bash ainda roda. (sub-agents, permission-modes) | A garantia de só leitura vem da lista `tools`, conferida por teste estático, não do modo de permissão. |
+| 11 | Sem `tools`, o subagente herda tudo; sem `Agent` na lista, não cria subagentes (por padrão podem aninhar até 3 níveis). `AskUserQuestion` é removida de todo subagente. (sub-agents) | O `consultor` lista as ferramentas e não tem `Agent`; a necessidade de intervenção do Diretor vai no parecer. |
+| 12 | Precedência do modelo do subagente: parâmetro `model` da ferramenta Agent › frontmatter › `CLAUDE_CODE_SUBAGENT_MODEL` › modelo da sessão. Na sessão: `/model` › `--model` › `ANTHROPIC_MODEL` › `model` do settings. `opus` resolve para o Opus mais recente na API da Anthropic. (sub-agents, model-config) | O Orquestrador não passa `model` ao acionar o `consultor`; `model: sonnet` no settings do projeto, com o `/model` como saída. |
+| 13 | Existe `/advisor <modelo>` (experimental): consulta server-side que recebe a conversa inteira e é herdada pelos subagentes. Existe `opusplan`. (advisor, model-config) | Avaliados e não adotados (M-028, alternativas B e C). |
+
 ## Ressalvas
 
 - O subagente leu só os primeiros 100 mil caracteres das páginas de hooks e skills. Se um detalhe de 4 ou 5 falhar na prática, o comportamento observado prevalece e esta tabela é corrigida.

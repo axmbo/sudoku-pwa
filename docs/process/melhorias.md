@@ -157,7 +157,7 @@ Formato:
 - Proposta (diff): skill `pdca`, "Coletar o real": passo "orquestrador: some as sessões de topo do intervalo do ciclo (jq da skill, um arquivo por sessão), em linha `orquestrador` de `metrics.csv`, com a ressalva de que a janela pode incluir trabalho fora da spec". Alternativa B: trocar o modelo do orquestrador para sonnet em ciclos de implementação (decisão do Diretor, custo menor, risco de pior coordenação); C: não medir.
 - Prós/contras: A custa uma consulta `jq` por retro (~2k de tokens) e conserta a âncora; B é a maior alavanca de custo, mas sem dado de qualidade; C mantém o ponto cego. **Recomendação: A agora; B só depois de 2 ciclos medidos** (decisão sobre o modelo é do Diretor).
 - Lugar de promoção: skill `pdca` e `metricas.md`
-- Estado: **promovida** em 27/11/2026 (v0.10) à skill `pdca` (Coletar o real, passo 4) e à skill `retro`; troca de modelo do orquestrador só após 2 ciclos medidos, por decisão do Diretor
+- Estado: **promovida** em 27/11/2026 (v0.10) à skill `pdca` (Coletar o real, passo 4) e à skill `retro`; troca de modelo do orquestrador só após 2 ciclos medidos, por decisão do Diretor. Alternativa B decidida em 28/11/2026, com 2 ciclos medidos (03 e 04): orquestrador em `sonnet` junto com a M-028 (v0.12)
 
 ## M-022 — `min_real` com uma definição só (ciclo 03, 27/11/2026)
 - Lição: `metricas.md` define `min_real` como relógio com a espera do Diretor; a 005a registrou o tempo de trabalho do subagente (duração da notificação ou do log), e a 004 misturou as duas formas. Sem definição única, a vazão da M-009(b) não é comparável.
@@ -201,3 +201,12 @@ Formato:
 - Prós/contras: a issue dá dono e prazo ao custo de ruído; ganho de legibilidade, não de tempo (testes estáticos de milissegundos). **Recomendação: issue `débito`**, já com o texto acima, sem classe (c) e sem remover nada até a rodada `disableBail`. Cabe ao Diretor autorizar a criação (a IA não abre issue sozinha).
 - Lugar de promoção: issue `débito` (GitHub)
 - Estado: **aprovada em 28/11/2026**: issue `débito` [#33](https://github.com/axmbo/sudoku-pwa/issues/33)
+
+## M-028 — Consultor técnico: escalonamento cognitivo sob demanda (28/11/2026; proposta do Diretor)
+- Lição: o orquestrador (opus) custou 1,19M tokens (in + cache write + out) e 28,6M de cache read no ciclo 04, contra 2,06M de todos os subagentes (sonnet); no ciclo 03, teto de 1,86M. Em 28/11/2026 16:25 BRT o `/usage` marcava 98% da janela semanal. O opus fica ligado o tempo todo para cobrir decisões difíceis que são raras.
+- Proposta (diff): orquestrador em `sonnet` (`model` em `.claude/settings.json`); agente novo `consultor` (`opus`, `effort: high`, só leitura: Read, Grep, Glob, WebFetch, WebSearch, sem Bash nem Agent), acionado por gatilhos objetivos G1 a G4 nas skills de etapa e por gatilhos de julgamento, com dossiê em arquivo, no máximo uma rodada de esclarecimento e escalada ao Diretor; regra em `PROCESSO.md` §1, procedimento na skill `consulta`, template `specs/_templates/consulta.md`, teste estático `tests/repo/consultor.test.ts`.
+- Alternativas: (B) `/advisor opus` nativo, experimental: sem dossiê, mas recebe a conversa inteira (sem independência e com custo crescente), não deixa registro e é herdado pelos subagentes; (C) `opusplan` ou `/model opus` na hora: mesmo contexto e viés, e trocar de modelo no meio da sessão reescreve o cache inteiro no preço do opus; (D) manter o opus.
+- Prós/contras: A tem contexto independente, parecer auditável e opus só sob demanda; o dossiê escrito pelo sonnet é o gargalo, e a qualidade da coordenação em sonnet é desconhecida (medir). Custo por consulta estimado em 40k a 150k tokens opus, sem medição. **Recomendação: A**, com piloto na spec 002 e comparação com o ciclo 04 na retro.
+- Etapa 2 (condicional): Bash com hook `PreToolUse` de lista branca só leitura, se os pareceres do piloto registrarem verificações que pediam comando.
+- Lugar de promoção: teste estático + agente + skill + `PROCESSO.md` §1 + `CLAUDE.md` regra 5 + `.claude/settings.json`
+- Estado: **aprovada em 28/11/2026, alternativa A**; Bash fora (etapa 2 só com dado do piloto); esforço `high`, `xhigh` por regra da skill; registro por esta candidata e CHANGELOG, sem ADR (v0.12)

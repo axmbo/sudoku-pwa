@@ -30,3 +30,4 @@ Decisões e descobertas durante a execução. Curto: uma linha por item, com dat
 - 29/11 · T03 · b) "texto vazio ou só com espaços e `null`" foi lido como entrada de `parseLedger`; a ordem de `versions` é livre (a versão alterada vai para o fim).
 - 29/11 · T03 · c) lacunas de `parseLedger` sem teste, executadas pelo Orquestrador: `versions: ""` é aceita; `versions` `{}`, `null` ou `[null]` lançam TypeError sem mensagem própria; `commit: ""` e `files: null` são aceitos. `decide` também não valida `commit` nem `files` → decisão do Diretor (pendência 6 do estado).
 - 29/11 · T03 · d) o hook de pre-commit respondeu "No affected test files found" no commit do dev (3a85aea), apesar dos 51 testes (hipótese não conferida: `import()` dinâmico em `tests/repo/ledger-contract.ts`).
+- 29/11 · T03 · Diretor: corrigir as lacunas de leitura do registro (item c) antes da T04 → T03b (M-031), só em `parseLedger`; `decide` não muda.

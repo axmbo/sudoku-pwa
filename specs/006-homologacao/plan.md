@@ -270,7 +270,7 @@ type Decision =
 
 function isPrereleaseName(name: string): boolean;
 function emptyLedger(): Ledger; // só a operação init usa
-function parseLedger(text: string): Ledger; // ilegível lança; ausência é erro de quem lê
+function parseLedger(text: string): Ledger; // ilegível ou malformado lança; ausência é erro de quem lê
 function decide(ledger: Ledger, operation: Operation): Decision;
 
 function ledgerDigest(ledger: Ledger): Digest;

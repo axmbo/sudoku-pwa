@@ -7,20 +7,28 @@ export type OracleCount = 'none' | 'one' | 'two-or-more';
 
 type MutableGrid = (Digit | null)[][];
 
+const DIGITS: readonly Digit[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
 /** Dígitos que nenhuma vizinha (linha, coluna ou bloco) de `(row, col)` já usa. */
 export function candidatesAt(grid: Grid, row: number, col: number): Digit[] {
-  const used = new Set<Digit | null | undefined>();
-  for (let r = 0; r < 9; r++) {
-    for (let c = 0; c < 9; c++) {
-      const sameBox =
-        Math.floor(r / 3) === Math.floor(row / 3) && Math.floor(c / 3) === Math.floor(col / 3);
-      if ((r === row || c === col || sameBox) && (r !== row || c !== col)) {
-        used.add(grid[r]?.[c]);
-      }
-    }
+  // Posições 1 a 9: o dígito já usado. A posição 0 recebe as vizinhas vazias.
+  const used = [false, false, false, false, false, false, false, false, false, false];
+  const boxRow = row - (row % 3);
+  const boxCol = col - (col % 3);
+  // Cada volta visita uma célula da linha, uma da coluna e uma do bloco, menos a própria. É o
+  // trecho mais quente do oráculo: percorrer as 81 células estourava o tempo sob cobertura.
+  for (let i = 0; i < 9; i++) {
+    if (i !== col) used[grid[row]?.[i] ?? 0] = true;
+    if (i !== row) used[grid[i]?.[col] ?? 0] = true;
+    const r = boxRow + Math.floor(i / 3);
+    const c = boxCol + (i % 3);
+    if (r !== row || c !== col) used[grid[r]?.[c] ?? 0] = true;
   }
-  const digits: Digit[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-  return digits.filter((digit) => !used.has(digit));
+  const free: Digit[] = [];
+  for (const digit of DIGITS) {
+    if (!used[digit]) free.push(digit);
+  }
+  return free;
 }
 
 /** Soluções a partir de `grid`, até 2; retrocede pela vazia com menos candidatos. */

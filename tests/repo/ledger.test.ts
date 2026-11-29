@@ -148,6 +148,8 @@ describe('registro de publicações: decide', () => {
     ['desconhecido', 'v9.9.9-rc.1'],
     ['desconhecido que começa pelo de uma versão no ar', NEW],
     ['já retirado', RETIRED],
+    // O nome não é validado na retirada (plano 006): inválido é só um nome que não está no ar.
+    ['inválido', 'v0.1.0'],
   ])('CA-006-24: retirar nome %s é recusado com not-online', async (_case, name) => {
     expect(await decide(sample(), retire(name))).toEqual(refused('not-online'));
   });

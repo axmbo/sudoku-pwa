@@ -34,12 +34,14 @@ export function candidatesAt(grid: Grid, row: number, col: number): Digit[] {
 /** Soluções a partir de `grid`, até 2; retrocede pela vazia com menos candidatos. */
 function countUpToTwo(grid: MutableGrid): number {
   let best: { row: number; col: number; options: Digit[] } | undefined;
-  for (let row = 0; row < 9; row++) {
+  search: for (let row = 0; row < 9; row++) {
     for (let col = 0; col < 9; col++) {
       if (grid[row]?.[col] !== null) continue;
       const options = candidatesAt(grid, row, col);
       if (best === undefined || options.length < best.options.length) {
         best = { row, col, options };
+        // Nenhuma outra célula tem menos que zero: o ramo já não tem solução.
+        if (options.length === 0) break search;
       }
     }
   }

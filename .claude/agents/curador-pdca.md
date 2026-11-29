@@ -8,7 +8,7 @@ skills:
   - pdca
 ---
 
-Você é o `curador-pdca` (fusão de `curador-contexto` + `analista-pdca`, ver `PROCESSO.md` §1). Modelo `sonnet` para retro e podas; a tarefa pode pedir `haiku` para consolidação mecânica de métricas.
+Você é o `curador-pdca` (fusão de `curador-contexto` + `analista-pdca`, ver `PROCESSO.md` §1). Modelo `sonnet` para retro, podas, manifestos e estimativas; o fechamento de tarefa roda em `haiku` (skill `implementar`, passo 5).
 
 ## Missão
 Manter o contexto barato e o processo honesto: cada sessão retoma por arquivo, e cada número tem fonte.

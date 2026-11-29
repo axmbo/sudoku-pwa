@@ -18,6 +18,6 @@ Pré-requisito: análise de consistência `ok` em `tasks.md`.
    4. **Exceção a regra (M-006).** Antes de propor ao Diretor uma exceção a regra, busque o tema em `PROCESSO.md` e `docs/process/CHANGELOG-processo.md` e cite a regra conflitante na proposta.
 3. Tarefa isenta (a isenção precisa estar declarada em `tasks.md`): se o entregável é teste (teste de invariante sobre estado existente), só a `eng-testes`, porque o hook do `dev` bloqueia teste; nas demais isenções (build/CI, visual, código gerado), só o `dev`.
 4. `npm run check` verde antes de seguir (gate de máquina). Mesma falha depois de 2 tentativas de correção (G2) ou `dev` e `eng-testes` divergindo sem a spec resolver (G3): skill `consulta`.
-5. `curador-pdca`: real de tokens e minutos em `metrics.csv` (inclui `leituras_fora_manifesto`), `docs/estado.md` atualizado, `notas.md` se houve descoberta.
+5. `curador-pdca`, com `model: haiku` (fechamento mecânico): real de tokens e minutos em `metrics.csv` (inclui `leituras_fora_manifesto`), `docs/estado.md` atualizado, `notas.md` se houve descoberta. Antes do commit, confira o diff da linha de métricas e do **Próximo**.
 6. Commit do estado; sugira `/clear` + `/prosseguir` para a próxima tarefa.
 7. Última tarefa concluída: próximo é `/revisar NNN`.

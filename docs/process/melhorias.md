@@ -216,3 +216,9 @@ Formato:
 - Proposta (diff): skill `git-fluxo` ou `gestao-contexto` (a decidir na retro): "comando longo roda com `run_in_background`, e o agente espera a notificação de término; nunca laço `while pgrep -f`". Alternativa: hook ou permissão que negue `pgrep -f` em laço.
 - Lugar de promoção: a decidir na retro da 002
 - Estado: candidata
+
+## M-030 — Fechamento de tarefa do `curador-pdca` em `haiku` (28/11/2026)
+- Lição: nos 7 dias até 28/11/2026, o fechamento custou, a preço de tabela, mediana de US$ 0,160 em sonnet (n=31) e US$ 0,021 em haiku (n=2), com cerca de 2× mais tokens em haiku; qualidade não auditada.
+- Proposta: `implementar`, passo 5, passa `model: haiku`; retro, manifestos e estimativas seguem em sonnet. A retro da 002 confere erros e retrabalho.
+- Lugar de promoção: skill `implementar` + agente `curador-pdca`
+- Estado: **aprovada em 28/11/2026** (v0.13)

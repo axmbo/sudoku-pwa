@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -92,6 +92,28 @@ function publishBranch(scene: Scene, tree: Tree): string {
   git(scene, seed, 'commit', '-m', 'armazenamento');
   git(scene, seed, 'push', scene.remote, 'gh-pages');
   return git(scene, seed, 'rev-parse', 'HEAD').trim();
+}
+
+/** Como `publishBranch`, e o repositório de trabalho já tem o commit: pode enviar sobre ele. */
+function publishKnownBranch(scene: Scene, tree: Tree): string {
+  const sha = publishBranch(scene, tree);
+  git(scene, scene.work, 'fetch', '--no-tags', 'origin', 'gh-pages');
+  return sha;
+}
+
+/** Segundo remoto do repositório de trabalho, vazio; a cena devolvida olha para ele. */
+function addRemote(scene: Scene, name: string): Scene {
+  const remote = join(scene.dir, `${name}.git`);
+  git(scene, scene.dir, 'init', '--bare', '-b', 'main', remote);
+  git(scene, scene.work, 'remote', 'add', name, remote);
+  return { ...scene, remote };
+}
+
+/** Tira o remoto do lugar, e o endereço configurado deixa de responder; devolve quem o repõe. */
+function takeOffline(scene: Scene): () => void {
+  const away = `${scene.remote}.fora`;
+  renameSync(scene.remote, away);
+  return () => renameSync(away, scene.remote);
 }
 
 function remoteRefs(scene: Scene): Record<string, string> {
@@ -302,5 +324,184 @@ describe('store-branch.sh: preparo e envio', () => {
     expect(r.status).toBe(8);
     expect(r.error).toContain('envio recusado');
     expect(remoteRefs(scene)).toEqual(before);
+  });
+});
+
+describe('store-branch.sh: remoto inacessível', () => {
+  it.each([
+    { mode: 'no preparo', init: [] },
+    { mode: 'no início', init: ['--init'] },
+  ])('CA-006-21: remoto inacessível $mode é erro próprio, nunca branch ausente', ({ init }) => {
+    const scene = makeScene();
+    // Cada modo parte do estado que ele aceita com o remoto no ar.
+    if (init.length === 0) publishBranch(scene, STORE);
+    const before = remoteRefs(scene);
+    const dest = join(scene.dir, 'dest');
+    const args = ['fetch', ...init, '--dest', dest];
+    const restore = takeOffline(scene);
+
+    const r = storeBranch(scene, ...args);
+
+    expect(r.status).toBe(1);
+    expect(r.error).toContain('origin');
+    expect(r.error).toContain('inacessível');
+    expect(r.error).not.toContain('ausente');
+    expect(r.stdout).not.toContain('base=');
+    expect(filesIn(dest)).toEqual({});
+
+    restore();
+    expect(remoteRefs(scene)).toEqual(before);
+    expect(storeBranch(scene, ...args).status).toBe(0);
+  });
+
+  it.each([{ mode: 'sobre o commit base' }, { mode: 'no início' }])(
+    'CA-006-11: remoto inacessível no envio $mode é erro próprio, não envio recusado',
+    ({ mode }) => {
+      const scene = makeScene();
+      const base = mode === 'no início' ? [] : ['--base', publishKnownBranch(scene, STORE)];
+      const args = ['push', '--src', sourceWith(scene, CHANGED), ...base];
+      const before = remoteRefs(scene);
+      const restore = takeOffline(scene);
+
+      const r = storeBranch(scene, ...args);
+
+      expect(r.status).toBe(1);
+      expect(r.error).toContain('origin');
+      expect(r.error).toContain('inacessível');
+      expect(r.error).not.toContain('envio recusado');
+
+      restore();
+      expect(remoteRefs(scene)).toEqual(before);
+      expect(storeBranch(scene, ...args).status).toBe(0);
+    },
+  );
+});
+
+describe('store-branch.sh: uso incorreto', () => {
+  interface Values {
+    readonly dest: string;
+    readonly src: string;
+    readonly base: string;
+  }
+
+  it.each<{ misuse: string; args: (values: Values) => string[] }>([
+    { misuse: 'chamada sem comando', args: () => [] },
+    {
+      misuse: 'comando desconhecido',
+      args: ({ src, base }) => ['enviar', '--src', src, '--base', base],
+    },
+    {
+      misuse: 'opção desconhecida no fetch',
+      args: ({ dest }) => ['fetch', '--dest', dest, '--force'],
+    },
+    {
+      misuse: 'opção desconhecida no push',
+      args: ({ src, base }) => ['push', '--src', src, '--base', base, '--force'],
+    },
+    { misuse: '--dest sem valor', args: () => ['fetch', '--dest'] },
+    {
+      misuse: '--remote sem valor no fetch',
+      args: ({ dest }) => ['fetch', '--dest', dest, '--remote'],
+    },
+    { misuse: '--src sem valor', args: () => ['push', '--src'] },
+    { misuse: '--base sem valor', args: ({ src }) => ['push', '--src', src, '--base'] },
+    {
+      misuse: '--remote sem valor no push',
+      args: ({ src, base }) => ['push', '--src', src, '--base', base, '--remote'],
+    },
+    { misuse: 'fetch sem --dest', args: () => ['fetch'] },
+    { misuse: 'fetch --init sem --dest', args: () => ['fetch', '--init'] },
+    { misuse: 'push sem --src', args: ({ base }) => ['push', '--base', base] },
+  ])('CA-006-11: $misuse sai 2, remoto inalterado', ({ args }) => {
+    const scene = makeScene();
+    const values = {
+      dest: join(scene.dir, 'dest'),
+      src: sourceWith(scene, CHANGED),
+      base: publishKnownBranch(scene, STORE),
+    };
+    const before = remoteRefs(scene);
+
+    const r = storeBranch(scene, ...args(values));
+
+    expect(r.status).toBe(2);
+    expect(r.error).toContain('uso incorreto');
+    expect(r.stdout).not.toContain('base=');
+    expect(filesIn(values.dest)).toEqual({});
+    expect(remoteRefs(scene)).toEqual(before);
+
+    // Prova da fixture: com os mesmos valores, o uso correto é aceito.
+    expect(storeBranch(scene, 'fetch', '--dest', values.dest).status).toBe(0);
+    const pushed = storeBranch(scene, 'push', '--src', values.src, '--base', values.base);
+    expect(pushed.status).toBe(0);
+  });
+});
+
+describe('store-branch.sh: outro remoto', () => {
+  it('CA-006-21: --remote escolhe o remoto do fetch e do push, sem tocar o origin', () => {
+    const scene = makeScene();
+    const other = addRemote(scene, 'espelho');
+    publishBranch(scene, STORE);
+    const otherStore: Tree = { ...STORE, 'site/hml/state.sha256': 'd'.repeat(64) };
+    // Descende do commit do origin: um envio ao remoto errado passaria sem forçar.
+    const base = publishBranch(other, otherStore);
+    const originBefore = remoteRefs(scene);
+    const dest = join(scene.dir, 'dest');
+
+    const fetched = storeBranch(scene, 'fetch', '--remote', 'espelho', '--dest', dest);
+
+    expect(fetched.status).toBe(0);
+    expect(fetched.stdout.trim()).toBe(`base=${base}`);
+    expect(readTree(dest)).toEqual(otherStore);
+
+    const src = sourceWith(scene, CHANGED);
+    const pushed = storeBranch(scene, 'push', '--remote', 'espelho', '--src', src, '--base', base);
+
+    expect(pushed.status).toBe(0);
+    expect(git(scene, other.remote, 'rev-parse', 'gh-pages^@').trim()).toBe(base);
+    expect(remoteTree(other)).toEqual(CHANGED);
+    expect(remoteRefs(scene)).toEqual(originBefore);
+  });
+
+  it('CA-006-11: no início, --remote confere e cria a gh-pages só no remoto informado', () => {
+    const scene = makeScene();
+    const other = addRemote(scene, 'espelho');
+    // A branch no origin não impede o início em outro remoto.
+    publishBranch(scene, CHANGED);
+    const originBefore = remoteRefs(scene);
+    const dest = join(scene.dir, 'dest');
+
+    const fetched = storeBranch(scene, 'fetch', '--init', '--remote', 'espelho', '--dest', dest);
+
+    expect(fetched.status).toBe(0);
+    expect(fetched.stdout.trim()).toBe('base=');
+
+    const src = sourceWith(scene, STORE);
+    const pushed = storeBranch(scene, 'push', '--remote', 'espelho', '--src', src);
+
+    expect(pushed.status).toBe(0);
+    expect(remoteTree(other)).toEqual(STORE);
+    expect(remoteRefs(scene)).toEqual(originBefore);
+  });
+});
+
+describe('store-branch.sh: gh-pages apagada no remoto', () => {
+  it('CA-006-11: recusa o envio sobre o commit base, sem recriar a branch', () => {
+    const scene = makeScene();
+    const base = publishKnownBranch(scene, STORE);
+    git(scene, scene.remote, 'update-ref', '-d', 'refs/heads/gh-pages');
+    const before = remoteRefs(scene);
+    expect(Object.keys(before)).toEqual(['refs/heads/main']);
+    const args = ['push', '--src', sourceWith(scene, CHANGED), '--base', base];
+
+    const refused = storeBranch(scene, ...args);
+
+    expect(refused.status).toBe(8);
+    expect(refused.error).toContain('envio recusado');
+    expect(refused.error).toContain('gh-pages');
+    expect(remoteRefs(scene)).toEqual(before);
+
+    // Prova da fixture: com a branch de volta no commit base, o mesmo envio é aceito.
+    git(scene, scene.remote, 'update-ref', 'refs/heads/gh-pages', base);
+    expect(storeBranch(scene, ...args).status).toBe(0);
   });
 });

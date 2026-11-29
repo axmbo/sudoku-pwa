@@ -25,4 +25,11 @@ describe('countSolutions', () => {
       value: { count: 'one', effort: 0 },
     });
   });
+
+  it('CA-002-14: grade com 8 linhas é recusada como malformada, sem contagem', () => {
+    expect(countSolutions(solutionGrid.slice(0, 8))).toStrictEqual({
+      ok: false,
+      reason: 'malformed-grid',
+    });
+  });
 });

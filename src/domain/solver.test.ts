@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { givensGrid, solutionGrid } from './__arbitraries__/puzzle';
+import { isCompleteValidGrid } from './__arbitraries__/solvable';
 import { countSolutions, solve } from './solver';
 
 // Solução com (0,0) trocado de 1 para 2: o 2 se repete na linha 0 e no bloco 0, com (0,1),
@@ -207,6 +208,49 @@ describe('solve', () => {
     });
   });
 
+  it('CA-002-08: grade que só a busca revela incompletável é sem solução, sem grade parcial', () => {
+    // A grade do retrocesso com o 2 errado em (0,3). Vazias: (0,6), (0,8), (2,5), (2,7), (2,8),
+    // (7,5), (7,6), (8,3), (8,5), (8,7) e (8,8); na entrada, todas admitem algum dígito.
+    // Sem solução: (8,3) só admite o 6 e (0,8) o 9, logo (8,8) vira 7; (8,7), 6 ou 7, fica sem.
+    const input = gridFromLines(
+      '534278.1.',
+      '672195348',
+      '19834.5..',
+      '859761423',
+      '426853791',
+      '713924856',
+      '961537284',
+      '28741..35',
+      '345.8.1..',
+    );
+
+    expect(solve(input)).toStrictEqual({
+      ok: true,
+      value: { status: 'unsolvable', effort: expect.any(Number) },
+    });
+  });
+
+  it('CA-002-06: grade com duas soluções devolve uma delas, a R2, com esforço 4', () => {
+    // R5: R2 sem (3,5), (3,8), (4,5) e (4,8). Nas linhas 3 e 4 e nas colunas 5 e 8 só faltam
+    // 1 e 3: há duas soluções. O menor dígito em (3,5), o 1, leva à R2, sem retrocesso.
+    const input = gridFromLines(
+      '534678912',
+      '672195348',
+      '198342567',
+      '85976.42.',
+      '42685.79.',
+      '713924856',
+      '961537284',
+      '287419635',
+      '345286179',
+    );
+
+    expect(solve(input)).toStrictEqual({
+      ok: true,
+      value: { status: 'solved', solution: r2Grid, effort: 4 },
+    });
+  });
+
   it('CA-002-14: grade com 8 linhas é recusada como malformada, sem solução', () => {
     expect(solve(solutionGrid.slice(0, 8))).toStrictEqual({
       ok: false,
@@ -317,4 +361,19 @@ describe.each(operations)('%s: grade de entrada', (_name, operation) => {
       expect(result).toStrictEqual(operation(structuredClone(grid)));
     },
   );
+});
+
+// Fica no fim do arquivo: é a grade com mais vazias, a mais cara sob um mutante da busca.
+describe('solve: grade vazia', () => {
+  it('CA-002-05: grade com as 81 células vazias é resolvida com uma grade válida completa', () => {
+    // Vazias: todas.
+    const input = Array.from({ length: 9 }, () => Array<null>(9).fill(null));
+
+    const result = solve(input);
+
+    expect(result).toMatchObject({ ok: true, value: { status: 'solved' } });
+    expect(
+      result.ok && result.value.status === 'solved' && isCompleteValidGrid(result.value.solution),
+    ).toBe(true);
+  });
 });

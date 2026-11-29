@@ -8,8 +8,8 @@
 | Arquivo | Papel | Importa |
 |---|---|---|
 | `src/domain/solver.ts` (novo) | `solve`, `countSolutions` e a busca privada | `board` (`flattenGrid`, `Grid`), `conflicts` (`findConflicts`), `units` (`ALL_UNITS`, `unitCells`), `digit`, `result` |
-| `src/domain/__arbitraries__/solvable.ts` (novo) | geradores de grades para propriedades | `grid`, tipos do domínio |
-| `src/domain/__arbitraries__/oracle.ts` (novo) | oráculo de teste independente (contagem e validadores) | só tipos (`Digit`) |
+| `src/domain/__arbitraries__/solvable.ts` (novo) | geradores de grades para propriedades e validador de grade completa (`isCompleteValidGrid`) | `grid`, tipos do domínio |
+| `src/domain/__arbitraries__/oracle.ts` (novo) | oráculo de teste independente (contagem e candidatos por célula) | só tipos (`Digit`) |
 | `src/domain/__arbitraries__/reference-grids.ts` (novo) | grades de referência, respostas registradas e tetos | só tipos |
 | `vitest.stryker.config.ts` | um padrão a mais em `testNamePattern` | |
 
@@ -138,7 +138,7 @@ Arquivos: `solver.test.ts` (exemplos rápidos e valores exatos), `solver.prop.te
 | CA-002-20 | unit + prop | inteiro >= 0, repetível, invariantes do passo, valores exatos em grades pequenas |
 | CA-002-21 | referência | R1 a R10, duas operações, tetos |
 
-**Diferencial e geradores:** `solvable.ts` parte da solução fixa de `grid.ts`, troca os rótulos dos dígitos e apaga **no máximo 40 células**; uma variante altera uma célula preenchida sem criar conflito (gera casos sem solução). O limite evita busca patológica e teste instável. Teste de alcance do gerador leva "gerador ... alcança" no nome.
+**Diferencial e geradores:** `solvable.ts` parte da solução fixa de `grid.ts`, troca os rótulos dos dígitos e apaga **no máximo 40 células**; uma variante altera uma célula preenchida sem criar conflito, apagando também as vizinhas (até 3) que tinham o dígito novo, dentro do mesmo limite (gera casos sem solução); `acceptedGrid` mistura as duas com grades de exatamente 40 vazias, onde as várias soluções são mais frequentes. O limite evita busca patológica e teste instável. Teste de alcance do gerador leva "gerador ... alcança" no nome.
 
 ## Custo sob Stryker
 

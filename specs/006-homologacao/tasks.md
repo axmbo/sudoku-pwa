@@ -4,7 +4,7 @@
 - **Autores:** `arquiteto` + `eng-testes` · **Análise de consistência:** ok em 29/11/2026, r2 ([analise.md](analise.md))
 - **Estado:** revisão 3, corrigida pela [análise r1](analise.md), com manifestos e estimativas. [ADR 0009](../../docs/adr/0009-homologacao-no-github-pages.md) aceito e divisão aprovada pelo Diretor em 29/11/2026; os 4 achados menores da r2 foram corrigidos em seguida.
 
-**Divisão** (plano, "Divisão da spec"; um PR e uma revisão por parte): **006a**, nada com permissão de escrita, T01 a T07; **006b**, publicar e retirar, T08 a T11. Ordem: T01 primeiro; T02; T03; T04 e T05 depois de T03 (T05 também usa T02); T06 depois de T03; T07 depois de T02 e T04. Na 006b: T08 (depois de T04 e T05), T09 (depois de T02 e T06), T10 (depois de T06, T08 e T09), T11. Nenhuma tarefa cria tag, faz push de tag, publica ou muda configuração do GitHub.
+**Divisão** (plano, "Divisão da spec"; um PR e uma revisão por parte): **006a**, nada com permissão de escrita, T01 a T07; **006b**, publicar e retirar, T08 a T11. Ordem: T01 primeiro; T02; T03; T03b (acrescentada pelo Diretor em 29/11/2026, M-031); T04 e T05 depois de T03b (T05 também usa T02); T06 depois de T03; T07 depois de T02 e T04. Na 006b: T08 (depois de T04 e T05), T09 (depois de T02 e T06), T10 (depois de T06, T08 e T09), T11. Nenhuma tarefa cria tag, faz push de tag, publica ou muda configuração do GitHub.
 
 **CA por parte, pela coluna de testes:** a 006a fecha sozinha 15, 20, 30, 31, 33 e 34 (a T11 ainda confere o 20 e o 30 no endereço real). Os CA 16, 18 e 32 têm na 006a só o E2E; o passo manual ou com tag real deles é da T11, então fecham na 006b. Total: 006a, 6 CA; 006b, 30.
 
@@ -85,6 +85,27 @@ Regras para os testes de todas as tarefas:
   - `vitest.config.ts`, `tsconfig.json`
   - `src/domain/solver.prop.test.ts#L1-20` (convenção de `PROP_TIMEOUT`)
 - **Estimativa** (otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 105/259/1034 mil (7/26/119 min); `dev` 53/101/402 mil (4/10/46 min); fechamento 90/120/155 mil. ctx inicial ~4,6 mil.
+- **Agentes:** `eng-testes` → `dev`
+
+## T03b — Leitura do registro recusa conteúdo malformado
+
+- **CA cobertos:** CA-006-11. Entra por decisão do Diretor de 29/11/2026 (lacunas achadas no fechamento da T03; `notas.md`).
+- **tdd:** sim
+- **Testes esperados:**
+  - `tests/repo/ledger.test.ts` (CA-006-11): `parseLedger` lança com mensagem própria, nunca `TypeError`, em: `versions` que não é lista (texto, inclusive vazio, número, objeto, `null`); item que não é objeto (`null`, texto, número, lista); `name` ou `commit` que não é texto; `commit` vazio ou só com espaços; `files` que não é objeto (`null`, lista, texto); valor de `files` que não é texto ou é vazio ou só com espaços. Os casos e as propriedades da T03 continuam passando.
+  - Fora do escopo, sem caso: `decide` (não muda), formato de SHA, `files: {}` e campos extras.
+- **via 7b para mutantes:** não
+- **Arquivos a criar/alterar:** `scripts/ci/ledger.mjs`
+- **Manifesto de contexto** (lista fechada; ~8,3 mil tokens sem L0):
+  - `CLAUDE.md` (L0, automático)
+  - `docs/estado.md`
+  - `specs/006-homologacao/tasks.md`: "Regras para os testes" e a seção desta tarefa
+  - `specs/006-homologacao/spec.md#L100-105`
+  - `specs/006-homologacao/plan.md#L244-274`
+  - `scripts/ci/ledger.mjs`, `scripts/ci/release-name.mjs`
+  - `tests/repo/ledger.test.ts`, `tests/repo/ledger-contract.ts`
+  - `vitest.config.ts`, `tsconfig.json`
+- **Estimativa** (otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 75/100/200 mil (5/10/23 min); `dev` 40/55/110 mil (3/6/13 min); fechamento 90/120/155 mil. ctx inicial ~8,3 mil.
 - **Agentes:** `eng-testes` → `dev`
 
 ## T04 — Montagem do site, armazenamento e conferência no ar

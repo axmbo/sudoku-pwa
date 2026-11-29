@@ -118,6 +118,16 @@ describe('solve', () => {
     });
   });
 
+  it('CA-002-01: grade com uma célula vazia é resolvida pela solução conhecida, com esforço 1', () => {
+    // Vazia: (4,4), único nu (só admite o 9): uma colocação.
+    const input = withCells([4, 4, null]);
+
+    expect(solve(input)).toStrictEqual({
+      ok: true,
+      value: { status: 'solved', solution: solutionGrid, effort: 1 },
+    });
+  });
+
   it('CA-002-14: grade com 8 linhas é recusada como malformada, sem solução', () => {
     expect(solve(solutionGrid.slice(0, 8))).toStrictEqual({
       ok: false,

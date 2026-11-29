@@ -502,3 +502,50 @@ describe('entradas não regulares no build', () => {
     FIFO_TEST_TIMEOUT,
   );
 });
+
+describe('conferência do build contra a operação', () => {
+  it.each<{ defect: string; motive: RegExp; path: string; damage: (file: string) => void }>([
+    {
+      defect: 'arquivo alterado, do mesmo tamanho',
+      motive: /alterado/,
+      path: 'assets/app.js',
+      damage: (file) => writeFileSync(file, buildOf('sido')['assets/app.js'] ?? ''),
+    },
+    {
+      defect: 'arquivo faltando',
+      motive: /faltando/,
+      path: 'assets/app.css',
+      damage: (file) => rmSync(file),
+    },
+    {
+      defect: 'arquivo sobrando',
+      motive: /sobrando/,
+      path: 'assets/extra.js',
+      damage: (file) => writeFileSync(file, 'extra'),
+    },
+  ])('CA-006-11: na publicação, recusa build com $defect', async ({ motive, path, damage }) => {
+    const site = await loadSite();
+    const first = await publish(site, emptyStore(site), A, COMMIT_A, buildOf('um'));
+    const dir = tempDir();
+    const buildDir = join(dir, 'build');
+    writeTree(buildDir, buildOf('dois'));
+    const operation = publication(B, COMMIT_B, buildOf('dois'));
+    const input = {
+      storeDir: first.store,
+      operation,
+      next: await nextLedger(first.ledger, operation),
+      buildDir,
+    };
+    site.buildNextSite({ ...input, outDir: join(dir, 'aceita') });
+    expect(readTree(join(dir, 'aceita', 'hml', B))).toEqual(buildOf('dois'));
+    const storeBefore = snapshot(first.store);
+
+    damage(join(buildDir, path));
+
+    const message = refusal(() => site.buildNextSite({ ...input, outDir: join(dir, 'out') }));
+    expect(message).toMatch(motive);
+    expect(message).toContain(path);
+    expect(existsSync(join(dir, 'out'))).toBe(false);
+    expect(snapshot(first.store)).toEqual(storeBefore);
+  });
+});

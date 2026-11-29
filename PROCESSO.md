@@ -1,6 +1,6 @@
 # Processo de engenharia — Sudoku PWA
 
-Fonte única do processo (versão **v0.14**, ver [CHANGELOG-processo](docs/process/CHANGELOG-processo.md)). Agentes, skills, `CLAUDE.md` e `CONTRIBUTING.md` detalham ou resumem e apontam para cá; não copiam. Mudança neste arquivo só via PDCA (seção 9) com aprovação do Diretor.
+Fonte única do processo (versão **v0.15**, ver [CHANGELOG-processo](docs/process/CHANGELOG-processo.md)). Agentes, skills, `CLAUDE.md` e `CONTRIBUTING.md` detalham ou resumem e apontam para cá; não copiam. Mudança neste arquivo só via PDCA (seção 9) com aprovação do Diretor.
 
 ## 1. Papéis
 
@@ -27,6 +27,20 @@ Definições em [.claude/agents/](.claude/agents/). Princípios: quem implementa
 - **Relatório gerencial.** Cada decisão chega com contexto, opções, recomendação e custo de desfazer, de modo que o Diretor decida sem abrir arquivo.
 - **Pergunta complexa vai uma por vez**, para o Diretor poder pedir esclarecimento antes de decidir.
 - **Retomar e seguir:** `/clear` e depois `/prosseguir`, que lê a etapa em `estado.md` e a executa (skill `prosseguir`).
+
+**Faixas de decisão (M-034, alternativa B; piloto na spec 003, do `/especificar` à retro).** Fora do piloto vale a M-011 acima; durante ele, este bloco substitui o item "Só decisão de Diretor sobe". Dono único das faixas, da lista reservada, das autorizações permanentes e do registro.
+
+- **Faixa 1:** o Orquestrador decide, registra e mostra no relatório da etapa. **Faixa 3:** o Diretor decide; questão técnica leva o parecer do `consultor` quando houver gatilho (G1 a G4 ou de julgamento). **Faixa 2 (candidata):** sem consulta nova; segue como hoje (M-011) e é só marcada no registro, para medir o volume.
+- **Reservado ao Diretor (faixa 3):** escopo, prioridade, ordem das specs, item de backlog e divisão de spec; comportamento visível ao jogador e mudança de spec ou CA; o que toca princípio da constituição ou o orçamento do ADR 0001; aprovar spec, ADR e mudança de processo (`PROCESSO.md`, `CLAUDE.md`, constituição, skills, agentes, settings, hooks); merge, tag, release e publicação; exceção a regra de ouro ou do processo, inclusive pular TDD fora da lista fechada; regra de parada que manda levar ao Diretor (spec, plano, ADR ou decisão dele); aceitar meta não atingida da spec ou do plano; afrouxar gate ou guardrail (limite, timeout, cobertura, mutação, tirar teste da rodada, workflow de CI); rebaixar severidade ou descartar achado blocker ou major do `revisor`; dependência nova ou troca de versão fora do Renovate; chaves, credenciais e permissões; ação `[CRÍTICO]` ou externa que escreve (GitHub ou terceiros: push, PR, issue, label, comentário) sem autorização permanente; criar issue e aceitar minor como débito; responder achado de review externa no PR (Copilot ou outra) e comentar em PR; gasto pago e conta em serviço de terceiro; trocar para branch existente, ou criar outra estando fora da `main` (`git-fluxo`); escalada da 4ª rodada (G1) e consulta sem conclusão; pausar ou retomar por orçamento; rever decisão já tomada por ele.
+- **Autorizações permanentes** (uso não é decisão; cada uma o Diretor aprova à parte): **P1** (29/11/2026) `git fetch --prune` ao atualizar a `main` e `git gone` após merge, só sem commit `+` no `git cherry -v main <branch>`; com `+`, relatar. Nunca permanentes: merge, tag, release, comentário em PR.
+- **Critérios, em ordem (vale o primeiro que casar; na dúvida, a faixa mais alta):**
+  1. Está na lista reservada → faixa 3.
+  2. Todas: (a) efeito só no repositório local ou no scratchpad; (b) desfaz por `git revert` dos próprios commits, sem afetar outra tarefa nem tipo público; (c) não muda spec, CA, ADR, regra, tipo público nem meta, limite ou teto escrito no plano; (d) padrão escrito que aponta a opção (regra, spec, plano ou decisão do Diretor, com `arquivo:linha`; decisão anterior do Orquestrador não é padrão) → faixa 1.
+  3. Cara de desfazer com mais de um caminho, ou de preferência (produto, UX, prazo, gasto, fornecedor) → faixa 3. Acrescentar tarefa ao plano ou levar tarefa acima do pessimista de `metrics.csv` é gasto e prazo.
+  4. Técnica, com 2 ou mais alternativas plausíveis sem padrão escrito que escolha → faixa 2 (candidata). O que sobrar sem ser técnico → faixa 3.
+  - **Encadeamento:** a segunda decisão sobre o mesmo limite, meta ou teto na mesma spec sobe uma faixa.
+- **Registro** (uma linha por decisão sem o Diretor, em `notas.md` da spec; fora de spec, `docs/process/decisoes.md`): `DD/MM · D-NN · faixa N · decidido: … · por: … · motivo: … · padrão: <arquivo:linha> (obrigatório na faixa 1) · reverter: … · antes subiria: sim (cita a M-011 ou a regra de parada) / não`. O relatório da etapa lista as linhas; a marca do Diretor diz se decidiria de outro jeito (silêncio não é acordo).
+- **Conferência:** o `revisor` cobra linha de registro para toda mudança **de decisão** (alternativa, limite, escopo, config de teste ou CI) em `plan.md`, `tasks.md` ou configuração, salvo a ditada por spec ou plano aprovado; status, medidas e redação ficam fora. Sem a linha, **major**.
 
 **Escalonamento ao consultor (M-028).** Capacidade de raciocínio sob demanda, não etapa obrigatória.
 
@@ -58,6 +72,7 @@ specs/NNN-<slug>/
   consulta-NN.md  dossiê, parecer do consultor e decisão (quando houver)
   RESUMO.md  ≤ 20 linhas, ao arquivar
 docs/estado.md              snapshot vivo (≤ 40 linhas)
+docs/process/decisoes.md    decisões sem o Diretor fora de spec (§1, faixas)
 ```
 
 Templates em [specs/_templates/](specs/_templates/); procedimento na skill `sdd`.

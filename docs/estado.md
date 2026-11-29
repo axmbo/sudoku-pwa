@@ -2,7 +2,7 @@
 
 > Snapshot vivo para retomada. Máximo de 40 linhas. Só estado; regras ficam em `CLAUDE.md` e `PROCESSO.md`.
 
-- **Fase:** 1 (domínio e primeira UI). Regras vivas: `PROCESSO.md` v0.14 (histórico no [CHANGELOG-processo](process/CHANGELOG-processo.md)). `main` em `ce96e0f` (29/11/2026 12:05 BRT, merge do #36).
+- **Fase:** 1 (domínio e primeira UI). Regras vivas: `PROCESSO.md` v0.15 (histórico no [CHANGELOG-processo](process/CHANGELOG-processo.md)). `main` em `ce96e0f` (29/11/2026 12:05 BRT, merge do #36).
 - **Specs concluídas e arquivadas** (entregas, números e dívidas no RESUMO de cada uma): [001](../specs/_arquivo/001-tabuleiro-conflitos/RESUMO.md), [002](../specs/_arquivo/002-solver/RESUMO.md), [004](../specs/_arquivo/004-estado-de-jogo/RESUMO.md), [005a](../specs/_arquivo/005a-grade-acessivel/RESUMO.md), [005b](../specs/_arquivo/005b-anotacoes-e-tema/RESUMO.md). Retros dos ciclos 01 a 05 em [process/retro](process/retro/); a próxima revisão estrutural é no ciclo 06. M-023 aprovada, implementação pendente ([#28](https://github.com/axmbo/sudoku-pwa/issues/28)).
 - **Retro da 002 (ciclo 05) feita em 29/11/2026**, na branch `docs/002-retro` (sem PR aberto): [ciclo-05](process/retro/ciclo-05.md); candidatas decididas (decisão 19). 002 mergeada pelo [#36](https://github.com/axmbo/sudoku-pwa/pull/36) em 29/11/2026 12:05 BRT, CI da `main` verde. Nenhum agente de implementação aberto.
 - **Próximo:** `/especificar B-11` (com /clear antes; spec 006; só depois do merge da `docs/002-retro`).
@@ -29,6 +29,7 @@ Decisões 9 a 12 (spec 004): [RESUMO da 004](../specs/_arquivo/004-estado-de-jog
 19. Retro do ciclo 05 (29/11/2026): aprovadas M-029, M-031 e M-032; M-024 descartada; M-028 e M-030 mantidas (v0.14); M-033 na alternativa A (TTL de 5 min, medir de novo na 003).
 20. Homologação (29/11/2026): não usa a URL principal; pode ser uma sub-URL, desde que publicar a homologação não afete a URL principal; idealmente temporária e própria de cada versão; hospedagem a decidir no planejamento (ajusta o "deploy no Pages" da decisão 18).
 21. Homologação conduzida por SDD (29/11/2026): item B-11 no backlog e spec 006 enxuta.
+22. M-034 (29/11/2026): alternativa B aprovada, em piloto na spec 003 (v0.15); autorizações permanentes P2 e P3 sem decisão ([melhorias](process/melhorias.md)).
 
 ## Pendências do Diretor
 

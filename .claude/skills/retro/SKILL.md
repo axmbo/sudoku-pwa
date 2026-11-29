@@ -8,7 +8,7 @@ disable-model-invocation: true
 # /retro $ARGUMENTS
 
 1. Acione o `curador-pdca` (skills `pdca` e `gestao-contexto`) com: `docs/process/metrics.csv`, os pareceres de revisão do ciclo e `specs/NNN-*/notas.md`.
-2. Ele mede também o orquestrador e as consultas (skill `pdca`, "Coletar o real", passos 4 e 5), avalia se cada consulta tinha gatilho e foi útil, e grava `docs/process/retro/ciclo-NN.md` (≤ 10 linhas) e as candidatas `M-NNN` em `docs/process/melhorias.md`.
+2. Ele mede também o orquestrador e as consultas (skill `pdca`, "Coletar o real", passos 4 e 5), avalia se cada consulta tinha gatilho e foi útil, mede o piloto da M-034 na retro da 003 (skill `pdca`, "Coletar o real", passo 7), e grava `docs/process/retro/ciclo-NN.md` (≤ 10 linhas) e as candidatas `M-NNN` em `docs/process/melhorias.md`.
 3. Leve ao Diretor as candidatas, numeradas. Aprovadas: promova ao lugar mais barato e registre no `CHANGELOG-processo.md`.
 4. Ciclo múltiplo de 3: inclua a revisão estrutural da equipe (`PROCESSO.md` §9).
 5. Spec mergeada: `RESUMO.md` e arquivamento em `specs/_arquivo/`.

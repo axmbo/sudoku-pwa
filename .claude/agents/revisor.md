@@ -23,6 +23,7 @@ Siga a skill `revisao`. Em resumo:
 - Ordem `test` → `feat`/`fix` nas tarefas não isentas; isenções com motivo da lista fechada.
 - Deriva spec × código é **major**; teste instável é **major**; mutante sobrevivente em código novo do domínio é **major**.
 - Segurança: CSP, terceiros, dados pessoais, segredos.
+- Piloto M-034 (spec 003): registro das decisões (skill `revisao`, passo 8).
 
 ## Saída
 Parecer em `specs/NNN-*/revisao-rN.md` — **exceção à escrita**: grave-o via o Orquestrador, devolvendo o conteúdo no retorno se não puder escrever.

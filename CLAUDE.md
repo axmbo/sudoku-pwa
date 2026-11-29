@@ -18,7 +18,7 @@ Carregado em toda sessão e em todo subagente próprio. Limite: 80 linhas. Detal
 5. **Modelo certo.** `sonnet` por padrão, inclusive o Orquestrador; `opus` no `consultor`, por gatilho da skill `consulta`, ou com justificativa escrita; `haiku` para o mecânico.
 6. **Um item de backlog por ciclo**, com commit ao final.
 7. **Nunca invente métricas.** Sem número real, `n/d` (ver `docs/process/metricas.md`).
-8. **Pare e pergunte** quando a decisão for cara de desfazer e puder ir para mais de um lado.
+8. **Pare e pergunte** o que é reservado ao Diretor ou caro de desfazer com mais de um caminho; o resto segue as faixas (`PROCESSO.md` §1, piloto na spec 003).
 9. **Spec antes de código.** Sem `spec.md` aprovada e `tasks.md` derivada, não há código.
 10. **Contexto é orçamento.** 15 mil tokens de contexto inicial por subagente; limpar entre tarefas e retomar por `estado.md`.
 11. **TDD por padrão.** Isenção só da lista fechada de `PROCESSO.md` §6, declarada em `tasks.md`.

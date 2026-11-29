@@ -25,4 +25,37 @@ describe('solve: propriedades', () => {
     },
     PROP_TIMEOUT,
   );
+
+  it(
+    'CA-002-03, CA-002-06: toda célula preenchida mantém o valor na solução',
+    () => {
+      fc.assert(
+        fc.property(solvableGrid, ({ grid }) => {
+          const { solution } = solved(grid);
+
+          expect(
+            solution.map((row, r) => row.map((value, c) => (grid[r]?.[c] === null ? null : value))),
+          ).toStrictEqual(grid);
+        }),
+      );
+    },
+    PROP_TIMEOUT,
+  );
+
+  it(
+    'CA-002-20: o esforço é um inteiro maior ou igual ao número de vazias',
+    () => {
+      fc.assert(
+        fc.property(solvableGrid, ({ grid }) => {
+          const empties = grid.flat().filter((value) => value === null).length;
+
+          const { effort } = solved(grid);
+
+          expect(Number.isInteger(effort)).toBe(true);
+          expect(effort).toBeGreaterThanOrEqual(empties);
+        }),
+      );
+    },
+    PROP_TIMEOUT,
+  );
 });

@@ -1,4 +1,5 @@
 import { flattenGrid, type Grid } from './board';
+import { findConflicts } from './conflicts';
 import type { Result } from './result';
 
 export type SolverRefusal = 'malformed-grid' | 'conflicting-grid';
@@ -15,8 +16,12 @@ export interface CountOutcome {
 
 /** Devolve uma solução da grade de entrada; por ora, só trata a grade já completa. */
 export function solve(input: unknown): Result<SolveOutcome, SolverRefusal> {
-  if (flattenGrid(input) === null) {
+  const values = flattenGrid(input);
+  if (values === null) {
     return { ok: false, reason: 'malformed-grid' };
+  }
+  if (findConflicts(values).length > 0) {
+    return { ok: false, reason: 'conflicting-grid' };
   }
   return { ok: true, value: { status: 'solved', solution: input as Grid, effort: 0 } };
 }

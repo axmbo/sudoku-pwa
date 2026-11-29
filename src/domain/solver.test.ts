@@ -37,6 +37,19 @@ function gridFromLines(...lines: string[]): (number | null)[][] {
   return lines.map((line) => [...line].map((ch) => (ch === '.' ? null : Number(ch))));
 }
 
+/** R2: grade completa válida. */
+const r2Grid = gridFromLines(
+  '534678912',
+  '672195348',
+  '198342567',
+  '859761423',
+  '426853791',
+  '713924856',
+  '961537284',
+  '287419635',
+  '345286179',
+);
+
 const malformedGrids: [string, unknown][] = [
   ['grade sem linhas', []],
   ['grade com 10 linhas', [...solutionGrid, solutionGrid[0]]],
@@ -143,6 +156,34 @@ describe('solve', () => {
       ok: true,
       value: { status: 'solved', solution: solutionGrid, effort: 3 },
     });
+  });
+
+  it('CA-002-01: escolha errada é desfeita e a solução conhecida sai com esforço maior que k', () => {
+    // R2 com k = 12 vazias. Candidatos: (0,3) 26; (0,6) 69; (0,8) 29; (2,5) 26; (2,7) 67;
+    // (2,8) 27; (7,5) 69; (7,6) 69; (8,3) 26; (8,5) 269; (8,7) 67; (8,8) 79.
+    // Retrocede também com a poda: na raiz, todo dígito ausente de uma linha, coluna ou bloco
+    // tem 2 ou mais posições; logo a escolha é (0,3), a primeira com 2 candidatos, e vem o 2.
+    // O 2 é errado: (8,3) vira 6 e (0,8) vira 9, logo (8,8) vira 7; (8,7) fica sem candidato.
+    // Solução única: com o 6 em (0,3), únicos nus completam a R2.
+    const input = gridFromLines(
+      '534.78.1.',
+      '672195348',
+      '19834.5..',
+      '859761423',
+      '426853791',
+      '713924856',
+      '961537284',
+      '28741..35',
+      '345.8.1..',
+    );
+
+    const result = solve(input);
+
+    expect(result).toStrictEqual({
+      ok: true,
+      value: { status: 'solved', solution: r2Grid, effort: expect.any(Number) },
+    });
+    expect(result.ok ? result.value.effort : 0).toBeGreaterThan(12);
   });
 
   it('CA-002-07: grade com vazia que não admite dígito é sem solução, com esforço 0', () => {

@@ -264,6 +264,68 @@ const REFUSED_TEXTS: readonly (readonly [string, string, RegExp])[] = [
   ['estado com outra caixa', withSecond({ state: 'Online' }), /estado desconhecido/],
 ];
 
+const NOT_A_LIST = /\bversions\b.*não é.*lista/;
+const NOT_AN_ENTRY = /versão.*não é.*objeto/;
+const NAME_NOT_TEXT = /\bname\b.*não é.*texto/;
+const COMMIT_NOT_TEXT = /\bcommit\b.*não é.*texto/;
+const COMMIT_BLANK = /\bcommit\b.*vazio/;
+const FILES_NOT_OBJECT = /\bfiles\b.*não é.*objeto/;
+const HASH_NOT_TEXT = /\bfiles\b.*não é.*texto/;
+const HASH_BLANK = /\bfiles\b.*vazio/;
+
+function withVersions(versions: unknown): string {
+  return JSON.stringify({ schema: 1, versions });
+}
+
+/** O defeito fica só no segundo arquivo da segunda versão. */
+function withSecondHash(hash: unknown): string {
+  return withSecond({ files: { ...FILES_B, 'assets/index-b.js': hash } });
+}
+
+const MALFORMED_TEXTS: readonly (readonly [string, string, RegExp])[] = [
+  ['versions em texto vazio', withVersions(''), NOT_A_LIST],
+  ['versions em texto', withVersions('abc'), NOT_A_LIST],
+  ['versions numérico', withVersions(1), NOT_A_LIST],
+  ['versions em objeto', withVersions({}), NOT_A_LIST],
+  ['versions null', withVersions(null), NOT_A_LIST],
+  ['item null', ledgerText(FIRST, null), NOT_AN_ENTRY],
+  ['item em texto', ledgerText(FIRST, SECOND.name), NOT_AN_ENTRY],
+  ['item numérico', ledgerText(FIRST, 1), NOT_AN_ENTRY],
+  ['item em lista', ledgerText(FIRST, [SECOND]), NOT_AN_ENTRY],
+  ['name numérico', withSecond({ name: 1 }), NAME_NOT_TEXT],
+  ['name null', withSecond({ name: null }), NAME_NOT_TEXT],
+  ['name em lista com o de outra versão', withSecond({ name: [FIRST.name] }), NAME_NOT_TEXT],
+  ['name em objeto sem conversão', withSecond({ name: { toString: null } }), NAME_NOT_TEXT],
+  ['commit numérico', withSecond({ commit: 1 }), COMMIT_NOT_TEXT],
+  ['commit null', withSecond({ commit: null }), COMMIT_NOT_TEXT],
+  ['commit em lista', withSecond({ commit: [COMMIT_B] }), COMMIT_NOT_TEXT],
+  ['commit em objeto', withSecond({ commit: {} }), COMMIT_NOT_TEXT],
+  ['commit vazio', withSecond({ commit: '' }), COMMIT_BLANK],
+  ['commit só com espaços', withSecond({ commit: ' \t\r\n' }), COMMIT_BLANK],
+  ['files null', withSecond({ files: null }), FILES_NOT_OBJECT],
+  ['files em lista vazia', withSecond({ files: [] }), FILES_NOT_OBJECT],
+  ['files em lista de hashes', withSecond({ files: Object.values(FILES_B) }), FILES_NOT_OBJECT],
+  ['files em texto', withSecond({ files: 'index.html' }), FILES_NOT_OBJECT],
+  ['files numérico', withSecond({ files: 1 }), FILES_NOT_OBJECT],
+  ['hash numérico em files', withSecondHash(1), HASH_NOT_TEXT],
+  ['hash null em files', withSecondHash(null), HASH_NOT_TEXT],
+  ['hash em lista em files', withSecondHash(['4'.repeat(64)]), HASH_NOT_TEXT],
+  ['hash em objeto em files', withSecondHash({}), HASH_NOT_TEXT],
+  ['hash vazio em files', withSecondHash(''), HASH_BLANK],
+  ['hash só com espaços em files', withSecondHash(' \t\r\n'), HASH_BLANK],
+];
+
+/** O erro lançado pela ação; se nada for lançado, o teste falha. */
+function thrownBy(action: () => unknown): Error {
+  try {
+    action();
+  } catch (error) {
+    assert(error instanceof Error, 'esperava um Error');
+    return error;
+  }
+  return assert.fail('esperava recusa, e nada foi lançado');
+}
+
 describe('registro de publicações: emptyLedger e parseLedger', () => {
   it('CA-006-21: emptyLedger é o registro sem versões e passa por parseLedger', async () => {
     const { emptyLedger, parseLedger } = await loadLedger();
@@ -285,4 +347,18 @@ describe('registro de publicações: emptyLedger e parseLedger', () => {
 
     expect(() => parseLedger(text)).toThrow(reason);
   });
+
+  it.each(MALFORMED_TEXTS)(
+    'CA-006-11: parseLedger recusa com mensagem própria %s',
+    async (_case, text, reason) => {
+      const { parseLedger } = await loadLedger();
+      expect(parseLedger(VALID_TEXT)).toEqual({ schema: 1, versions: [FIRST, SECOND] });
+
+      const error = thrownBy(() => parseLedger(text));
+
+      // TypeError é o código tropeçando no conteúdo, não uma recusa.
+      expect(error).not.toBeInstanceOf(TypeError);
+      expect(error.message).toMatch(reason);
+    },
+  );
 });

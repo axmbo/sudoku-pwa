@@ -453,6 +453,35 @@ describe.each(operations)('%s: grade de entrada', (_name, operation) => {
   );
 });
 
+/**
+ * R7: sem solução, o que a busca só por célula não vê na entrada. Preenchidas: o 2 em (0,8) e o
+ * 1 em (1,0), (2,3), (3,6) e (6,7); todas as outras são vazias e admitem algum dígito. O 1 não
+ * tem lugar na linha 0: os blocos 0 e 1 e as colunas 6 e 7 já o têm, e (0,8) está ocupada.
+ */
+const r7Grid = gridFromLines(
+  '........2',
+  '1........',
+  '...1.....',
+  '......1..',
+  '.........',
+  '.........',
+  '.......1.',
+  '.........',
+  '.........',
+);
+
+describe('dígito sem lugar na unidade', () => {
+  it.each([
+    ['CA-002-08', 'solve', solve, { status: 'unsolvable', effort: 0 }],
+    ['CA-002-09', 'countSolutions', countSolutions, { count: 'none', effort: 0 }],
+  ])(
+    '%s: %s vê na entrada que não há solução, com esforço 0',
+    (_ca, _name, operation, expected) => {
+      expect(operation(r7Grid)).toStrictEqual({ ok: true, value: expected });
+    },
+  );
+});
+
 /** R1: as 81 células vazias. */
 function emptyGrid(): null[][] {
   return Array.from({ length: 9 }, () => Array<null>(9).fill(null));

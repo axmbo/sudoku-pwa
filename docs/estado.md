@@ -7,7 +7,7 @@
 - **Spec ativa: 002 (solver, B-02), T04 concluída em 29/11/2026** (1234 testes, branches e mutação do domínio 100%; real de 604,1k tokens nos subagentes contra 321k prováveis, 1,88×; T03 deu 304,0k contra 402k, 0,76×). Nenhum agente aberto: `eng-testes` (180,4k) e `dev` (79,5k) fechados por contexto (M-024). M-026 não disparou (T04 é a primeira acima de 1,5×, sem segunda seguida); T05 isenta, o provável fica. O `dev` da T03 foi reusado na T04, 1ª vez do piloto. Analisada (ok na r2) em 28/11/2026, branch `feat/002-solver`, sem issue: [spec](../specs/002-solver/spec.md) (21 CA), [plan](../specs/002-solver/plan.md), [tasks](../specs/002-solver/tasks.md) (T01 a T05; âncora 2,23M e 148 min, sem orquestrador), [análise](../specs/002-solver/analise.md), [notas](../specs/002-solver/notas.md); sem ADR novo. Pilotos: M-024 (skill `implementar` 2.3) e M-028 (orquestrador em `sonnet`, `consultor` em `opus`), comparados na retro com os 1,19M (opus) do ciclo 04; candidata [M-029](process/melhorias.md).
 - **Próximo:** `/implementar 002 T05` (com /clear antes: a T05 abre agentes novos).
 
-## Decisões do Diretor (22/11/2026 a 28/11/2026; as da 005a no RESUMO dela)
+## Decisões do Diretor (22/11/2026 a 29/11/2026; as da 005a no RESUMO dela)
 
 1. MVP: níveis, conflitos, anotações + undo/redo, timer + estatísticas, desafio diário. Dicas no pós-MVP.
 2. UI Preact 11 (ADR 0003); persistência IndexedDB via `idb-keyval` (ADR 0004). Licença MIT.
@@ -23,6 +23,7 @@ Decisões 9 a 12 (spec 004): [RESUMO da 004](../specs/_arquivo/004-estado-de-jog
 13. Ordem e modelos (28/11/2026): manter 002 → 003 → Fase 2 (adiantar B-10 e B-06 depois da 003a se decide na `/planejar 003`, quando se souber se a 003 se divide); parar até a janela semanal reiniciar (98% em 28/11 16:25 BRT); M-028 aprovada (alternativa A, sem Bash na etapa 1, `effort: high`, registro sem ADR) e, com ela, a M-021 alternativa B (orquestrador em `sonnet` no settings do projeto).
 14. Spec 002 (28/11/2026): com várias soluções, resolver devolve sempre a mesma, sem prometer qual; preenchimento sorteado fica na 003; a 002 mede o esforço e fixa teto por grade de referência, com resposta sempre conclusiva.
 15. Plano da 002 (28/11/2026): grades de referência fora da mutação; piloto M-024 sem `/clear` de T01 a T04.
+16. Cache dos subagentes (29/11/2026): manter o TTL de 5 min e decidir na retro da 002, com a T05 medida ([notas](../specs/002-solver/notas.md)).
 
 ## Pendências do Diretor
 

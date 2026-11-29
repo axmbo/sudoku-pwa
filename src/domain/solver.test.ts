@@ -8,6 +8,81 @@ const repeatedValueGrid = solutionGrid.map((row, r) =>
   row.map((value, c) => (r === 0 && c === 0 ? 2 : value)),
 );
 
+const operations: [string, typeof solve | typeof countSolutions][] = [
+  ['solve', solve],
+  ['countSolutions', countSolutions],
+];
+
+/** Cópia da solução com o conteúdo das posições `[linha, coluna, conteúdo]` trocado. */
+function withCells(...changes: [row: number, col: number, content: unknown][]): unknown[][] {
+  return solutionGrid.map((row, r) =>
+    row.map((value, c) => {
+      const change = changes.find(([i, j]) => i === r && j === c);
+      return change ? change[2] : value;
+    }),
+  );
+}
+
+/** Cópia do array com um buraco (índice sem propriedade própria) na posição `index`. */
+function withHole(items: readonly unknown[], index: number): unknown[] {
+  const holed = new Array<unknown>(items.length);
+  items.forEach((item, i) => {
+    if (i !== index) holed[i] = item;
+  });
+  return holed;
+}
+
+const malformedGrids: [string, unknown][] = [
+  ['grade sem linhas', []],
+  ['grade com 10 linhas', [...solutionGrid, solutionGrid[0]]],
+  ['linha com 8 células', solutionGrid.map((row, r) => (r === 8 ? row.slice(0, 8) : row))],
+  ['linha com 10 células', solutionGrid.map((row, r) => (r === 8 ? [...row, null] : row))],
+  ['buraco no lugar de uma linha', withHole(solutionGrid, 4)],
+  [
+    'buraco no lugar de uma célula',
+    solutionGrid.map((row, r) => (r === 4 ? withHole(row, 4) : row)),
+  ],
+  ['célula undefined', withCells([8, 8, undefined])],
+  ['célula 0', withCells([8, 8, 0])],
+  ['célula 10', withCells([8, 8, 10])],
+  ['célula 1.5', withCells([8, 8, 1.5])],
+  ['célula NaN', withCells([8, 8, Number.NaN])],
+  ['célula com o texto "8"', withCells([8, 8, '8'])],
+  ['linha em texto', solutionGrid.map((row, r) => (r === 0 ? row.join('') : row))],
+  ['texto no lugar da grade', solutionGrid.flat().join('')],
+  ['objeto com length 9 no lugar da grade', { ...solutionGrid, length: 9 }],
+  ['número no lugar da grade', 9],
+  ['null no lugar da grade', null],
+  ['undefined no lugar da grade', undefined],
+];
+
+// O valor repetido fica numa só espécie de unidade. As grades completas trocam células ou
+// linhas da solução; nas parciais, as vazias estão listadas em cada caso.
+const conflictingGrids: [string, unknown][] = [
+  // (0,0) e (1,0) trocadas: coluna e bloco intactos.
+  ['completa, repetição só em linha', withCells([0, 0, 4], [1, 0, 1])],
+  // (0,0) e (0,1) trocadas: linha e bloco intactos.
+  ['completa, repetição só em coluna', withCells([0, 0, 2], [0, 1, 1])],
+  // Linhas 2 e 3 trocadas: linhas e colunas intactas.
+  ['completa, repetição só em bloco', [0, 1, 3, 2, 4, 5, 6, 7, 8].map((r) => solutionGrid[r])],
+  // 9 em (0,0) e (0,8). Vazias: (2,2) e (8,0).
+  ['parcial, repetição só em linha', withCells([0, 0, 9], [2, 2, null], [8, 0, null])],
+  // 2 em (0,0) e (3,0). Vazia: (0,1).
+  ['parcial, repetição só em coluna', withCells([0, 0, 2], [0, 1, null])],
+  // 5 em (0,0) e (1,1). Vazias: (0,4) e (4,0).
+  ['parcial, repetição só em bloco', withCells([0, 0, 5], [0, 4, null], [4, 0, null])],
+];
+
+// Malformadas que também repetem valor: o 2 em (0,0) e (0,1) vem antes do defeito na leitura.
+const malformedAndRepeatedGrids: [string, unknown][] = [
+  ['grade com 8 linhas', repeatedValueGrid.slice(0, 8)],
+  ['grade com célula 0', withCells([0, 0, 2], [8, 8, 0])],
+  [
+    'grade com linha de 8 células',
+    repeatedValueGrid.map((row, r) => (r === 8 ? row.slice(0, 8) : row)),
+  ],
+];
+
 describe('solve', () => {
   it('CA-002-04: grade completa e sem repetição é resolvida, idêntica à entrada e com esforço 0', () => {
     expect(solve(solutionGrid)).toStrictEqual({
@@ -85,4 +160,21 @@ describe('countSolutions', () => {
     }
     expect(Object.isFrozen(result.value)).toBe(true);
   });
+});
+
+describe.each(operations)('%s: recusas', (_name, operation) => {
+  it.each(malformedGrids)('CA-002-14: %s é recusada como malformada', (_case, input) => {
+    expect(operation(input)).toStrictEqual({ ok: false, reason: 'malformed-grid' });
+  });
+
+  it.each(conflictingGrids)('CA-002-15: grade %s, é recusada como em conflito', (_case, input) => {
+    expect(operation(input)).toStrictEqual({ ok: false, reason: 'conflicting-grid' });
+  });
+
+  it.each(malformedAndRepeatedGrids)(
+    'CA-002-16: %s e valor repetido é recusada só como malformada',
+    (_case, input) => {
+      expect(operation(input)).toStrictEqual({ ok: false, reason: 'malformed-grid' });
+    },
+  );
 });

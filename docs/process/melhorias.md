@@ -182,6 +182,7 @@ Formato:
 - Estado: **aprovada em 28/11/2026, alternativa B** (piloto na spec 002, skill `implementar` 2.3; regra só muda depois da medição) (v0.11). Ajuste do Diretor em 28/11/2026 (alternativa A): sem `/clear` de T01 a T04 enquanto os agentes ficarem abaixo de 60k; a retro pondera o contexto maior do Orquestrador (v0.13)
 - Medição (retro ciclo 05, `metrics.csv`, linhas 002): reuso entre tarefas só 1 vez (`dev`, T03 para T04): 216k contra 107k reancorados (2,02×), com 86% do cache write regravado após pausas de 14,7 a 66,5 min; nos outros 7 fins de agente em T01 a T04 o contexto passou de 60k. Mediana por tarefa T01 a T04: 334,3k e cache write 261,1k contra 99,7k e 66,5k da 005b (3,35× e 3,9×; domínio contra UI, sem atribuição ao piloto). Orquestrador na T04, sem `/clear`: 63,2k novos e cache read 3,69M contra 101,9k e 1,95M no trecho da T03 (n=1).
 - **Recomendação da retro: descartar** (o piloto vence com a 002; volta a M-004, um agente por tarefa, e a regra 10). Alternativas: ajustar (reusar só com pausa < 5 min e contexto < 60k: pela medição, quase nunca ocorre) ou manter (sem ganho medido). Diff: remover o parágrafo "Piloto M-024" de `implementar` 2.3. Aguarda o Diretor.
+- Decisão do Diretor (29/11/2026): **descartada** (v0.14).
 
 ## M-025 — `--no-verify` nunca por conta do agente (ciclo 04, 28/11/2026)
 - Lição: o RED `a502ecf` (T10) foi commitado com `--no-verify` sem necessidade (revisão r2, achado 9; `notas.md` da 005b): `scripts/hooks/pre-commit.sh` já aceita commit só de testes. O Diretor já tinha descartado `--no-verify` caso a caso no v0.2 ([CHANGELOG-processo](CHANGELOG-processo.md)), mas a regra só existe lá: nenhum de `CLAUDE.md`, `PROCESSO.md`, skills e agentes a cita. Reaplicar prettier, eslint e `tsc` à mão custou uma conferência manual do orquestrador, e o commit saiu sem a garantia do hook.
@@ -214,6 +215,7 @@ Formato:
 - Estado: **aprovada em 28/11/2026, alternativa A**; Bash fora (etapa 2 só com dado do piloto); esforço `high`, `xhigh` por regra da skill; registro por esta candidata e CHANGELOG, sem ADR; consultor reaproveitado por `SendMessage` no mesmo tema ou spec e na mesma sessão, abaixo de ~60k de contexto (Diretor, 28/11/2026) (v0.12)
 - Medição (retro ciclo 05): 0 consultas na 002 (nenhum log `consultor`); seguidas, contrariadas e escaladas: 0. G1 a G4 sem disparo: r1 saiu do loop; sem falha persistente nem divergência entre agentes registrada; nenhum ADR mudou em `e82f180..ce96e0f`. Orquestrador em `sonnet`: 1,46M contra 1,19M do ciclo 04 em opus (1,23×; cache read 36,8M contra 28,6M; 1,32M sem o `/especificar`), 0,39× o subagente comparável (antes 0,58×); preço n/d. Erros dele registrados em `notas.md`: faixa da R4 errada no pedido à r1 (1 minor no PR) e mutação cancelada por push com label (#38); r1 sem blocker nem major.
 - **Recomendação da retro: manter** o orquestrador em `sonnet` e o consultor; medir de novo na 003 (risco alto, primeira chance real de gatilho). Etapa 2 (Bash): sem dado, segue fora.
+- Decisão do Diretor (29/11/2026): **mantida**, nova medição na spec 003.
 
 ## M-029 — Nunca esperar comando longo com `while pgrep -f ...` (28/11/2026; registrada a pedido do Diretor, a avaliar na retro da 002)
 - Lição: o padrão de `pgrep -f` casa com a própria linha de comando do laço de espera, que nunca termina; um laço assim ficou 4h28 vivo (28/11/2026, de 11:45 a 16:14 BRT) e foi encerrado à mão.
@@ -221,7 +223,7 @@ Formato:
 - Lugar de promoção: a decidir na retro da 002
 - Avaliação (retro ciclo 05, logs de 28/11 13:36 a 29/11 12:17 BRT, 712 chamadas Bash): nenhum laço `while pgrep -f`; 3 esperas por `pid=$(pgrep -f ...)` com `timeout N tail --pid`, encerradas em 15 a 97 s. O `pgrep -f` ainda pode casar com o próprio shell: só o `timeout` limita o dano.
 - **Recomendação: aprovar**, uma linha na skill `implementar`, passo 2: "Comando longo roda com `run_in_background` e o agente espera a notificação; nunca laço `while pgrep -f`; espera por PID só com `timeout`." Alternativas: permissão `deny` (barata, mas falta conferir se o padrão casa comando composto) ou descartar (1 incidente em 2 ciclos, 4h28).
-- Estado: candidata
+- Estado: **aprovada em 29/11/2026** (v0.14); a linha ficou no passo 4 da skill `implementar`, e não no 2, para valer também nas tarefas isentas
 
 ## M-030 — Fechamento de tarefa do `curador-pdca` em `haiku` (28/11/2026)
 - Lição: nos 7 dias até 28/11/2026, o fechamento custou, a preço de tabela, mediana de US$ 0,160 em sonnet (n=31) e US$ 0,021 em haiku (n=2), com cerca de 2× mais tokens em haiku; qualidade não auditada.
@@ -230,20 +232,21 @@ Formato:
 - Estado: **aprovada em 28/11/2026** (v0.13)
 - Medição (retro ciclo 05): 5 fechamentos haiku, 595,8k tokens, mediana 116,7k e 2,4 min em média, contra mediana de 40,2k em 9 fechamentos sonnet de tarefa da 005b (2,9×) e 80k estimados (1,49× no total). Preço do ciclo n/d (a base desta M, n=2 em haiku, dava US$ 0,021 contra 0,160). Retrabalho visto: `min_real` da T01 corrigido pelo Orquestrador e `usd_real` da T05 em branco; os tokens das linhas T01 a T05 conferem com os logs.
 - **Recomendação: manter**, estimando 120k por fechamento (M-032). Alternativa: voltar ao sonnet se a 003 repetir correções ou se a conta de preço, com fonte oficial, inverter.
+- Decisão do Diretor (29/11/2026): **mantida**.
 
 ## M-031 — Parada de tarefa reabre estimativa e agente; medição longa fora do contexto (ciclo 05, 29/11/2026)
 - Lição: a T05 fez 1.064k contra 140k (7,6×). Duas paradas (R8 > 500 ms; oráculo > 10 s) somaram escopo nos mesmos agentes (9 entradas na `eng-testes`, contexto final 202,8k e 125,7k no `dev`) e as pausas > 5 min regravaram 616k (58% do real, 67% do excesso). Sem a regravação, ainda 448k (3,2×): `perf` e oráculo fora da estimativa, base no menor real de `dev`. A M-026 disparou (T04 1,88×, T05 7,6×) sem tarefa para reancorar: ela só age entre tarefas.
 - Proposta (diff): skill `implementar`: "Parada de tarefa que acrescente escopo (critério do plano ou decisão): registre o real até ali, feche os agentes e abra a linha `TNNb` em `metrics.csv` com estimativa nova; a continuação usa agente novo com manifesto. Rodada completa de mutação e medição acima de 5 min: o Orquestrador roda em `run_in_background` e o agente recebe o caminho do log."
 - Prós/contras: torna o escopo novo visível e troca regravação de 100k a 200k por um spawn (1ª mensagem medida: 18,4k a 19,2k, mais releituras); custa passagem por arquivo e saída de comando no contexto do Orquestrador. Alternativas: só a primeira frase; ou só estimar com 4× a tarefa com critério de parada (não reduz o gasto). **Recomendação: as duas frases.**
 - Lugar de promoção: skill `implementar`
-- Estado: candidata
+- Estado: **aprovada em 29/11/2026**, as duas frases (v0.14), no passo 4 da skill `implementar`
 
 ## M-032 — Estimar pela mediana do real da mesma camada; vazão 0,6M/h (ciclo 05, 29/11/2026)
 - Lição: erro absoluto médio por tarefa na 002: 222% (112% sem a T05; 301% contra as originais), contra 28%, 22% e 68% nos ciclos 02 a 04; a meta < 30% no 5º ciclo falhou. A base foi a 005b (UI, 99,7k por tarefa) para domínio; T01 a T04 reais: 276,8k, 364,6k, 304,0k e 604,1k. Minutos T01 a T05: 269,2 contra 116,8 (2,30×); vazão 0,58M/h (0,52 sem a T05).
 - Proposta (diff): skill `pdca`, "Estimar", item 2: "Base: mediana do real das últimas tarefas da mesma camada, por agente, sem desconto"; âncora de domínio (002, T01 a T04): `eng-testes` 254k, `dev` 96k; fechamento haiku 120k. Item 3: vazão 0,6M/h (medida 0,52 a 0,88) no lugar de 0,7.
 - Prós/contras: usa só real medido; a mediana carrega a regravação de cache e deve ser revista se M-031 ou M-033 forem aprovadas; amostra de 4 tarefas. Alternativas: só trocar a vazão; ou manter e depender da M-026 (errou 2,6× a 2,8× nas 2 primeiras). **Recomendação: aprovar.**
 - Lugar de promoção: skill `pdca` (Estimar)
-- Estado: candidata
+- Estado: **aprovada em 29/11/2026** (v0.14)
 
 ## M-033 — TTL do cache dos subagentes: 1 h só na `eng-testes` (ciclo 05, 29/11/2026; decisão 16)
 - Lição: simulação sobre os logs (só cache, em tokens de entrada equivalentes: gravação 1,25× em 5 min e 2× em 1 h, leitura 0,05×, preços citados em `specs/_arquivo/002-solver/notas.md`; peso na assinatura n/d). Pausa medida entre respostas consecutivas; 1 h evita regravar só as pausas de 5 a 60 min; empate com 38,5% de gravação evitável.

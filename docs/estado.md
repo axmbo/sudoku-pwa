@@ -2,9 +2,9 @@
 
 > Snapshot vivo para retomada. Máximo de 40 linhas. Só estado; regras ficam em `CLAUDE.md` e `PROCESSO.md`.
 
-- **Fase:** 1 (domínio e primeira UI). Regras vivas: `PROCESSO.md` v0.13 (histórico no [CHANGELOG-processo](process/CHANGELOG-processo.md)). `main` em `ce96e0f` (29/11/2026 12:05 BRT, merge do #36).
+- **Fase:** 1 (domínio e primeira UI). Regras vivas: `PROCESSO.md` v0.14 (histórico no [CHANGELOG-processo](process/CHANGELOG-processo.md)). `main` em `ce96e0f` (29/11/2026 12:05 BRT, merge do #36).
 - **Specs concluídas e arquivadas** (entregas, números e dívidas no RESUMO de cada uma): [001](../specs/_arquivo/001-tabuleiro-conflitos/RESUMO.md), [002](../specs/_arquivo/002-solver/RESUMO.md), [004](../specs/_arquivo/004-estado-de-jogo/RESUMO.md), [005a](../specs/_arquivo/005a-grade-acessivel/RESUMO.md), [005b](../specs/_arquivo/005b-anotacoes-e-tema/RESUMO.md). Retros dos ciclos 01 a 05 em [process/retro](process/retro/); a próxima revisão estrutural é no ciclo 06. M-023 aprovada, implementação pendente ([#28](https://github.com/axmbo/sudoku-pwa/issues/28)).
-- **Retro da 002 (ciclo 05) feita em 29/11/2026**, na branch `docs/002-retro` (sem PR aberto): [ciclo-05](process/retro/ciclo-05.md); candidatas e vereditos dos pilotos em [melhorias](process/melhorias.md), aguardando o Diretor. 002 mergeada pelo [#36](https://github.com/axmbo/sudoku-pwa/pull/36) em 29/11/2026 12:05 BRT, CI da `main` verde. Nenhum agente de implementação aberto.
+- **Retro da 002 (ciclo 05) feita em 29/11/2026**, na branch `docs/002-retro` (sem PR aberto): [ciclo-05](process/retro/ciclo-05.md); decisão 19 aplicada; falta decidir a M-033 ([melhorias](process/melhorias.md)). 002 mergeada pelo [#36](https://github.com/axmbo/sudoku-pwa/pull/36) em 29/11/2026 12:05 BRT, CI da `main` verde. Nenhum agente de implementação aberto.
 - **Próximo:** `/especificar homologação por tag com o release.yml completo` (com /clear antes; é a homologação da decisão 18, antes da spec 003; depende das pendências 3 e 4).
 
 ## Decisões do Diretor (22/11/2026 a 29/11/2026; as da 005a no RESUMO dela)
@@ -26,12 +26,13 @@ Decisões 9 a 12 (spec 004): [RESUMO da 004](../specs/_arquivo/004-estado-de-jog
 16. Cache dos subagentes (29/11/2026): manter o TTL de 5 min e decidir na retro da 002, com a T05 medida ([notas](../specs/_arquivo/002-solver/notas.md)); a retro propõe a M-033 (pendência 3).
 17. R8 acima de 500 ms (29/11/2026): acelerar o passo da busca sem mudar ordem, respostas nem esforço; não chegando à meta, aceitar o número, sem reforçar a poda.
 18. Homologação (29/11/2026): depois do merge da 002 e antes da 003, completar o `release.yml` e publicar uma versão parcial por tag assinada ([plano](process/plano-fase-1.md)); CSP (#10) se decide no planejamento.
+19. Retro do ciclo 05 (29/11/2026): aprovadas M-029, M-031 e M-032; M-024 descartada; M-028 e M-030 mantidas (v0.14).
 
 ## Pendências do Diretor
 
 1. Proteção da `main` + regra de quem cria tags `v*` (adiada em 23/11/2026: "depois").
 2. Renovate sem configuração nem PR do bot, embora `SECURITY.md`, `PROCESSO.md` §7 e ADR 0006 o citem (28/11/2026: o Diretor ligou os alertas do Dependabot, sem security updates, e deixou o Renovate pendente).
-3. Retro 05 (29/11/2026): decidir M-029 e M-031 a M-033 e os vereditos dos pilotos (M-024 descartar; M-028 e M-030 manter), em [melhorias](process/melhorias.md).
+3. TTL do cache dos subagentes (decisão 16): decidir a [M-033](process/melhorias.md).
 4. Homologação (decisão 18): nenhum comando de etapa a cobre e o [backlog](produto/backlog.md) não tem item para ela; confirmar o caminho do **Próximo** (criar o item e especificar, ou tarefa só de CI) e se a CSP ([#10](https://github.com/axmbo/sudoku-pwa/issues/10)) entra.
 5. Coluna "Estado" do [backlog](produto/backlog.md) desatualizada (B-01, B-02, B-04 e B-05 mergeados).
 ## Débitos e riscos

@@ -9,8 +9,8 @@ Fontes: `PROCESSO.md` §8–9; definições de coluna em `docs/process/metricas.
 
 ## Estimar (antes do ciclo)
 1. Por tarefa e por agente, faixa **otimista / provável / pessimista** de tokens (in + cache write + out) e minutos.
-2. Base: média do real de tarefas parecidas em `metrics.csv`. Sem histórico, use a tabela da Fase 0 como âncora e diga isso em `obs`.
-3. Minutos: `min_est` provável = tokens prováveis ÷ vazão de 0,7M tokens/h (faixa medida 0,57 a 0,88M/h nos ciclos 02 e 03; M-009b), revista a cada retro; `min_real` segue a definição de `metricas.md`.
+2. Base (M-032): mediana do real das últimas tarefas da mesma camada em `metrics.csv`, por agente, sem desconto. Âncora de domínio (002, T01 a T04): `eng-testes` 254k, `dev` 96k; fechamento em `haiku`: 120k. Sem histórico, use a tabela da Fase 0 como âncora e diga isso em `obs`.
+3. Minutos: `min_est` provável = tokens prováveis ÷ vazão de 0,6M tokens/h (faixa medida 0,52 a 0,88M/h nos ciclos 02 a 05; M-009b, M-032), revista a cada retro; `min_real` segue a definição de `metricas.md`.
 4. Some o contexto inicial do manifesto (`ctx_inicial_est`) ao provável.
 5. Grave uma linha por tarefa × agente em `metrics.csv` **antes** de começar; `limpeza_antes` = `sim`/`nao`.
 6. Reancore só com 2 ou mais tarefas consecutivas acima de 1,5× do provável, pela mediana das razões, não pela razão acumulada (M-026).

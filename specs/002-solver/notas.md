@@ -14,3 +14,8 @@ Decisões e descobertas durante a execução. Curto: uma linha por item, com dat
 - 29/11 · T01 · Tokens da T01 passaram do pessimista (200k; 276,8k nos subagentes). Não reancorar ainda: a M-026 pede 2 tarefas seguidas acima de 1,5×.
 - 29/11 · T02 · Orquestrador (detalhe barato de desfazer): a 1ª propriedade entra pela via 7b, depois do verde do retrocesso, com o vermelho provado contra cópia de `87d7265`, para manter um vermelho por vez → `tasks.md`, T02.
 - 29/11 · T02 · R7 sem a poda: 13699 passos (igual à conta do plano) e 771 ms (medição local do `dev`, mediana de 7, script descartado), acima da meta de 500 ms; a T04 deve zerar os passos e a T05 mede.
+- 29/11 · T02 · Só 22 de 5000 grades geradas (0,44%) dão beco no solver sem retrocesso: o retrocesso é coberto pelos exemplos, quase não pelas propriedades.
+- 29/11 · T02 · Máscaras de bits são a próxima alavanca de desempenho se o custo estourar (`dev`).
+- 29/11 · T02 · A variante do gerador sem solução não foi criada; fica na T03.
+- 29/11 · T02 · M-026 disparou (2 tarefas seguidas acima de 1,5×; T01 2,77×, T02 2,60×): T03 e T04 reancoradas por 2,68 (`metrics.csv`, `tasks.md`); T05 não (isenta, outro perfil de tarefa). A mediana exata é 2,69; o 2,68 usado difere 0,3% e foi mantido. A linha "Total" de `tasks.md` e a âncora de `estado.md` seguem com a estimativa original.
+- 29/11 · T02 · Agentes `eng-testes` e `dev` da T02 fechados pelo limite de 60k (M-024); a T03 abre agentes novos. Para a retro: na T01 e na T02 os dois agentes passaram de 60k, então o reuso entre tarefas do piloto ainda não ocorreu, e houve `/clear` antes da T02, o que a regra admite sem agente aberto.

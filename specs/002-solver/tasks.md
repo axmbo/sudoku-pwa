@@ -38,6 +38,7 @@ Ordem obrigatória: T01 → T05. Nas T01 a T04, os testes que matam mutantes usa
 
 ## T02 — Resolver: busca por célula e esforço
 
+- **Status:** concluída em 29/11/2026 (1202 testes; real dos agentes em `metrics.csv`, 364,6k tokens contra 140k prováveis; agentes fechados pelo limite de 60k, M-024).
 - **CA cobertos:** CA-002-01, 02, 03, 05, 06, 07, 08, 20 (`solve`)
 - **tdd:** sim
 - **Testes esperados:**
@@ -85,7 +86,7 @@ Ordem obrigatória: T01 → T05. Nas T01 a T04, os testes que matam mutantes usa
   - `src/domain/__arbitraries__/solvable.ts`, `solvable.test.ts`, `grid.ts`
   - `src/domain/board.ts#L15-20` (`Grid`), `src/domain/digit.ts`, `src/domain/result.ts`
   - `dev`: não lê `oracle.ts` nem `oracle.test.ts`
-- **Estimativa:** tokens 95k/150k/375k · minutos 6/13/39 (`eng-testes` 105k, `dev` 45k) · contexto inicial ≈ 11,9k (`eng-testes`) e 14,2k (`dev`, com os testes novos projetados): perto do limite; se passar de 15k ou houver leitura fora do manifesto, dividir em T03a (contagem e corte em `solver.ts`) e T03b (oráculo, propriedades e geradores)
+- **Estimativa:** tokens 255k/402k/1,01M · minutos 18/35/106 (reancorada 29/11, M-026, mediana 2,68; anterior 95k/150k/375k e 6/13/39 min; `eng-testes` 281k, `dev` 121k no provável) · contexto inicial ≈ 11,9k (`eng-testes`) e 14,2k (`dev`, com os testes novos projetados): perto do limite; se passar de 15k ou houver leitura fora do manifesto, dividir em T03a (contagem e corte em `solver.ts`) e T03b (oráculo, propriedades e geradores)
 - **Agentes:** `eng-testes` → `dev`
 
 ## T04 — Poda por posição de dígito na unidade
@@ -110,7 +111,7 @@ Ordem obrigatória: T01 → T05. Nas T01 a T04, os testes que matam mutantes usa
   - `src/domain/solver.ts`, `solver.test.ts`
   - `src/domain/units.ts`
   - `src/domain/board.ts#L15-20` (`Grid`), `src/domain/digit.ts`, `src/domain/result.ts`
-- **Estimativa:** tokens 75k/120k/300k · minutos 5/10/32 (`eng-testes` 80k, `dev` 40k) · contexto inicial ≈ 9,9k (`eng-testes`) e 10,6k (`dev`)
+- **Estimativa:** tokens 201k/321k/804k · minutos 14/28/85 (reancorada 29/11, M-026, mediana 2,68; anterior 75k/120k/300k e 5/10/32 min; `eng-testes` 214k, `dev` 107k no provável) · contexto inicial ≈ 9,9k (`eng-testes`) e 10,6k (`dev`)
 - **Agentes:** `eng-testes` → `dev`
 
 ## T05 — Grades de referência, tetos, ambiente e custo

@@ -1,5 +1,13 @@
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -156,6 +164,59 @@ function sourceWith(scene: Scene, tree: Tree): string {
   rmSync(src, { recursive: true, force: true });
   writeTree(src, tree);
   return src;
+}
+
+/**
+ * Põe no `PATH` um `git` falso que repassa tudo ao real. No `push`, depois da conferência e antes do
+ * envio, ele roda no remoto o `update-ref` dado. `log` devolve, em ordem, o commit que cada
+ * conferência viu e a posição da `gh-pages` logo depois da alteração.
+ */
+function changeRemoteBeforePush(scene: Scene, updateRef: readonly string[]) {
+  const realGit = spawnSync('sh', ['-c', 'command -v git'], { env: scene.env, encoding: 'utf8' });
+  const bin = join(scene.dir, 'bin');
+  const logFile = join(scene.dir, 'git-falso.log');
+  mkdirSync(bin);
+  writeFileSync(
+    join(bin, 'git'),
+    `#!/bin/sh
+sub= skip=
+for arg in "$@"; do
+  if [ -n "$skip" ]; then skip=; continue; fi
+  case "$arg" in
+    -c | -C) skip=1 ;;
+    -*) ;;
+    *) sub="$arg"; break ;;
+  esac
+done
+case "$sub" in
+  ls-remote)
+    status=0
+    out="$("$FAKE_REAL_GIT" "$@")" || status=$?
+    echo "conferido \${out%%[[:space:]]*}" >>"$FAKE_LOG"
+    printf '%s\\n' "$out"
+    exit "$status"
+    ;;
+  push)
+    "$FAKE_REAL_GIT" --git-dir="$FAKE_REMOTE" update-ref ${updateRef.join(' ')} || exit 99
+    now="$("$FAKE_REAL_GIT" --git-dir="$FAKE_REMOTE" for-each-ref --format='%(objectname)' refs/heads/gh-pages)"
+    echo "alterado \${now:-ausente}" >>"$FAKE_LOG"
+    ;;
+esac
+exec "$FAKE_REAL_GIT" "$@"
+`,
+  );
+  chmodSync(join(bin, 'git'), 0o755);
+  const env = {
+    ...scene.env,
+    PATH: `${bin}:${scene.env.PATH}`,
+    FAKE_REAL_GIT: realGit.stdout.trim(),
+    FAKE_REMOTE: scene.remote,
+    FAKE_LOG: logFile,
+  };
+  return {
+    scene: { ...scene, env },
+    log: () => (existsSync(logFile) ? readFileSync(logFile, 'utf8').trim().split('\n') : []),
+  };
 }
 
 function rejectPushes(scene: Scene): string {
@@ -504,4 +565,40 @@ describe('store-branch.sh: gh-pages apagada no remoto', () => {
     git(scene, scene.remote, 'update-ref', 'refs/heads/gh-pages', base);
     expect(storeBranch(scene, ...args).status).toBe(0);
   });
+});
+
+describe('store-branch.sh: gh-pages alterada durante o envio', () => {
+  it.each([{ change: 'apagada' }, { change: 'recuada' }])(
+    'CA-006-11: gh-pages $change entre a conferência e o envio recusa o envio',
+    ({ change }) => {
+      const scene = makeScene();
+      const earlier = publishBranch(scene, { ...STORE, 'site/hml/state.sha256': 'c'.repeat(64) });
+      const base = publishKnownBranch(scene, STORE);
+      // Prova da fixture: recuar é voltar a um ancestral, que um envio comum avançaria sem forçar.
+      const ancestry = ['merge-base', '--is-ancestor', earlier, base];
+      expect(tryGit(scene, scene.remote, ancestry).status).toBe(0);
+      const ref = 'refs/heads/gh-pages';
+      const before = remoteRefs(scene);
+      const others = Object.entries(before).filter(([name]) => name !== ref);
+      const changed =
+        change === 'apagada'
+          ? { updateRef: ['-d', ref], now: 'ausente', refs: Object.fromEntries(others) }
+          : { updateRef: [ref, earlier], now: earlier, refs: { ...before, [ref]: earlier } };
+      const args = ['push', '--src', sourceWith(scene, CHANGED), '--base', base];
+      const interfered = changeRemoteBeforePush(scene, changed.updateRef);
+
+      const refused = storeBranch(interfered.scene, ...args);
+
+      // A conferência ainda viu o commit base; a alteração veio depois dela.
+      expect(interfered.log()).toEqual([`conferido ${base}`, `alterado ${changed.now}`]);
+      expect(refused.status).toBe(8);
+      // A mensagem é a da recusa do próprio envio, não a da conferência anterior.
+      expect(refused.error).toContain('envio recusado pelo remoto');
+      expect(remoteRefs(scene)).toEqual(changed.refs);
+
+      // Prova da fixture: sem a interferência e com a branch no commit base, o envio é aceito.
+      git(scene, scene.remote, 'update-ref', ref, base);
+      expect(storeBranch(scene, ...args).status).toBe(0);
+    },
+  );
 });

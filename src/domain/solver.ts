@@ -30,12 +30,16 @@ function readGrid(input: unknown): Result<readonly (Digit | null)[], SolverRefus
 
 const DIGITS: readonly Digit[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-const UNIT_CELLS = ALL_UNITS.map(unitCells);
-
 /** Por célula, os 27 índices (com repetição, e ela mesma) da sua linha, coluna e bloco. */
-const CELL_UNITS = Array.from({ length: 81 }, (_, cell) =>
-  UNIT_CELLS.filter((cells) => cells.includes(cell)).flat(),
-);
+type CellUnits = readonly (readonly number[])[];
+
+/** Montada a cada pedido, sem tabela calculada no nível do módulo (plano 002). */
+function buildCellUnits(): CellUnits {
+  const units = ALL_UNITS.map(unitCells);
+  return Array.from({ length: 81 }, (_, cell) =>
+    units.filter((cells) => cells.includes(cell)).flat(),
+  );
+}
 
 /** Dígitos ausentes das células em `indexes`, em ordem crescente. */
 function candidates(values: readonly (Digit | null)[], indexes: readonly number[]): Digit[] {
@@ -44,10 +48,11 @@ function candidates(values: readonly (Digit | null)[], indexes: readonly number[
 }
 
 /** A vazia com menos candidatos (empate: a de menor índice); `undefined` na grade completa. */
-function mostConstrainedCell(values: readonly (Digit | null)[]) {
-  return CELL_UNITS.flatMap((indexes, cell) =>
-    values[cell] === null ? [{ cell, options: candidates(values, indexes) }] : [],
-  )
+function mostConstrainedCell(values: readonly (Digit | null)[], cellUnits: CellUnits) {
+  return cellUnits
+    .flatMap((indexes, cell) =>
+      values[cell] === null ? [{ cell, options: candidates(values, indexes) }] : [],
+    )
     .sort((a, b) => a.options.length - b.options.length)
     .at(0);
 }
@@ -57,8 +62,12 @@ function mostConstrainedCell(values: readonly (Digit | null)[]) {
  * atingir o limite, para e deixa em `values` a última solução achada; antes disso, `values` volta
  * ao que era. `effort` conta as colocações, inclusive as desfeitas.
  */
-function search(values: (Digit | null)[], limit: number): { found: number; effort: number } {
-  const next = mostConstrainedCell(values);
+function search(
+  values: (Digit | null)[],
+  cellUnits: CellUnits,
+  limit: number,
+): { found: number; effort: number } {
+  const next = mostConstrainedCell(values, cellUnits);
   if (next === undefined) {
     return { found: 1, effort: 0 };
   }
@@ -66,7 +75,7 @@ function search(values: (Digit | null)[], limit: number): { found: number; effor
   let effort = 0;
   for (const digit of next.options) {
     values[next.cell] = digit;
-    const branch = search(values, limit - found);
+    const branch = search(values, cellUnits, limit - found);
     found += branch.found;
     effort += 1 + branch.effort;
     if (found === limit) {
@@ -84,7 +93,7 @@ export function solve(input: unknown): Result<SolveOutcome, SolverRefusal> {
     return grid;
   }
   const values = [...grid.value];
-  const { found, effort } = search(values, 1);
+  const { found, effort } = search(values, buildCellUnits(), 1);
   if (found === 0) {
     return { ok: true, value: Object.freeze({ status: 'unsolvable', effort }) };
   }
@@ -100,7 +109,7 @@ export function countSolutions(input: unknown): Result<CountOutcome, SolverRefus
   if (!grid.ok) {
     return grid;
   }
-  const { found, effort } = search([...grid.value], 2);
+  const { found, effort } = search([...grid.value], buildCellUnits(), 2);
   const count = found === 0 ? 'none' : found === 1 ? 'one' : 'two-or-more';
   return { ok: true, value: Object.freeze({ count, effort }) };
 }

@@ -287,6 +287,17 @@ describe('check-request.mjs: referência e origem', { timeout: GIT_TIMEOUT }, ()
     expect(r.code).toBe(3);
     expect(r.outputs).toEqual(refusedPublication('check', 'origin-not-release'));
   });
+
+  it('CA-006-04: com ref fora da main e origem imitada, o motivo é a ref', async () => {
+    const scene = makeScene();
+    const sha = annotatedTag(scene, TAG);
+    const request = publication(scene, { sha, repository: 'outro/sudoku' });
+
+    const r = await check(scene, { ...request, env: { GITHUB_REF: 'refs/heads/feat/x' } });
+
+    expect(r.code).toBe(3);
+    expect(r.outputs).toEqual(refusedPublication('check', 'not-main'));
+  });
 });
 
 describe('check-request.mjs: tag recusada pelo verify-tag.sh', { timeout: GIT_TIMEOUT }, () => {
@@ -503,6 +514,19 @@ describe('check-request.mjs: nome da tag', { timeout: GIT_TIMEOUT }, () => {
     const jobs = { ...GREEN_JOBS, 'verify-tag': 'failure', build: 'skipped', attest: 'skipped' };
 
     const r = await check(scene, publication(scene, { tag: FINAL, sha }, jobs));
+
+    expect(r.code).toBe(3);
+    expect(r.outputs).toEqual(refusedPublication('tag-verify', 'name-not-prerelease', FINAL));
+  });
+
+  it('CA-006-27: com nome sem marca e commit diferente do da execução, o motivo é o nome', async () => {
+    const scene = makeScene();
+    const ran = git(scene, 'rev-parse', 'HEAD');
+    const moved = commitFiles(scene, { 'novo.txt': 'novo' }, 'outro conteúdo');
+    setOriginMain(scene, moved);
+    expect(annotatedTag(scene, FINAL, moved)).not.toBe(ran);
+
+    const r = await check(scene, publication(scene, { tag: FINAL, sha: ran }));
 
     expect(r.code).toBe(3);
     expect(r.outputs).toEqual(refusedPublication('tag-verify', 'name-not-prerelease', FINAL));

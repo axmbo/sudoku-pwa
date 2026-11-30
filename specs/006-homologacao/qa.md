@@ -6,7 +6,7 @@ HEAD: `f7e6240` · Branch: `feat/006-homologacao` · Agente: `qa-auditor`. Orça
 |---|---|---|---|
 | E2E, rodada 1 (`npm run e2e`) | 50/50, 45 s (Playwright 44,0 s) | 0 falhas | sim |
 | E2E, rodada 2 (seguida) | 50/50, 39 s (Playwright 38,5 s) | 0 falhas; intermitência é major | sim |
-| axe, violações sérias ou críticas | 0 (6 asserts `seriousViolations` em `a11y.spec` e `homologacao.spec`, nas duas rodadas) | 0 | sim |
+| axe, violações sérias ou críticas | 0 nas duas rodadas (7 chamadas de `seriousViolations`: `e2e/a11y.spec.ts:95,101,108,243,249` e `e2e/homologacao.spec.ts:730,750`; 8 execuções por rodada, porque a da linha 750 roda em laço, nos temas claro e escuro) | 0 | sim |
 | JS inicial (gzip) | 11,06 kB (Vite); 10,93 kB com `gzip -9`; 1 chunk, sem import dinâmico | ≤ 60 kB | sim |
 | CSS inicial (gzip) | 1,62 kB (Vite) | ≤ 10 kB | sim |
 | Chunk do Worker (gzip) | n/d: o build não tem chunk de Worker | ≤ 30 kB | n/d |

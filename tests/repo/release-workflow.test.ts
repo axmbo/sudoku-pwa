@@ -187,13 +187,15 @@ describe('release.yml: execução da tag (estático)', () => {
     const steps = stepsOf(job(jobs, 'verify-tag'));
     const runs = steps.map((step) => commands(step).join('\n'));
 
+    // Nome completo da referência (D-03): uma tag ou branch chamada `origin/main` seria resolvida
+    // antes dela.
     const list = runs.findIndex((run) =>
-      /git show (refs\/remotes\/)?origin\/main:\.github\/allowed_signers_tags\s*>\s*"\$RUNNER_TEMP\/allowed_signers_tags"/.test(
+      /git show refs\/remotes\/origin\/main:\.github\/allowed_signers_tags\s*>\s*"\$RUNNER_TEMP\/allowed_signers_tags"/.test(
         run,
       ),
     );
     const signature = runs.findIndex((run) =>
-      /^bash scripts\/ci\/verify-tag\.sh "\$GITHUB_REF_NAME" "\$RUNNER_TEMP\/allowed_signers_tags" (refs\/remotes\/)?origin\/main$/.test(
+      /^bash scripts\/ci\/verify-tag\.sh "\$GITHUB_REF_NAME" "\$RUNNER_TEMP\/allowed_signers_tags" refs\/remotes\/origin\/main$/.test(
         run,
       ),
     );

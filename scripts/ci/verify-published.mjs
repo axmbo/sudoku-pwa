@@ -93,25 +93,8 @@ export async function runVerifyPublished(argv, env, deps = defaultDeps(env)) {
  */
 async function verify({ version, ledger, repo, baseUrl, mainRef }, env, deps, dir) {
   const { commit, files } = onlineVersion(resolve(deps.cwd, ledger), version);
-
-  /** @type {Map<string, string>} arquivo em disco -> caminho no registro */
-  const downloaded = new Map();
-  for (const [path, hash] of Object.entries(files)) {
-    const url = `${baseUrl.replace(/\/+$/, '')}/hml/${version}/${path}`;
-    const content = await deps.download(url).catch((error) => {
-      throw unexpected(path, error);
-    });
-    if (content === null) {
-      throw new Failure('live-state-diverged', path, `${url} não está no ar`);
-    }
-    if (sha256(content) !== hash) {
-      throw new Failure('live-state-diverged', path, `${url} difere do hash do registro`);
-    }
-    // Nome numerado: o caminho do registro não escolhe onde se grava.
-    const file = join(dir, String(downloaded.size));
-    writeFileSync(file, content);
-    downloaded.set(file, path);
-  }
+  const versionUrl = `${baseUrl.replace(/\/+$/, '')}/hml/${version}`;
+  const downloaded = await downloadFiles(versionUrl, files, deps, dir);
 
   /** @param {readonly string[]} targets */
   const provenanceOf = (targets) =>
@@ -131,21 +114,62 @@ async function verify({ version, ledger, repo, baseUrl, mainRef }, env, deps, di
     const path = downloaded.get(result.file ?? '') ?? null;
     throw new Failure('provenance', path, `${result.reason}: ${result.detail}`);
   }
+  assertRejectsAltered(downloaded, provenanceOf, dir);
+  return [...downloaded.values()];
+}
 
-  // Prova de que a conferência reprova: a cópia alterada de um arquivo tem de ser recusada.
+/**
+ * Baixa cada arquivo e confere o hash do registro.
+ *
+ * @param {string} versionUrl
+ * @param {import('./ledger.mjs').FileHashes} files
+ * @param {Deps} deps
+ * @param {string} dir
+ * @returns {Promise<Map<string, string>>} arquivo em disco -> caminho no registro
+ */
+async function downloadFiles(versionUrl, files, deps, dir) {
+  /** @type {Map<string, string>} */
+  const downloaded = new Map();
+  for (const [path, hash] of Object.entries(files)) {
+    const url = `${versionUrl}/${path}`;
+    const content = await deps.download(url).catch((error) => {
+      throw unexpected(path, error);
+    });
+    if (content === null) {
+      throw new Failure('live-state-diverged', path, `${url} não está no ar`);
+    }
+    if (sha256(content) !== hash) {
+      throw new Failure('live-state-diverged', path, `${url} difere do hash do registro`);
+    }
+    // Nome numerado: o caminho do registro não escolhe onde se grava.
+    const file = join(dir, String(downloaded.size));
+    writeFileSync(file, content);
+    downloaded.set(file, path);
+  }
+  return downloaded;
+}
+
+/**
+ * Prova de que a conferência reprova: a cópia alterada de um arquivo tem de ser recusada pelo
+ * `gh`; outra reprovação não conta.
+ *
+ * @param {Map<string, string>} downloaded não vazio: a lista vazia já foi reprovada
+ * @param {(targets: readonly string[]) => import('./provenance.mjs').ProvenanceResult} provenanceOf
+ * @param {string} dir
+ */
+function assertRejectsAltered(downloaded, provenanceOf, dir) {
   const [[original, path] = ['', '']] = downloaded;
   const altered = join(dir, 'alterada');
   writeFileSync(altered, Buffer.concat([readFileSync(original), Buffer.from('\nalterado')]));
-  const rejection = provenanceOf([altered]);
-  if (rejection.ok) throw new Failure('provenance', path, 'a cópia alterada foi aprovada');
-  if (rejection.reason !== 'attestation-rejected') {
+  const result = provenanceOf([altered]);
+  if (result.ok) throw new Failure('provenance', path, 'a cópia alterada foi aprovada');
+  if (result.reason !== 'attestation-rejected') {
     throw new Failure(
       'provenance',
       path,
-      `a cópia alterada não foi conferida: ${rejection.reason}: ${rejection.detail}`,
+      `a cópia alterada não foi conferida: ${result.reason}: ${result.detail}`,
     );
   }
-  return [...downloaded.values()];
 }
 
 /**

@@ -34,7 +34,11 @@ const MANUAL_OPERATIONS = new Map([
   ['iniciar', 'init'],
   ['restaurar', 'restore'],
 ]);
-/** Jobs de `release.yml` que precisam ter sucesso, na ordem, e a etapa de cada um. */
+/**
+ * Jobs de `release.yml` que precisam ter sucesso, na ordem, e a etapa de cada um.
+ *
+ * @type {readonly (readonly [name: string, stage: string])[]}
+ */
 const REQUIRED_JOBS = [
   ['verify-tag', 'tag-verify'],
   ['build', 'tag-build'],
@@ -172,19 +176,28 @@ function checkPublication(run, jobsFile, env, deps, outputs) {
     );
   }
 
+  const failedJob = refuseFailedJob(jobsFile);
+  if (failedJob) return failedJob;
+  outputs.commit = commit;
+  return null;
+}
+
+/**
+ * Recusa pelo primeiro job exigido sem sucesso, inclusive o que não está na lista.
+ *
+ * @param {string} jobsFile resposta da API de jobs da execução de origem
+ * @returns {Refusal | null}
+ */
+function refuseFailedJob(jobsFile) {
   /** @type {{ readonly name: string, readonly conclusion: string | null }[]} */
   const jobs = readJson(jobsFile).jobs;
   for (const [name, stage] of REQUIRED_JOBS) {
     const conclusion = jobs.find((job) => job.name === name)?.conclusion;
     if (conclusion !== 'success') {
-      return refused(
-        String(stage),
-        'tag-job-failed',
-        `job ${name} sem sucesso (conclusão: ${conclusion ?? 'n/d'})`,
-      );
+      const detail = `job ${name} sem sucesso (conclusão: ${conclusion ?? 'n/d'})`;
+      return refused(stage, 'tag-job-failed', detail);
     }
   }
-  outputs.commit = commit;
   return null;
 }
 

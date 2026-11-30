@@ -2,6 +2,17 @@
 
 Toda mudança aprovada em regra (`PROCESSO.md`, `CLAUDE.md`, constituição, skills, agentes) entra aqui com versão. Mudanças vêm de candidatas aprovadas em [melhorias.md](melhorias.md).
 
+## v0.18 — 30/11/2026
+
+Aprovado pelo Diretor na retro do ciclo 06 (M-036 a M-041, [melhorias.md](melhorias.md); [revisão estrutural](revisoes/estrutural-ciclo-06.md)):
+
+- M-036: o `pre-commit` roda também o projeto `repo` inteiro quando há código de produção em `scripts/`; `PROCESSO.md` §7. Isenção de TDD: configuração.
+- M-037: skill `planejar`, passo 1: spec com consulta grava ADR e decisões em aberto antes do plano completo.
+- M-038: skill `pdca`: minutos pela mediana do real; âncora de scripts e CI; fechamento em 92k.
+- M-039: `metricas.md`: `obs` nova até 300 caracteres; script de coleta do real em issue própria ([#45](https://github.com/axmbo/sudoku-pwa/issues/45)).
+- M-040: os 15k passam a contar só o manifesto (`PROCESSO.md` §4, `CLAUDE.md` regra 10, `metricas.md`); skill `gestao-contexto`, passo 2c, para tarefa de script.
+- M-041: `PROCESSO.md` §6 sem a isenção "mudança só de contrato de tipo" (M-005).
+
 ## v0.17 — 29/11/2026
 
 Pedido pelo Diretor (M-035, [melhorias.md](melhorias.md)):

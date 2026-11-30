@@ -20,7 +20,7 @@ Carregado em toda sessão e em todo subagente próprio. Limite: 80 linhas. Detal
 7. **Nunca invente métricas.** Sem número real, `n/d` (ver `docs/process/metricas.md`).
 8. **Pare e pergunte** o que é reservado ao Diretor ou caro de desfazer com mais de um caminho; o resto segue as faixas (`PROCESSO.md` §1, piloto na spec 003).
 9. **Spec antes de código.** Sem `spec.md` aprovada e `tasks.md` derivada, não há código.
-10. **Contexto é orçamento.** 15 mil tokens de contexto inicial por subagente; limpar entre tarefas e retomar por `estado.md`.
+10. **Contexto é orçamento.** 15 mil tokens de manifesto por subagente (sem L0, prompt do agente e skills); limpar entre tarefas e retomar por `estado.md`.
 11. **TDD por padrão.** Isenção só da lista fechada de `PROCESSO.md` §6, declarada em `tasks.md`.
 12. **Sem duplicação.** Um único `README.md` (na raiz); regra tem um dono e os outros apontam.
 13. **Confira o formato do Claude Code instalado** antes de criar agente, skill ou hook (`docs/process/conferencia-claude-code.md`).

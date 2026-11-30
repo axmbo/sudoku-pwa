@@ -301,3 +301,57 @@ Formato:
 - Proposta: skill `andamento`, só leitura, com as fontes, a forma e as regras do quadro; a skill `retro` a usa no relatório final.
 - Lugar de promoção: skill `andamento` + skill `retro`
 - Estado: **aprovada em 29/11/2026** (v0.17)
+
+## M-036 — Pre-commit roda o projeto `repo` quando há script de produção (ciclo 06, 30/11/2026)
+- Lição: o hook respondeu "No affected test files found" em commits GREEN da 006a (`notas.md`: T03, T03b, T05, T06), e o Orquestrador conferiu à mão com `npm run check`. Reproduzido em 30/11/2026: `vitest related --run --passWithNoTests scripts/ci/report.mjs` não acha teste, embora `report.test.ts` o importe por `report-contract.ts`; `ledger.mjs` acha 1 de 71 e `release-name.mjs` 2. Causa não determinada. O projeto `repo` inteiro (24 arquivos, 680 testes) rodou em 7,5 s nesta máquina.
+- Proposta (diff), `scripts/hooks/pre-commit.sh`, depois do `vitest related`: `if printf '%s\n' "$production" | grep -q '^scripts/'; then npx --no-install vitest run --project repo; fi`.
+- Custo: ~7,5 s por commit que toque `scripts/`, tokens desprezíveis (resumo do vitest; n/d), mais uma tarefa pequena (hook é configuração; vermelho ou isenção declarada). Ganho: o GREEN volta a ter teste no commit, antes da 006b, que mexe em `scripts/`.
+- Alternativas: **A** o diff acima; **B** investigar por que o `related` perde o arquivo (custo n/d, pode não ter conserto no projeto); **C** manter e depender do `npm run check` antes da revisão (custo zero, o commit segue sem garantia).
+- **Recomendação: A**, antes da T08.
+- Lugar de promoção: hook
+- Estado: **aprovada em 30/11/2026, alternativa A** (v0.18)
+
+## M-037 — Consulta antes do plano completo (ciclo 06, 30/11/2026)
+- Lição: na 006, o `arquiteto` entregou plano e ADR (260,4k, 15:06 a 15:16 BRT); a consulta G4 rodou depois, em paralelo à revisão de testes da `eng-testes` (127,6k) sobre tarefas que mudaram; vieram a revisão 2 do plano (330,9k), a 2ª passada da `eng-testes` (208,5k) e uma correção pontual (133,2k). `planejar` somou 1,29M. A parte evitável não se separa das decisões do Diretor (n/d); teto: 458k (1ª passada da `eng-testes` + revisão 2).
+- Proposta (diff), skill `planejar`, passo 1: "Spec que dispara G4 ou gatilho de julgamento: o `arquiteto` grava primeiro só o ADR e as decisões em aberto; consulta e decisão do Diretor; só então `plan.md` e `tasks.md`, a `eng-testes` e os manifestos." O passo 4 passa a apontar para o 1.
+- Custo: um spawn a mais do `arquiteto` ou uma retomada (custo n/d; a 1ª mensagem de um agente de tarefa mediu ~19,5k) e uma ida ao Diretor mais cedo. Ganho: plano e testes escritos uma vez; sem medida, só o teto acima.
+- Alternativas: **A** o diff; **B** só segurar a `eng-testes` até a consulta e a decisão (menor mudança, evita a passada descartada); **C** manter.
+- **Recomendação: A**, medindo `planejar` na próxima spec com G4.
+- Lugar de promoção: skill `planejar`
+- Estado: **aprovada em 30/11/2026, alternativa A** (v0.18)
+
+## M-038 — Minutos e âncoras pela mediana do real (ciclo 06, 30/11/2026)
+- Lição: com a M-032, o erro de tokens por tarefa caiu a 20%, mas os minutos ficaram em 0,40× na 006a (174 contra 433). A vazão única não se sustenta: 0,63, 0,58 e 1,06M/h nas tarefas dos ciclos 04 a 06; fechamentos a ~3M/h. A âncora de fechamento (120k) está acima do real: mediana 85,0k na 006 e 92,1k nas 14 medições em haiku (002 e 006).
+- Proposta (diff), skill `pdca`, "Estimar": item 3 → "`min_est` provável = mediana do `min_real` das últimas tarefas da mesma camada, por agente; otimista e pessimista, o menor e o maior; sem histórico, `n/d`". Item 2: fechamento haiku **92k** (no lugar de 120k) e âncora de scripts e CI (006, T01 a T07): `eng-testes` 133k e 5,9 min, `dev` 99k e 8,4 min.
+- Custo: algumas linhas na skill; nenhum teste. Ganho: minutos pela mesma regra dos tokens; sai um parâmetro revisto a cada ciclo.
+- Alternativas: **A** o diff; **B** só trocar a vazão (1,0M/h em tarefa e 3,0M/h em fechamento: dois parâmetros, um ciclo de amostra); **C** parar de estimar minutos e registrar só `min_real` (mais barato; perde a previsão de prazo); **D** manter 0,6M/h.
+- **Recomendação: A.** As linhas sem tarefa (erro médio de 99%) ficam como estão: já usam mediana, e falta amostra para outra regra.
+- Lugar de promoção: skill `pdca`
+- Estado: **aprovada em 30/11/2026, alternativa A** (v0.18)
+
+## M-039 — Coleta do real por script e `obs` curta (revisão estrutural do ciclo 06, 30/11/2026)
+- Lição: a soma por log é mecânica e refeita à mão; 10 linhas da 006a (9 fechamentos e o curador do `planejar`) ficaram `n/d` até a retro, porque o agente não mede o próprio log em curso. O `curador-pdca` somou 1,34M na 006 (20,8% dos subagentes). `metrics.csv` tem ~162 mil caracteres (~40k tokens estimados), e as linhas da 006, ~46 mil.
+- Proposta: (a) item de backlog: script em `scripts/process/` que recebe o agente ou a janela e devolve as colunas reais (último registro por `message.id`, modelo, janela em BRT, `min_real`), usado pelo fechamento e pela retro; `metricas.md` aponta para ele. (b) `metricas.md`: "`obs` em linha nova tem até 300 caracteres: id do log, janela e ressalva; justificativa longa vai em `notas.md` ou na retro". Linhas antigas ficam.
+- Custo: (a) uma tarefa de script com TDD, da ordem de 0,3M a 0,4M (estimativa pela âncora de scripts da 006); (b) uma linha. Ganho: menos `n/d` e menos contexto do curador; economia em tokens não medida (n/d), pois o fechamento também faz `tasks.md`, `estado.md` e notas.
+- Alternativas: **A** (a) e (b); **B** só (b); **C** fechamento de tarefa de lacuna junto da próxima (na 006a, T03b e T05b custaram 160,8k de fechamento; sem script); **D** manter.
+- **Recomendação: (b) já; (a) como issue** (a IA não abre issue sozinha).
+- Lugar de promoção: script/teste (`scripts/process/`) e `docs/process/metricas.md`
+- Estado: **aprovada em 30/11/2026** (v0.18): (b) aplicada; (a) na issue [#45](https://github.com/axmbo/sudoku-pwa/issues/45), a implementar
+
+## M-040 — Manifesto de script e o que são os 15k (revisão estrutural do ciclo 06, 30/11/2026)
+- Lição: 124 leituras fora do manifesto em 19 linhas da 006a (6,5 por linha; 4,9 na 002), com padrões repetidos: `package.json` 9 linhas, `metricas.md` 8, script ou contrato vizinho 8, `PROCESSO.md` 5, `tsconfig.json` 5. A 1ª mensagem dos 19 agentes mediu 18,9k a 19,9k antes do manifesto, acima dos "15 mil de contexto inicial" da regra 10.
+- Proposta (diff): (a) skill `gestao-contexto`, passo 2c: "Tarefa de script ou de repositório inclui: `scripts` do `package.json`, `tsconfig.json`, os contratos e scripts vizinhos importados (por linhas), a definição de `testes_novos` no próprio manifesto e, para a `eng-testes`, as linhas de TDD do `PROCESSO.md` §6." (b) `PROCESSO.md` §4 e `CLAUDE.md` regra 10: "15 mil tokens de **manifesto** por subagente (sem L0, prompt do agente e skills)".
+- Custo: (a) três linhas (skill em 43 de 80) e manifesto maior (+1k a 2k estimados); (b) duas frases. Ganho: menos leituras avulsas (tokens n/d) e uma regra que pode ser cumprida.
+- Alternativas: **A** (a) e (b); **B** só (b); **C** manter os 15k totais e cortar o L0 e as instruções fixas (ganho e custo n/d).
+- **Recomendação: A.**
+- Lugar de promoção: skill `gestao-contexto`, `PROCESSO.md` §4, `CLAUDE.md` regra 10
+- Estado: **aprovada em 30/11/2026, alternativa A** (v0.18)
+
+## M-041 — Retirar a isenção de TDD "só contrato de tipo" (revisão estrutural do ciclo 06, 30/11/2026)
+- Lição: a classe da M-005 (v0.6, 24/11/2026) nasceu de um caso da spec 001 e não tem menção em `specs/`, nos templates nem em mensagem de commit nos ciclos 02 a 06 (busca textual). `PROCESSO.md` §9: regra sem uso em 5 ciclos é candidata a remoção.
+- Proposta (diff), `PROCESSO.md` §6: tirar da lista fechada "e mudança só de contrato de tipo, com comportamento já coberto (...)" e a frase "a única exceção pontual é essa mudança só de contrato de tipo"; `CHANGELOG-processo.md` registra a emenda.
+- Custo: edição de uma linha; se o caso voltar, uma pergunta ao Diretor. Ganho: regra de TDD sem exceção pontual e menos texto.
+- Alternativas: **A** retirar; **B** manter por mais 5 ciclos (custo quase nulo, a exceção fica disponível sem pergunta).
+- **Recomendação: A**, pelo critério do §9.
+- Lugar de promoção: `PROCESSO.md` §6
+- Estado: **aprovada em 30/11/2026, alternativa A** (v0.18)

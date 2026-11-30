@@ -1,6 +1,6 @@
 # Processo de engenharia — Sudoku PWA
 
-Fonte única do processo (versão **v0.17**, ver [CHANGELOG-processo](docs/process/CHANGELOG-processo.md)). Agentes, skills, `CLAUDE.md` e `CONTRIBUTING.md` detalham ou resumem e apontam para cá; não copiam. Mudança neste arquivo só via PDCA (seção 9) com aprovação do Diretor.
+Fonte única do processo (versão **v0.18**, ver [CHANGELOG-processo](docs/process/CHANGELOG-processo.md)). Agentes, skills, `CLAUDE.md` e `CONTRIBUTING.md` detalham ou resumem e apontam para cá; não copiam. Mudança neste arquivo só via PDCA (seção 9) com aprovação do Diretor.
 
 ## 1. Papéis
 
@@ -87,7 +87,7 @@ Templates em [specs/_templates/](specs/_templates/); procedimento na skill `sdd`
 
 Camadas: **L0** `CLAUDE.md` (sempre); **L1** `docs/estado.md` + `docs/constituicao.md` (início de sessão; o hook `SessionStart` injeta o `estado.md`); **L2** spec/plan da feature ativa; **L3** manifesto da tarefa. Ninguém sobe de camada sem motivo declarado no retorno.
 
-- **Orçamento de contexto inicial por subagente: 15 mil tokens** (o PDCA ajusta).
+- **Orçamento de manifesto por subagente: 15 mil tokens**, sem contar L0, prompt do agente e skills (o PDCA ajusta).
 - **Manifesto por tarefa:** lista fechada de caminhos (com seção/linhas quando possível), montada pelo `curador-pdca` antes da tarefa. Leitura fora do manifesto exige justificativa e é contada em `leituras_fora_manifesto`.
 - **Handoff por arquivo:** `estado.md` é atualizado ao fim de cada tarefa e sessão; uma sessão nova retoma lendo só L0 + L1.
 - **Limpar > compactar:** entre tarefas independentes, `/clear` + `/prosseguir` (ou `/retomar` para só ver o estado). Compactar só no meio de tarefa longa.
@@ -143,7 +143,7 @@ E2E só para jornadas, nunca para regra de negócio. Teste instável é **major*
 
 ### TDD (padrão) e isenções
 
-- Não fazer TDD exige isenção declarada na tarefa: `tdd: isento — <motivo>`. **Lista fechada:** spike descartável (branch `spike/*`, nunca mergeada), configuração de build/CI, ajuste puramente visual/CSS, código gerado, teste de invariante sobre estado existente sem código de produção novo (o vermelho é provado uma vez e descrito no corpo do commit) e mudança só de contrato de tipo, com comportamento já coberto (vermelho do `tsc` colado no corpo; teste e produção no mesmo commit; registrada em `notas.md`). A isenção vale por tarefa, nunca pontual dentro de tarefa `tdd: sim`; a única exceção pontual é essa mudança só de contrato de tipo. O `revisor` valida o motivo.
+- Não fazer TDD exige isenção declarada na tarefa: `tdd: isento — <motivo>`. **Lista fechada:** spike descartável (branch `spike/*`, nunca mergeada), configuração de build/CI, ajuste puramente visual/CSS, código gerado e teste de invariante sobre estado existente sem código de produção novo (o vermelho é provado uma vez e descrito no corpo do commit). A isenção vale por tarefa, nunca pontual dentro de tarefa `tdd: sim`. O `revisor` valida o motivo.
 - **Motivo do vermelho.** O teste falha por asserção. Única exceção: o primeiro teste de um símbolo novo (função, tipo ou módulo que ainda não existe) pode falhar porque o símbolo não existe (`is not a function`, módulo não encontrado ou erro de tipo). O corpo do commit `test` declara essa exceção e cola a falha. Não há stub antes do teste: o primeiro GREEN do `dev` cria o símbolo. O pre-commit aceita esse vermelho: num commit só de testes, o `tsc` passa se todos os erros forem de símbolo inexistente (TS2305, TS2307, TS2339, TS2724) e falha em qualquer outro.
 - **Vias do commit `test`.** **7a:** o teste falha pelo comportamento vizinho ao que a tarefa muda (ou pelo símbolo novo); é o padrão e o único que vale sem declaração. **7b:** o teste nasce verde e serve só para matar mutante ou cobrir estado que a API ainda não alcança (ex.: `Game` montado à mão); exige declarar "via 7b" na tarefa em `tasks.md` (campo do template) e o motivo no corpo do commit. Teste verde sem declaração, em tarefa `tdd: sim`, é **major** (R1-02 da 004).
 - **Defeito e GREEN.** Defeito achado no REFACTOR ou na revisão pede um vermelho antes da correção; comportamento novo nunca entra em commit `refactor`. O GREEN não implementa o ciclo seguinte.
@@ -179,7 +179,7 @@ Procedimento na skill `git-fluxo`.
 
 | Gatilho | O que roda |
 |---|---|
-| pre-commit local | formatação, lint, typecheck e testes do que mudou; em commit só de testes (fase RED), os testes não rodam e o typecheck tolera apenas erro de símbolo inexistente (ver §6, "Motivo do vermelho") |
+| pre-commit local | formatação, lint, typecheck e testes do que mudou, mais o projeto `repo` inteiro quando há código de produção em `scripts/` (M-036); em commit só de testes (fase RED), os testes não rodam e o typecheck tolera apenas erro de símbolo inexistente (ver §6, "Motivo do vermelho") |
 | push em branch | `check`: typecheck + lint + unitários + property-based, com cache |
 | PR para `main` | o acima + cobertura do diff + ordem TDD + E2E em 1 navegador + axe + CodeQL + segredos e dependências + orçamento determinístico (tamanho do bundle e do Worker, teto de nós da geração) |
 | agendado ou label `full-ci` | mutation completo, E2E em matriz, Lighthouse CI, tempo real de geração, auditoria de dependências |

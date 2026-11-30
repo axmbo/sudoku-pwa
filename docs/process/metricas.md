@@ -18,6 +18,7 @@ Fonte única das definições das colunas de [metrics.csv](metrics.csv). A estim
 - Um `/clear` inicia outro arquivo de sessão, e o recorte por tempo continua valendo.
 - **Consulta (M-028):** cada consulta ao `consultor` tem linha própria, `tarefa` = `consulta-NN` e `agente` = `consultor`, somada do log do subagente (inclusive a rodada de esclarecimento, que continua o mesmo arquivo; consultor reaproveitado por `SendMessage` também continua o mesmo arquivo, e cada consulta é recortada por tempo). Em `obs`: o gatilho, se reaproveitou o consultor, a decisão (seguiu, em parte, contrariou, escalou) e as verificações que pediriam Bash.
 - Número indisponível = `n/d`. Nunca estimar o real.
+- **`obs` curta (M-039):** em linha nova, até 300 caracteres: id do log, janela e ressalva. Justificativa longa vai em `notas.md` ou na retro. Linhas antigas ficam como estão.
 
 ## Tempo
 
@@ -27,7 +28,7 @@ Fonte única das definições das colunas de [metrics.csv](metrics.csv). A estim
 ## Contexto
 
 - `limpeza_antes`: `sim` se houve `/clear` + retomada imediatamente antes do passo, senão `nao`. Serve para comparar o custo dos passos com e sem limpeza.
-- `ctx_inicial_est`: tokens estimados do contexto inicial de um subagente (orçamento padrão: 15k).
+- `ctx_inicial_est`: tokens estimados do manifesto de um subagente, sem L0, prompt do agente e skills (orçamento padrão: 15k; M-040).
 - `leituras_fora_manifesto`: quantos arquivos foram lidos fora do manifesto da tarefa.
 
 ## Qualidade

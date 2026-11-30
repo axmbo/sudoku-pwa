@@ -4,7 +4,7 @@
 - **Autores:** `arquiteto` + `eng-testes` · **Análise de consistência:** ok em 29/11/2026, r2 ([analise.md](analise.md))
 - **Estado:** revisão 3, corrigida pela [análise r1](analise.md), com manifestos e estimativas. [ADR 0009](../../docs/adr/0009-homologacao-no-github-pages.md) aceito e divisão aprovada pelo Diretor em 29/11/2026; os 4 achados menores da r2 foram corrigidos em seguida.
 
-**Divisão** (plano, "Divisão da spec"; um PR e uma revisão por parte): **006a**, nada com permissão de escrita, T01 a T07; **006b**, publicar e retirar, T08 a T11. Ordem: T01 primeiro; T02; T03; T03b (acrescentada pelo Diretor em 29/11/2026, M-031); T04 e T05 depois de T03b (T05 também usa T02); T04b (acrescentada pelo Diretor em 29/11/2026, M-031) entre o RED e o GREEN da T04, com um só GREEN para as duas; T04c (idem, M-031) depois desse GREEN; T06 depois de T03; T07 depois de T02, T04, T04b e T04c. Na 006b: T08 (depois de T04 e T05), T09 (depois de T02 e T06), T10 (depois de T06, T08 e T09), T11. Nenhuma tarefa cria tag, faz push de tag, publica ou muda configuração do GitHub.
+**Divisão** (plano, "Divisão da spec"; um PR e uma revisão por parte): **006a**, nada com permissão de escrita, T01 a T07; **006b**, publicar e retirar, T08 a T11. Ordem: T01 primeiro; T02; T03; T03b (acrescentada pelo Diretor em 29/11/2026, M-031); T04 e T05 depois de T03b (T05 também usa T02); T04b (acrescentada pelo Diretor em 29/11/2026, M-031) entre o RED e o GREEN da T04, com um só GREEN para as duas; T04c (idem, M-031) depois desse GREEN; T05b (idem, M-031) depois da T05 e antes da T06; T06 depois de T03; T07 depois de T02, T04, T04b e T04c. Na 006b: T08 (depois de T04 e T05), T09 (depois de T02 e T06), T10 (depois de T06, T08 e T09), T11. Nenhuma tarefa cria tag, faz push de tag, publica ou muda configuração do GitHub.
 
 **CA por parte, pela coluna de testes:** a 006a fecha sozinha 15, 20, 30, 31, 33 e 34 (a T11 ainda confere o 20 e o 30 no endereço real). Os CA 16, 18 e 32 têm na 006a só o E2E; o passo manual ou com tag real deles é da T11, então fecham na 006b. Total: 006a, 6 CA; 006b, 30.
 
@@ -192,6 +192,29 @@ Regras para os testes de todas as tarefas:
   - `vitest.config.ts`
 - **Estimativa** (otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 109/263/525 mil (7/26/61 min); `dev` 57/105/235 mil (4/10/27 min); fechamento 90/120/155 mil. ctx inicial ~8,8 mil.
 - **Agentes:** `eng-testes` → `dev`
+
+## T05b — Guardas da conferência: referência da `main`, ordem das recusas e entrada ilegível
+
+- **CA cobertos:** CA-006-04, 06, 08, 09, 12, 27. Entra por decisão do Diretor de 29/11/2026, depois do GREEN da T05 (M-031; `notas.md`): comportamento de `cbc6a9f` e `198077a` sem teste.
+- **tdd:** sim
+- **Testes esperados:**
+  - `tests/repo/check-request.test.ts`, referência (CA-006-06, 08): com uma tag e, em outro caso, uma branch local chamadas `origin/main` apontando para um commit fora da `main`, o pedido continua conferido contra `refs/remotes/origin/main`: commit fora da `main` é recusado (3, `tag-rejected`, `tag-verify`) e a lista de assinantes usada é a de `refs/remotes/origin/main`.
+  - `tests/repo/verify-published.test.ts`, referência (CA-006-12): sem `--main-ref`, nas mesmas duas armadilhas, versão cujo commit está fora da `main` reprova com o código e o motivo `commit-not-on-main`.
+  - `tests/repo/check-request.test.ts`, ordem (CA-006-04, 27), com dois defeitos juntos: ref diferente da `main` e origem imitada dá `not-main`; nome sem marca e commit da tag diferente do da execução dá `name-not-prerelease`.
+  - `tests/repo/check-request.test.ts`, entrada ilegível (CA-006-04, 09): evento ilegível e, na publicação, lista de jobs ilegível saem 1, `stage` `check`, `reason` `unexpected`, sem saída `commit`.
+- **via 7b para mutantes:** sim — o comportamento já existe no código; os testes nascem verdes e o vermelho de cada grupo é provado contra uma cópia do script sem a proteção, no scratchpad, descrito no commit.
+- **Arquivos a criar/alterar:** `tests/repo/check-request.test.ts`, `tests/repo/verify-published.test.ts` (e `tests/repo/git-fixture.ts`, se a armadilha pedir apoio). O `plan.md` já foi corrigido junto com esta seção.
+- **Manifesto de contexto** (lista fechada; ~12 mil tokens sem L0, estimado pelos bytes):
+  - `CLAUDE.md` (L0, automático)
+  - `docs/estado.md`
+  - `specs/006-homologacao/tasks.md`: "Regras para os testes" e a seção desta tarefa
+  - `specs/006-homologacao/plan.md#L49-78`, `#L91`, `#L136-142`
+  - `scripts/ci/check-request.mjs`, `scripts/ci/verify-published.mjs#L195-256`
+  - `tests/repo/git-fixture.ts`
+  - `tests/repo/check-request.test.ts#L1-232`, `#L427-512`, `#L633-680`
+  - `tests/repo/verify-published.test.ts#L1-150` e o caso de `commit-not-on-main` (perto da linha 272)
+- **Estimativa** (otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 75/100/200 mil (5/10/23 min); fechamento 90/120/155 mil. ctx inicial ~12 mil.
+- **Agentes:** `eng-testes`
 
 ## T06 — Relatório e medição
 

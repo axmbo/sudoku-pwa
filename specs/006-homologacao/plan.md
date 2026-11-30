@@ -88,7 +88,7 @@ pages-apply.mjs settle  --confirmed <v> --restored <v> --since <v> --max-age <v>
 
 A janela de cache é o `max-age` lido no ar (600 s na falta); a margem padrão é proposta em 120 s e os testes a zeram.
 
-O `prepare` lê o repositório da proveniência de `GITHUB_REPOSITORY` (ausente: uso incorreto) e confere o commit contra `<remote>/main` (padrão `origin/main`). `--version`, `--commit`, `--build-dir` e `--expect` vazias ou só com espaços, como o YAML as entrega, valem como ausentes; a falta de opção que a operação exige (`--version` em `publish` e `retire`; `--commit` e `--build-dir` em `publish`) é uso incorreto (2). O `confirm` não recebe outras opções: tira de `plan.json` a operação, o remoto, a margem, o commit base, os resumos, as URLs e os hashes esperados, a raiz observada e o `max-age`.
+O `prepare` lê o repositório da proveniência de `GITHUB_REPOSITORY` (ausente: uso incorreto) e confere o commit contra `refs/remotes/<remote>/main` (padrão `refs/remotes/origin/main`; nome completo, para tag ou branch homônima não enganar). `--version`, `--commit`, `--build-dir` e `--expect` vazias ou só com espaços, como o YAML as entrega, valem como ausentes; a falta de opção que a operação exige (`--version` em `publish` e `retire`; `--commit` e `--build-dir` em `publish`) é uso incorreto (2). O `confirm` não recebe outras opções: tira de `plan.json` a operação, o remoto, a margem, o commit base, os resumos, as URLs e os hashes esperados, a raiz observada e o `max-age`.
 
 | Fase | Faz | Saídas (`GITHUB_OUTPUT`; sem a variável, stdout; uma linha por chave) | Muda o remoto |
 |---|---|---|---|
@@ -134,12 +134,12 @@ Roda dentro do repositório. `fetch` copia o conteúdo de `gh-pages` para `<d>`,
 | 8 | `push`: envio recusado (hook, remoto adiantado, branch já criada ou apagada) |
 
 ### Proveniência (R1, lacuna da F2, CA-006-12)
-`provenance.mjs` é o dono único: para cada conteúdo distinto, `gh attestation verify` com repositório, `--signer-workflow <repo>/.github/workflows/release.yml`, `--source-ref refs/tags/<tag>`, `--source-digest <commit>`, `--deny-self-hosted-runners` e `--limit` alto (o padrão de 30 pode esconder o atestado certo quando o mesmo arquivo se repete entre versões); e commit alcançável da `origin/main`. Usado pelo `prepare` (arquivos novos e todos os que continuam no ar) e por `verify-published.mjs`. `state.sha256` é gerado aqui e conferido contra o registro, não por atestado. Quando o `gh` recusa, o `detail` do `ProvenanceResult` traz o stderr dele.
+`provenance.mjs` é o dono único: para cada conteúdo distinto, `gh attestation verify` com repositório, `--signer-workflow <repo>/.github/workflows/release.yml`, `--source-ref refs/tags/<tag>`, `--source-digest <commit>`, `--deny-self-hosted-runners` e `--limit` alto (o padrão de 30 pode esconder o atestado certo quando o mesmo arquivo se repete entre versões); e commit alcançável da `origin/main` (neste plano, `origin/main` como referência Git é sempre `refs/remotes/origin/main`: o nome curto pode ser capturado por tag ou branch homônima). Usado pelo `prepare` (arquivos novos e todos os que continuam no ar) e por `verify-published.mjs`. `state.sha256` é gerado aqui e conferido contra o registro, não por atestado. Quando o `gh` recusa, o `detail` do `ProvenanceResult` traz o stderr dele.
 
 ### `verify-published.mjs`
 
 ```
-verify-published.mjs --version <tag> --ledger <arquivo> --repo <dono/repo> --base-url <url> [--main-ref origin/main]
+verify-published.mjs --version <tag> --ledger <arquivo> --repo <dono/repo> --base-url <url> [--main-ref refs/remotes/origin/main]
 ```
 
 ```ts

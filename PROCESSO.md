@@ -1,6 +1,6 @@
 # Processo de engenharia — Sudoku PWA
 
-Fonte única do processo (versão **v0.18**, ver [CHANGELOG-processo](docs/process/CHANGELOG-processo.md)). Agentes, skills, `CLAUDE.md` e `CONTRIBUTING.md` detalham ou resumem e apontam para cá; não copiam. Mudança neste arquivo só via PDCA (seção 9) com aprovação do Diretor.
+Fonte única do processo (versão **v0.19**, ver [CHANGELOG-processo](docs/process/CHANGELOG-processo.md)). Agentes, skills, `CLAUDE.md` e `CONTRIBUTING.md` detalham ou resumem e apontam para cá; não copiam. Mudança neste arquivo só via PDCA (seção 9) com aprovação do Diretor.
 
 ## 1. Papéis
 
@@ -170,7 +170,7 @@ GitHub + Renovate ([ADR 0006](docs/adr/0006-plataforma-versionamento-ci.md)).
 - **Trunk-based**, branches com vida ≤ 1 ciclo. `main` protegida: sem push direto, checks obrigatórios, histórico linear, **0 aprovações obrigatórias** (o merge do Diretor é a revisão humana).
 - **Assinatura:** commits assinados com chave SSH em software, dedicada (não exigida na `main`); tags de release assinadas com chave em hardware do Diretor, e o pipeline recusa tag não assinada ou fora da lista permitida. A assinatura de commit atesta origem, não revisão. Runbook em `docs/runbooks/assinatura.md` (passo 6 da Fase 0).
 - **Guardrail de chaves:** nenhum agente lê, copia, gera ou move chave privada, nem pede passphrase. O Diretor executa os comandos com chave privada. `.claude/settings.json` nega `~/.ssh/**`, `~/.gnupg/**` e `**/.env*`.
-- **SemVer** e CHANGELOG gerado dos commits. Release = tag.
+- **SemVer** e CHANGELOG gerado dos commits. Release = tag; a publicação no endereço principal e o destino das tags sem marca de pré-versão dependem de spec própria.
 - **Issues** com templates (bug, feature/spec, débito) e labels de severidade iguais às da revisão.
 
 Procedimento na skill `git-fluxo`.
@@ -183,7 +183,9 @@ Procedimento na skill `git-fluxo`.
 | push em branch | `check`: typecheck + lint + unitários + property-based, com cache |
 | PR para `main` | o acima + cobertura do diff + ordem TDD + E2E em 1 navegador + axe + CodeQL + segredos e dependências + orçamento determinístico (tamanho do bundle e do Worker, teto de nós da geração) |
 | agendado ou label `full-ci` | mutation completo, E2E em matriz, Lighthouse CI, tempo real de geração, auditoria de dependências |
-| tag | verificação da assinatura, build, Lighthouse, atestado de proveniência, deploy no Pages |
+| tag de pré-versão (`vX.Y.Z-marca`) | verificação da assinatura e do nome, build, Lighthouse (informa, não bloqueia) e atestado de proveniência; sem escrita no repositório nem no Pages |
+| fim da execução da tag (workflow da `main`) | nova verificação da assinatura, conferência do atestado de cada arquivo, publicação no endereço de homologação da versão (nunca no endereço principal) e resultado ([ADR 0009](docs/adr/0009-homologacao-no-github-pages.md)) |
+| manual na `main` | iniciar o armazenamento, retirar uma versão de homologação, restaurar o site |
 
 Filtros de caminho (só `docs/` não roda testes), cancelamento de execuções antigas da mesma branch, timeouts curtos, cache agressivo. A lógica fica em `scripts/ci/*` e `npm run`; o workflow é casca fina.
 

@@ -1,73 +1,58 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { git, makeScene, type Scene } from './git-fixture';
+import { removeTempDirs } from './site-contract';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const script = `${root}scripts/ci/verify-tag.sh`;
-const identity = ['-c', 'user.name=Teste', '-c', 'user.email=teste@example.com'];
-
-const dirs: string[] = [];
-
-function git(cwd: string, ...args: string[]): string {
-  const r = spawnSync(
-    'git',
-    [...identity, '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...args],
-    { cwd, encoding: 'utf8' },
-  );
-  if (r.status !== 0) throw new Error(`git ${args.join(' ')} falhou: ${r.stderr}`);
-  return r.stdout.trim();
-}
-
-/** Repositório temporário com um commit em `main`. */
-function makeRepo(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'verify-tag-'));
-  dirs.push(dir);
-  git(dir, 'init', '-b', 'main');
-  git(dir, 'commit', '--allow-empty', '-m', 'inicial');
-  return dir;
-}
 
 /** allowed_signers não vazio: a recusa testada tem de vir antes da checagem de assinatura. */
-function makeSigners(repo: string): string {
-  const file = join(repo, 'allowed_signers_teste');
+function makeSigners(scene: Scene): string {
+  const file = join(scene.repo, 'allowed_signers_teste');
   writeFileSync(file, 'teste@example.com namespaces="git" ssh-ed25519 AAAAFAKE\n');
   return file;
 }
 
-function runScript(repo: string, tag: string, signers: string, mainRef: string) {
-  const r = spawnSync('bash', [script, tag, signers, mainRef], { cwd: repo, encoding: 'utf8' });
+/** `scene.env` não tem as variáveis `GIT_*` que um hook define, e que levariam ao repositório real. */
+function runScript(scene: Scene, tag: string, signers: string, mainRef: string) {
+  const r = spawnSync('bash', [script, tag, signers, mainRef], {
+    cwd: scene.repo,
+    env: scene.env,
+    encoding: 'utf8',
+  });
   return { status: r.status, stderr: r.stderr };
 }
 
 afterEach(() => {
-  for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  vi.unstubAllEnvs();
+  removeTempDirs();
 });
 
 describe('scripts/ci/verify-tag.sh', () => {
   it('REL-01: recusa tag cujo nome gravado no objeto difere do ref e cita o nome', () => {
-    const repo = makeRepo();
-    git(repo, 'tag', '-a', 'v1.0.0', '-m', 'release antiga');
+    const scene = makeScene();
+    git(scene, 'tag', '-a', 'v1.0.0', '-m', 'release antiga');
     // Reaproveita o objeto da tag v1.0.0 sob outro nome v* (ataque de replay).
-    const objeto = git(repo, 'rev-parse', 'refs/tags/v1.0.0');
-    git(repo, 'update-ref', 'refs/tags/v9.9.9', objeto);
+    const objeto = git(scene, 'rev-parse', 'refs/tags/v1.0.0');
+    git(scene, 'update-ref', 'refs/tags/v9.9.9', objeto);
 
-    const r = runScript(repo, 'v9.9.9', makeSigners(repo), 'main');
+    const r = runScript(scene, 'v9.9.9', makeSigners(scene), 'main');
 
     expect(r.status).not.toBe(0);
     expect(r.stderr).toContain('v1.0.0');
   });
 
   it('REL-02: recusa tag cujo commit alvo não é alcançável da main e cita a main', () => {
-    const repo = makeRepo();
-    git(repo, 'switch', '-c', 'feature');
-    git(repo, 'commit', '--allow-empty', '-m', 'fora da main');
-    git(repo, 'tag', '-a', 'v1.0.0', '-m', 'release de branch');
-    git(repo, 'switch', 'main');
+    const scene = makeScene();
+    git(scene, 'switch', '-c', 'feature');
+    git(scene, 'commit', '--allow-empty', '-m', 'fora da main');
+    git(scene, 'tag', '-a', 'v1.0.0', '-m', 'release de branch');
+    git(scene, 'switch', 'main');
 
-    const r = runScript(repo, 'v1.0.0', makeSigners(repo), 'main');
+    const r = runScript(scene, 'v1.0.0', makeSigners(scene), 'main');
 
     expect(r.status).not.toBe(0);
     expect(r.stderr).toContain('main');
@@ -105,8 +90,8 @@ describe('gate de tag no pipeline de release (estático)', () => {
 
 // Critérios REL-01 a REL-04: docs/runbooks/assinatura.md, etapa 7.
 describe('scripts/ci/verify-tag.sh: comportamento já existente', () => {
-  function gravaTagComAssinaturaFalsa(repo: string, nome: string): void {
-    const alvo = git(repo, 'rev-parse', 'HEAD');
+  function gravaTagComAssinaturaFalsa(scene: Scene, nome: string): void {
+    const alvo = git(scene, 'rev-parse', 'HEAD');
     const corpo = [
       `object ${alvo}`,
       'type commit',
@@ -119,63 +104,68 @@ describe('scripts/ci/verify-tag.sh: comportamento já existente', () => {
       '-----END SSH SIGNATURE-----',
       '',
     ].join('\n');
-    const r = spawnSync('git', ['mktag'], { cwd: repo, input: corpo, encoding: 'utf8' });
+    const r = spawnSync('git', ['mktag'], {
+      cwd: scene.repo,
+      env: scene.env,
+      input: corpo,
+      encoding: 'utf8',
+    });
     if (r.status !== 0) throw new Error(`git mktag falhou: ${r.stderr}`);
-    git(repo, 'update-ref', `refs/tags/${nome}`, r.stdout.trim());
+    git(scene, 'update-ref', `refs/tags/${nome}`, r.stdout.trim());
   }
 
   it('REL-04: recusa tag leve', () => {
-    const repo = makeRepo();
-    git(repo, 'tag', 'v1.0.0');
+    const scene = makeScene();
+    git(scene, 'tag', 'v1.0.0');
 
-    const r = runScript(repo, 'v1.0.0', makeSigners(repo), 'main');
+    const r = runScript(scene, 'v1.0.0', makeSigners(scene), 'main');
 
     expect(r.status).toBe(1);
     expect(r.stderr).toMatch(/leve|anotada/);
   });
 
   it('REL-04: recusa tag anotada sem assinatura', () => {
-    const repo = makeRepo();
-    git(repo, 'tag', '-a', 'v1.0.0', '-m', 'sem assinatura');
+    const scene = makeScene();
+    git(scene, 'tag', '-a', 'v1.0.0', '-m', 'sem assinatura');
 
-    const r = runScript(repo, 'v1.0.0', makeSigners(repo), 'main');
+    const r = runScript(scene, 'v1.0.0', makeSigners(scene), 'main');
 
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('não tem assinatura SSH');
   });
 
   it('REL-05: tag anotada sem assinatura com anotação de ~200 KB chega à mensagem própria, sem SIGPIPE', () => {
-    const repo = makeRepo();
+    const scene = makeScene();
     // Bem acima do buffer de pipe (64 KB): o leitor (sed/grep -q) fecha o pipe antes de o git terminar.
     const anotacao = `${'linha de anotação longa para encher o pipe\n'.repeat(5000)}`;
-    const arquivo = join(repo, 'anotacao.txt');
+    const arquivo = join(scene.repo, 'anotacao.txt');
     writeFileSync(arquivo, anotacao);
     expect(anotacao.length).toBeGreaterThan(200_000);
-    git(repo, 'tag', '-a', 'v1.0.0', '-F', arquivo);
+    git(scene, 'tag', '-a', 'v1.0.0', '-F', arquivo);
 
-    const r = runScript(repo, 'v1.0.0', makeSigners(repo), 'main');
+    const r = runScript(scene, 'v1.0.0', makeSigners(scene), 'main');
 
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('não tem assinatura SSH');
   });
 
   it('REL-04: recusa quando o allowed_signers está ausente', () => {
-    const repo = makeRepo();
-    gravaTagComAssinaturaFalsa(repo, 'v1.0.0');
+    const scene = makeScene();
+    gravaTagComAssinaturaFalsa(scene, 'v1.0.0');
 
-    const r = runScript(repo, 'v1.0.0', join(repo, 'nao-existe'), 'main');
+    const r = runScript(scene, 'v1.0.0', join(scene.repo, 'nao-existe'), 'main');
 
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('allowed_signers ausente ou vazio');
   });
 
   it('REL-04: recusa quando o allowed_signers está vazio', () => {
-    const repo = makeRepo();
-    gravaTagComAssinaturaFalsa(repo, 'v1.0.0');
-    const vazio = join(repo, 'vazio');
+    const scene = makeScene();
+    gravaTagComAssinaturaFalsa(scene, 'v1.0.0');
+    const vazio = join(scene.repo, 'vazio');
     writeFileSync(vazio, '');
 
-    const r = runScript(repo, 'v1.0.0', vazio, 'main');
+    const r = runScript(scene, 'v1.0.0', vazio, 'main');
 
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('allowed_signers ausente ou vazio');

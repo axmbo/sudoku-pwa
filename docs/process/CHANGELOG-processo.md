@@ -2,6 +2,13 @@
 
 Toda mudança aprovada em regra (`PROCESSO.md`, `CLAUDE.md`, constituição, skills, agentes) entra aqui com versão. Mudanças vêm de candidatas aprovadas em [melhorias.md](melhorias.md).
 
+## v0.19 — 30/11/2026
+
+Aprovado pelo Diretor em 29/11/2026 (M-006; texto proposto no [plano da spec 006](../../specs/006-homologacao/plan.md), aplicado na T10):
+
+- `PROCESSO.md` §7, pipelines: a linha `tag`, que publicava no Pages qualquer tag na própria execução, vira três: tag de pré-versão (sem escrita no repositório nem no Pages), fim da execução da tag (publicação em homologação, [ADR 0009](../adr/0009-homologacao-no-github-pages.md)) e operações manuais na `main`.
+- `PROCESSO.md` §7, SemVer: a publicação no endereço principal e o destino das tags sem marca de pré-versão dependem de spec própria.
+
 ## v0.18 — 30/11/2026
 
 Aprovado pelo Diretor na retro do ciclo 06 (M-036 a M-041, [melhorias.md](melhorias.md); [revisão estrutural](revisoes/estrutural-ciclo-06.md)):

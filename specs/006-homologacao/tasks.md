@@ -440,15 +440,27 @@ Regras para os testes de todas as tarefas:
   - Roteiro no runbook, **manual do Diretor / tag real** (não automatizado), um passo e resultado esperado por CA: publicar e consultar o resultado (01, 02, 03, 13); merge sem tag não publica (04); tag sem assinatura (05) e assinada com a chave de commit, fora da lista (06); depois dessas recusas, versões no ar e retiradas como estavam (11); proveniência real e cópia alterada (12); raiz antes e depois (14); rede no domínio real (16); Android: toque (17) e TalkBack em pt-BR (19, 32); teclado (18); segunda publicação (20, 21); retirada, 404 no aparelho que já abriu, outras no ar (22, 23); retirada de versão fora do ar (24); janela anônima, sem credencial (29); `noindex` no endereço real (30); volta de retirada, opcional (35). E as provas P1 a P6 do plano, com o que fazer se falharem.
 - **via 7b para mutantes:** não
 - **Arquivos a criar/alterar:** `.github/workflows/pages.yml`, `docs/runbooks/homologacao.md` (domínio e pendências antes da primeira tag, iniciar, publicar, retirar, consultar, repetir, restaurar com conferência do registro, conferir proveniência, emergência, roteiro e provas), `README.md`, `docs/runbooks/assinatura.md` (etapa 7)
-- **Manifesto de contexto** (lista fechada; ~14,2 mil tokens sem L0):
-  - `CLAUDE.md` (L0, automático)
-  - `docs/estado.md`
-  - `specs/006-homologacao/tasks.md`: "Regras para os testes" e a seção desta tarefa
-  - `specs/006-homologacao/spec.md#L33-56`, `#L60-67`, `#L100-134`, `#L142-153`, `#L166-169`, `#L177-193`
-  - `specs/006-homologacao/plan.md#L32-47`, `#L59-63`, `#L79-99`, `#L112-117`, `#L139-163`, `#L200-203`, `#L392-421`, `#L452-461`
-  - `.github/workflows/pages.yml`
-  - `tests/repo/pages-workflow.test.ts`
-  - `docs/runbooks/assinatura.md#L126-142`
-  - `README.md`
-- **Estimativa** (otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 53/90/226 mil (4/9/26 min); `devsecops` 68/92/230 mil (5/9/26 min); fechamento 90/120/155 mil. ctx inicial ~14,2 mil.
+- **Manifesto de contexto** (lista fechada por agente, sem L0, a ~4 caracteres por token: `eng-testes` ~14,5 mil; `devsecops` ~13,6 mil, sem contar os testes novos da tarefa):
+  - Os dois:
+    - `CLAUDE.md` (L0, automático)
+    - `docs/estado.md#L5`, `#L8`
+    - `specs/006-homologacao/tasks.md`: "Regras para os testes" e a seção desta tarefa
+    - `specs/006-homologacao/spec.md#L37-40`, `#L45-48`, `#L108-123`, `#L150-153` (CA-006-02, 04, 14, 22 a 24, 35)
+    - `specs/006-homologacao/plan.md#L32-47` (gatilhos e jobs de `pages.yml`), `#L59-63` (evento e saídas do `check-request.mjs`), `#L79-99` (uso de `pages-apply.mjs`, com o `settle`), `#L181-188` (retirada no relatório)
+    - `specs/006-homologacao/notas.md#L19` (analisar: manual e `settle` são desta tarefa), `#L65` (r1: nit 7 é desta tarefa), `#L106` (T10: ajuste do teste antes do YAML e saídas que o `settle` pede)
+    - `specs/006-homologacao/revisao-r1.md#L19` (nit 7); `scripts/ci/report.mjs#L194-208` (texto de recusa e falha)
+    - `.github/workflows/pages.yml`, `package.json#L11-25` (`scripts`), `tsconfig.json`
+    - Os scripts que o YAML chama não se leem além disso: o uso está no plano
+    - Definição de `testes_novos`: testes do projeto depois da tarefa menos os de antes (total, não arquivos)
+  - Só `eng-testes`:
+    - `PROCESSO.md#L144-149` (TDD, §6)
+    - `tests/repo/pages-workflow.test.ts#L1-145`, `#L163-207`, `#L216-315`, `#L398-549`, `#L594-633`; `tests/repo/workflow-text.ts#L1-125`
+    - `vitest.config.ts`
+  - Só `devsecops`:
+    - `specs/006-homologacao/spec.md#L33-36`, `#L41-44`, `#L49-56`, `#L60-67`, `#L100-107`, `#L124-134`, `#L142-149`, `#L166-169`, `#L177-192` (demais CA da tarefa e do roteiro)
+    - `specs/006-homologacao/plan.md#L64-77` (recusas do pedido), `#L101-117` (códigos de saída e regras por operação), `#L139-163` (`verify-published.mjs`), `#L168-180` (uso do `report.mjs`), `#L200-203` (retirar, consultar, repetir), `#L392-421` (provas e pendências do Diretor), `#L452-461` (riscos e emergência)
+    - `specs/006-homologacao/notas.md#L47` (T05: `path` do `release.yml`, prova P3), `#L93` (T09: etapa 7 da assinatura), `#L98` (T10: `filter=latest`, a provar), `#L107` (T10: runbook e provas), `#L108` (T10: risco do `prepare` com muitas versões)
+    - `docs/runbooks/assinatura.md#L126-142`, `.github/workflows/release.yml` (nomes dos jobs), `README.md`
+    - Do RED: o diff do commit `test` em `tests/repo/` (casos novos e ajustados); o resto dos testes não se lê, salvo falha
+- **Estimativa** (pela M-038, 30/11/2026; otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 92/153/383 mil (1,9/8,1/19,2 min); `devsecops` 94/163/408 mil (4,9/7,4/9,9 min); fechamento 80/92/122 mil (1,4/1,7/2,4 min). ctx inicial ~14,5 mil (`eng-testes`) e ~13,6 mil (`devsecops`).
 - **Agentes:** `eng-testes` → `devsecops`

@@ -11,7 +11,15 @@ import { createServer, type Server } from 'node:http';
 import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { captureOutput, commitFiles, git, makeScene, type Scene } from './git-fixture';
+import {
+  captureOutput,
+  commitFiles,
+  git,
+  makeScene,
+  ORIGIN_MAIN_TRAPS,
+  trapOriginMain,
+  type Scene,
+} from './git-fixture';
 import { expectedFlags, parseGhArgs, type GhReply, type GhRunner } from './provenance-contract';
 import { buildOf, hashesOf, removeTempDirs, sha256, type Tree } from './site-contract';
 
@@ -272,6 +280,29 @@ describe('verify-published.mjs: reprovações', { timeout: GIT_TIMEOUT }, () => 
     expect(r.stderr).toContain('commit-not-on-main');
     expect(lines(r.stdout).filter((line) => line.startsWith('OK:'))).toEqual([]);
   });
+
+  it.each(ORIGIN_MAIN_TRAPS)(
+    'CA-006-12: sem --main-ref, uma %s local chamada origin/main não aprova o commit fora da main',
+    async (kind) => {
+      const scene = makeScene();
+      git(scene, 'checkout', '-q', '--detach');
+      const side = commitFiles(scene, { 'fora.txt': 'fora' }, 'fora da main');
+      trapOriginMain(scene, kind, side);
+      // O nome curto cai na armadilha; só o nome completo chega à referência.
+      expect(git(scene, 'rev-parse', 'origin/main')).toBe(side);
+      const ledger = join(scene.dir, 'ledger.json');
+      writeLedger(ledger, [{ name: TAG, commit: side, state: 'online', files: hashesOf(FILES) }]);
+      const published = { scene, commit: side, ledger };
+      expect(argvOf(published)).not.toContain('--main-ref');
+
+      const r = await verify(published);
+
+      expect(r.code, r.stderr).toBe(5);
+      expect(r.stderr).toMatch(new RegExp(`^Erro: provenance: ${ANY_FILE} .*\\S`, 'm'));
+      expect(r.stderr).toContain('commit-not-on-main');
+      expect(lines(r.stdout).filter((line) => line.startsWith('OK:'))).toEqual([]);
+    },
+  );
 
   it('CA-006-12: reprova a versão sem nenhum arquivo no registro', async () => {
     const published = publish({ files: {} });

@@ -7,6 +7,7 @@ Toda mudança aprovada em regra (`PROCESSO.md`, `CLAUDE.md`, constituição, ski
 Pedido pelo Diretor (M-035, [melhorias.md](melhorias.md)):
 
 - Skill nova `andamento` (`/andamento`): quadro no chat com os itens do MVP por fase e o estágio do ciclo atual, só leitura. Skill `retro`, passo 7: mostra o quadro no relatório final.
+- Travas dos agentes (fora da M-035): spec 006, T01, commit `ceecb2c` (29/11/2026), que entrou na spec por decisão do Diretor no `/planejar`; registrado em 30/11/2026 pela [revisão do PR #41](../../specs/006-homologacao/revisao-pr41.md). São 45 regras `deny` novas em `.claude/settings.json`: envio de tag por várias formas (8) e da `gh-pages` (1); `gh pr merge`, `gh workflow run`, `gh run rerun` e `gh release` (4); `gh api` com método de escrita (16) ou campo (15); `graphql` com `mutation` (1). São contornáveis; as lacunas e o passo manual, ainda pendente, estão nas [notas da 006](../../specs/006-homologacao/notas.md) (T01).
 
 ## v0.16 — 29/11/2026
 

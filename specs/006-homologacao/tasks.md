@@ -289,25 +289,32 @@ Regras para os testes de todas as tarefas:
 
 ## T08 — Comando de publicação (`pages-apply.mjs`)
 
-- **CA cobertos:** CA-006-08, 10, 11, 14, 21, 22, 23, 24, 25, 26, 35, 36
+- **CA cobertos:** CA-006-08, 10, 11, 12, 14, 21, 22, 23, 24, 25, 26, 35, 36. Escopo ampliado por decisão do Diretor de 30/11/2026: [#42](https://github.com/axmbo/sudoku-pwa/issues/42) e [#43](https://github.com/axmbo/sudoku-pwa/issues/43) (M-031; `notas.md`).
 - **tdd:** sim
 - **Testes esperados:**
   - `tests/repo/pages-apply.test.ts` (comando real sobre remoto local, copiado para pasta sem `node_modules`): recusa sai com o motivo, sem saída de site e sem mudar o remoto (CA-006-24, 25); `unchanged` informa a URL e não grava (CA-006-21); preparado e não confirmado deixa o remoto igual, e a nova execução aplica, com o mesmo ou outro commit (CA-006-11, 26, 36); depois de recusa ou falha, a retirada segue retirada (CA-006-11); retirada confirmada e republicada volta com a mesma pasta (CA-006-35).
   - Contrato (`gh` falso no `PATH`, servidor local com `cache-control` de `max-age` 0 ou 1 em **toda** resposta, inclusive 404, senão a falha espera 600 s; margem zero; processo assíncrono para o servidor responder): um caso por código de saída de 0 a 8, com o `reason` exato; todo código diferente de 0 e 2 grava `stage`, `reason` e `detail` em `GITHUB_OUTPUT` temporário. Nos aceitos, o `gh` falso registrou as chamadas esperadas. Casos: `prepare` não muda o remoto (CA-006-11); falta de branch ou de registro sai 4 em publicar, retirar e restaurar (CA-006-21); `init` passa com 404 ou resumo vazio no ar, sem criar a branch no `prepare` e criando no `confirm`, sai 4 com branch existente e 6 com estado no ar de um registro não vazio (CA-006-21); estado no ar divergente sai 6 sem montar (CA-006-11); proveniência recusada de arquivo novo sai 5 (CA-006-10) e commit fora da `origin/main`, com Git real, sai 5 (CA-006-08); com proveniência recusada de versão antiga, publicar sai 5, retirar **outra** versão sai 5 (CA-006-24) e a retirada **dessa** versão passa (CA-006-22, 23); `restore` com arquivo recusado sai 5 (CA-006-10); `confirm` só envia depois de conferir no ar, conferência falha sai 7 com remoto igual e envio recusado sai 8 (CA-006-11); `confirm` de retirada confirmada grava `confirmed` e `gone_since` (CA-006-22); raiz alterada sai 7 (CA-006-14); `restore --expect` devolve `previous` ou `next`, sai 4 com terceiro resumo, não compara com o ar e não envia (CA-006-11). Uso incorreto sai 2 e erro inesperado sai 1, remoto inalterado (CA-006-11).
   - Ambiente e arquivos: `prepare` sem `GITHUB_REPOSITORY` sai 2, e o `gh` falso recebe o repositório dela (CA-006-10); `confirm`, só com `--work-dir`, usa o remoto e a margem do `prepare` (`--remote` com outro nome recebe o envio; a falha de conferência não espera a margem padrão) (CA-006-11, 21); o `ledger.json` enviado é o `next` (no `init`, o vazio, com o `state.sha256` dele) e o `site/` do armazenamento é igual a `<work-dir>/site` (CA-006-21); recusa de proveniência com stderr de várias linhas no `gh` falso grava `detail` numa linha só, com espaço, sem criar chave (CA-006-10). `--version`, `--commit`, `--build-dir` e `--expect` vazias ou só com espaços valem como ausentes: `init` e `restore` com elas saem 0, como sem as opções (`restore` sem a saída `restored`) (CA-006-11, 21), e sai 2, remoto inalterado, o `publish` sem uma de `--version`, `--commit` ou `--build-dir` e o `retire` sem `--version` (CA-006-11, 24).
   - `settle` (CA-006-22): sem `confirmed` nem `restored=next`, `concluded=false` sem esperar, sai 0; com qualquer um dos dois e 404, conclui; com a URL ainda em 200, nunca `concluded=true`, sai 7 com `stage` `settle` e `reason` `cache-window-incomplete`; valores vazios, como o YAML os entrega, não viram erro de uso nem encurtam a janela (sem `--since`, o tempo decorrido é de pelo menos `max-age`; só limite inferior).
+  - `tests/repo/verify-published.test.ts` (CA-006-12; #42), vermelho próprio: na cópia alterada, falha do `gh` por motivo que não seja atestado recusado (rede, limite, autenticação) não conta como recusa e reprova a conferência. A forma (pela mensagem do `gh` ou reconferindo um original) a tarefa decide.
+  - `tests/repo/wait-url.test.ts` (CA-006-11, 21, 23; #43), vermelho próprio: cada requisição tem limite de tempo, e o prazo é único para o conjunto de versões.
 - **via 7b para mutantes:** não
-- **Arquivos a criar/alterar:** `scripts/ci/pages-apply.mjs`
-- **Manifesto de contexto** (lista fechada; ~12,2 mil tokens sem L0):
+- **Arquivos a criar/alterar:** `scripts/ci/pages-apply.mjs`, `scripts/ci/verify-published.mjs` (#42), `scripts/ci/provenance.mjs` (#42, se a forma pedir), `scripts/ci/wait-url.mjs` (#43)
+- **Manifesto de contexto** (lista fechada; ~14,5 mil tokens sem L0, estimado a ~4 caracteres por token):
   - `CLAUDE.md` (L0, automático)
   - `docs/estado.md`
   - `specs/006-homologacao/tasks.md`: "Regras para os testes" e a seção desta tarefa
-  - `specs/006-homologacao/spec.md#L53-56`, `#L72-75`, `#L80-91`, `#L96-123`, `#L150-153`
-  - `specs/006-homologacao/plan.md#L13`, `#L79-138`, `#L262-270`, `#L306-314`
-  - `scripts/ci/ledger.mjs`, `scripts/ci/site.mjs`, `scripts/ci/store-branch.sh`, `scripts/ci/wait-url.mjs`, `scripts/ci/provenance.mjs`
+  - `specs/006-homologacao/spec.md#L53-56`, `#L72-75`, `#L80-91`, `#L96-123`, `#L127-130`, `#L150-153`
+  - `specs/006-homologacao/plan.md#L13`, `#L79-138`, `#L153-163`, `#L306-314`
+  - `specs/006-homologacao/notas.md#L42`, `#L49-51` (avisos da T04 e da T05 para esta tarefa)
+  - `scripts/ci/ledger.mjs#L6-54`, `#L116-134`; `scripts/ci/site.mjs#L14-81`; `scripts/ci/store-branch.sh#L1-6` (a interface está no plano)
+  - `scripts/ci/wait-url.mjs`, `scripts/ci/provenance.mjs`
+  - `scripts/ci/verify-published.mjs#L1-4`, `#L32-54`, `#L94-173`, `#L222-239`
   - `tests/repo/store-branch.test.ts#L1-60` (remoto local)
+  - `tests/repo/verify-published.test.ts#L46-55`, `#L83-145` (fixtures), `#L195-216` (casos da cópia alterada)
+  - `tests/repo/wait-url.test.ts#L44-107` (servidor e relógio falsos), `#L332-365` (`index.html` das versões)
   - `vitest.config.ts`
-- **Estimativa** (otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 112/266/531 mil (8/27/61 min); `dev` 60/108/242 mil (4/11/28 min); fechamento 90/120/155 mil. ctx inicial ~12,2 mil.
+- **Estimativa** (reaberta em 30/11/2026, M-031; otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 186/272/544 mil (13/27/63 min); `dev` 131/213/479 mil (9/21/55 min); fechamento 90/120/155 mil. ctx inicial ~14,5 mil.
 - **Agentes:** `eng-testes` → `dev`
 
 ## T09 — Execução da tag (`release.yml`)

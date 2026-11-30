@@ -1,6 +1,6 @@
 # Revisão do PR #41 — spec 006 (parte 006a) — 30/11/2026
 
-Base: `5e4dff1` · Head: `345fdcf` · [PR #41](https://github.com/axmbo/sudoku-pwa/pull/41). Revisão do `revisor` logo depois da abertura, sobre o delta desde a [r1](revisao-r1.md) e o nível do PR. Destino de todos os achados: decisão do Diretor (nenhum corrigido).
+Base: `5e4dff1` · Head: `345fdcf` · [PR #41](https://github.com/axmbo/sudoku-pwa/pull/41). Revisão do `revisor` logo depois da abertura, sobre o delta desde a [r1](revisao-r1.md) e o nível do PR. Destino (Diretor, 30/11/2026): corrigir todos os achados neste PR, e o alerta do CodeQL; n2 a n5 se resolvem na label e na descrição do PR, pelo Orquestrador.
 
 Veredito do `revisor`: 0 blocker, 0 major, 1 minor, 7 nit. Sai, desde que o minor seja corrigido antes do merge: somado aos 3 da r1, são 4 abertos, acima do limite de 3.
 
@@ -14,7 +14,7 @@ Veredito do `revisor`: 0 blocker, 0 major, 1 minor, 7 nit. Sai, desde que o mino
 | n3 | nit | Descrição do PR | Não cita o passo manual pendente da T01 nem as lacunas das travas. |
 | n4 | nit | Descrição do PR | "Fecha a #10" não diz que `frame-ancestors` segue sem efeito (risco aceito, `plan.md:206`); os 3 itens da issue estão desmarcados. |
 | n5 | nit | Descrição do PR | "Registros de processo aprovados" são mudanças de regra (v0.16, com P2 e P3; v0.17, com a skill `andamento`). |
-| n6 | nit | `docs/estado.md` | PR sem número (atualizado em commit local depois da revisão). |
+| n6 | nit | `docs/estado.md` | PR sem número. Corrigir: número registrado em commit local depois da revisão, a enviar com as demais correções. |
 | n7 | nit | `specs/006-homologacao/notas.md:65` | Encaminha o minor 2 da r1 à T08, mas o destino é do Diretor (linha 64 e pendência 8). |
 
 Conferido sem achado: só a #10 em `closingIssuesReferences`; nenhum commit fecha issue nem cita a #40; Conventional Commits com trailer; CA e métricas batem; `.github` e `package.json` sem mudança; remoto sem tag nem `gh-pages`; busca por segredo e caminho local sem achado.

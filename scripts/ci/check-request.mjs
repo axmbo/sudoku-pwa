@@ -29,7 +29,12 @@ const SIGNERS = '.github/allowed_signers_tags';
 // Nome completo: uma tag ou branch chamada `origin/main` não toma o lugar da referência.
 const MAIN_REF = 'refs/remotes/origin/main';
 const VARIABLES = ['GITHUB_EVENT_NAME', 'GITHUB_EVENT_PATH', 'GITHUB_REF', 'GITHUB_REPOSITORY'];
-const MANUAL_OPERATIONS = new Map([
+/**
+ * Operações do disparo manual: o nome em `inputs.operacao` e o interno.
+ *
+ * @type {ReadonlyMap<unknown, 'retire' | 'init' | 'restore'>}
+ */
+export const MANUAL_OPERATIONS = new Map([
   ['retirar', 'retire'],
   ['iniciar', 'init'],
   ['restaurar', 'restore'],

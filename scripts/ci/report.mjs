@@ -6,6 +6,7 @@
 
 import { appendFileSync, readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+import { MANUAL_OPERATIONS } from './check-request.mjs';
 
 /**
  * @typedef {'publish' | 'retire' | 'init' | 'restore'} RunOperation
@@ -49,12 +50,6 @@ import { parseArgs } from 'node:util';
 
 /** @type {readonly RunOperation[]} */
 const OPERATIONS = ['publish', 'retire', 'init', 'restore'];
-/** @type {ReadonlyMap<unknown, RunOperation>} */
-const MANUAL_OPERATIONS = new Map([
-  ['retirar', 'retire'],
-  ['iniciar', 'init'],
-  ['restaurar', 'restore'],
-]);
 /** @type {readonly JobName[]} */
 const JOB_NAMES = ['check', 'prepare', 'deploy', 'rollback', 'settle'];
 /** Motivos que são recusa do pedido; com qualquer outro, antes do envio, houve falha. */
@@ -82,11 +77,7 @@ class UsageError extends Error {}
 export function toOutcome({ operation, jobs }) {
   const { check, prepare, deploy, rollback, settle } = jobs;
   if (check.result !== 'success') return stoppedBeforeDeploy('check', check);
-  if (prepare.result !== 'success') {
-    const stopped = stoppedBeforeDeploy('prepare', prepare);
-    // Só o `prepare` observa o site: a divergência vinda dele deixa o estado em dúvida.
-    return stopped.reason === 'live-state-diverged' ? { ...stopped, live: 'unconfirmed' } : stopped;
-  }
+  if (prepare.result !== 'success') return stoppedBeforeDeploy('prepare', prepare);
   const url = prepare.outputs.url ?? '';
   if (prepare.outputs.decision === 'unchanged') return { kind: 'unchanged', url };
   if (deploy.outputs.confirmed === 'true') return applied(operation, settle, url, false);
@@ -104,13 +95,16 @@ export function toOutcome({ operation, jobs }) {
 /**
  * @param {'check' | 'prepare'} name
  * @param {JobFact} job
+ * @returns {Outcome}
  */
 function stoppedBeforeDeploy(name, job) {
   const problem = problemOf(name, job);
+  // Só o `prepare` observa o site: a divergência vinda dele deixa o estado no ar em dúvida.
+  const diverged = name === 'prepare' && problem.reason === 'live-state-diverged';
   return {
-    kind: /** @type {'refused' | 'failed'} */ (REFUSALS.has(problem.reason) ? 'refused' : 'failed'),
+    kind: REFUSALS.has(problem.reason) ? 'refused' : 'failed',
     ...problem,
-    live: /** @type {'unchanged' | 'unconfirmed'} */ ('unchanged'),
+    live: diverged ? 'unconfirmed' : 'unchanged',
   };
 }
 
@@ -394,9 +388,10 @@ function isMeasurement(value) {
  * @returns {unknown} `undefined` se o arquivo estiver ausente ou ilegível
  */
 function readJson(file) {
-  if (given(file) === undefined) return undefined;
+  const path = given(file);
+  if (path === undefined) return undefined;
   try {
-    return JSON.parse(readFileSync(String(file), 'utf8'));
+    return JSON.parse(readFileSync(path, 'utf8'));
   } catch {
     return undefined;
   }

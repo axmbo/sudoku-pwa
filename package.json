@@ -20,6 +20,7 @@
     "test:prop": "vitest run .prop.test.",
     "test:mut": "stryker run",
     "e2e": "playwright test",
+    "lighthouse": "lhci collect",
     "audit": "npm audit --audit-level=high",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
@@ -31,6 +32,7 @@
     "@commitlint/cli": "21.2.4",
     "@commitlint/config-conventional": "21.2.4",
     "@eslint/js": "10.0.1",
+    "@lhci/cli": "0.16.1",
     "@playwright/test": "1.65.1",
     "@preact/preset-vite": "2.10.6",
     "@stryker-mutator/core": "10.1.1",

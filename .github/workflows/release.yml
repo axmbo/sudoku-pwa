@@ -1,4 +1,6 @@
-# Casca fina: a lógica vive em `scripts/ci/*` (ADR 0006, runbook de assinatura, etapa 7).
+# Casca fina: a lógica vive em `scripts/ci/*` e `npm run` (ADR 0006; spec 006, plano).
+# Nada aqui publica: o resultado de toda tag, inclusive recusa, sai em `pages.yml`.
+# Os jobs não declaram `name`: `check-request.mjs` os casa pelo id.
 name: release
 
 on:
@@ -17,17 +19,105 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false # repo público: o fetch da tag não precisa de token
+      # Em Node antigo, `release-name.mjs` sairia 0 sem conferir (`import.meta.main`).
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
       # O checkout pode reescrever a tag anotada como leve: busca a tag original.
       - name: Busca a tag anotada original
         run: git fetch --force origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
       # Só chaves de hardware (sk-) assinam release; a lista vem da main, nunca do commit da tag.
+      # Nome completo da referência: uma tag ou branch `origin/main` seria resolvida antes dela.
       - name: Obtém allowed_signers_tags da main
         # Se faltar, o script ainda recusa tag leve ou sem assinatura e depois falha pela ausência.
         run: |
-          git show origin/main:.github/allowed_signers_tags > "$RUNNER_TEMP/allowed_signers_tags" \
+          git show refs/remotes/origin/main:.github/allowed_signers_tags > "$RUNNER_TEMP/allowed_signers_tags" \
             || echo "Aviso: .github/allowed_signers_tags ausente na main." >&2
-      # O histórico completo (fetch-depth: 0) permite o merge-base contra origin/main.
+      # O histórico completo (fetch-depth: 0) permite o merge-base contra a main.
       - name: Verifica nome, origem e assinatura da tag
-        run: bash scripts/ci/verify-tag.sh "$GITHUB_REF_NAME" "$RUNNER_TEMP/allowed_signers_tags" origin/main
+        run: bash scripts/ci/verify-tag.sh "$GITHUB_REF_NAME" "$RUNNER_TEMP/allowed_signers_tags" refs/remotes/origin/main
+      # Depois da assinatura: só tag autêntica é recusada pelo nome (CA-006-27).
+      - name: Confere o nome de pré-versão
+        run: node scripts/ci/release-name.mjs "$GITHUB_REF_NAME"
 
-  # Build, proveniência e deploy entram com o primeiro release; dependerão de `verify-tag`.
+  build:
+    needs: verify-tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Sem cache: o artefato atestado não depende de nada gravado por outra execução.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npm run build
+        env:
+          HOMOLOG_VERSION: ${{ github.ref_name }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist
+          if-no-files-found: error
+
+  # Só informa (CA-006-13, 28): fora das dependências de `attest` e com toda falha tolerada.
+  # A soma dos tempos dos passos fica abaixo do tempo do job, para `measure.json` sempre sair.
+  measure:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        continue-on-error: true
+        timeout-minutes: 2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        continue-on-error: true
+        timeout-minutes: 2
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+        continue-on-error: true
+        timeout-minutes: 3
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        timeout-minutes: 1
+        with:
+          name: site
+          path: dist
+      # Configuração em `lighthouserc.json`: uma execução, relatório só em arquivo local.
+      - run: npm run lighthouse
+        continue-on-error: true
+        timeout-minutes: 4
+      # Sem relatório, o curinga não casa e o resultado gravado é "n/d".
+      - run: node scripts/ci/measure.mjs --report .lighthouseci/lhr-*.json --out measure.json
+        continue-on-error: true
+        timeout-minutes: 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        continue-on-error: true
+        timeout-minutes: 1
+        with:
+          name: measure
+          path: measure.json
+
+  attest:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write # token OIDC para o certificado de assinatura do Sigstore
+      attestations: write # grava o atestado; `artifact-metadata` só serve a imagem em registry
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/**/*

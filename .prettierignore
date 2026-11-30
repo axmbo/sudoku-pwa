@@ -4,5 +4,7 @@ reports/
 .stryker-tmp/
 playwright-report/
 test-results/
+.lighthouseci/
+measure.json
 package-lock.json
 *.md

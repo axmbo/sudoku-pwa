@@ -16,6 +16,10 @@ if [ -n "$code" ]; then
   if [ -n "$production" ]; then
     npx --no-install tsc -p tsconfig.json
     printf '%s\n' "$code" | xargs npx --no-install vitest related --run --passWithNoTests
+    # `vitest related` não acha os testes de parte dos scripts (M-036): roda o projeto inteiro.
+    if printf '%s\n' "$production" | grep -q '^scripts/'; then
+      npx --no-install vitest run --project repo
+    fi
   else
     # Na fase RED o tsc só pode reclamar de símbolo inexistente (ver tsc-red-filter.mjs).
     if tsc_output=$(npx --no-install tsc -p tsconfig.json 2>&1); then

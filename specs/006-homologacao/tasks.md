@@ -4,7 +4,7 @@
 - **Autores:** `arquiteto` + `eng-testes` · **Análise de consistência:** ok em 29/11/2026, r2 ([analise.md](analise.md))
 - **Estado:** revisão 3, corrigida pela [análise r1](analise.md), com manifestos e estimativas. [ADR 0009](../../docs/adr/0009-homologacao-no-github-pages.md) aceito e divisão aprovada pelo Diretor em 29/11/2026; os 4 achados menores da r2 foram corrigidos em seguida.
 
-**Divisão** (plano, "Divisão da spec"; um PR e uma revisão por parte): **006a**, nada com permissão de escrita, T01 a T07; **006b**, publicar e retirar, T08 a T11. Ordem: T01 primeiro; T02; T03; T03b (acrescentada pelo Diretor em 29/11/2026, M-031); T04 e T05 depois de T03b (T05 também usa T02); T04b (acrescentada pelo Diretor em 29/11/2026, M-031) entre o RED e o GREEN da T04, com um só GREEN para as duas; T04c (idem, M-031) depois desse GREEN; T05b (idem, M-031) depois da T05 e antes da T06; T06 depois de T03; T06b (acrescentada pelo Diretor em 29/11/2026, M-031) entre o RED e o GREEN da T06, com um só GREEN para as duas; T07 depois de T02, T04, T04b e T04c. Na 006b: T08 (depois de T04 e T05), T09 (depois de T02 e T06), T10 (depois de T06, T08 e T09), T11. Nenhuma tarefa cria tag, faz push de tag, publica ou muda configuração do GitHub.
+**Divisão** (plano, "Divisão da spec"; um PR e uma revisão por parte): **006a**, nada com permissão de escrita, T01 a T07; **006b**, publicar e retirar, T08 a T11, com a T08b. Ordem: T01 primeiro; T02; T03; T03b (acrescentada pelo Diretor em 29/11/2026, M-031); T04 e T05 depois de T03b (T05 também usa T02); T04b (acrescentada pelo Diretor em 29/11/2026, M-031) entre o RED e o GREEN da T04, com um só GREEN para as duas; T04c (idem, M-031) depois desse GREEN; T05b (idem, M-031) depois da T05 e antes da T06; T06 depois de T03; T06b (acrescentada pelo Diretor em 29/11/2026, M-031) entre o RED e o GREEN da T06, com um só GREEN para as duas; T07 depois de T02, T04, T04b e T04c. Na 006b: T08 (depois de T04 e T05), T08b (acrescentada pelo Diretor em 30/11/2026, M-031) depois da T08 e antes da T09, T09 (depois de T02 e T06), T10 (depois de T06, T08 e T09), T11. Nenhuma tarefa cria tag, faz push de tag, publica ou muda configuração do GitHub.
 
 **CA por parte, pela coluna de testes:** a 006a fecha sozinha 15, 20, 30, 31, 33 e 34 (a T11 ainda confere o 20 e o 30 no endereço real). Os CA 16, 18 e 32 têm na 006a só o E2E; o passo manual ou com tag real deles é da T11, então fecham na 006b. Total: 006a, 6 CA; 006b, 30.
 
@@ -326,12 +326,39 @@ Regras para os testes de todas as tarefas:
 - **Estimativa** (tokens reabertos em 30/11/2026, M-031; minutos pela M-038; otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 186/271/541 mil (1,9/5,9/19,2 min); `dev` 131/212/477 mil (3,5/8,4/11,2 min); fechamento 90/120/155 mil (1,4/1,7/2,4 min). ctx inicial ~13,5 mil (`eng-testes`) e ~10,7 mil (`dev`).
 - **Agentes:** `eng-testes` → `dev`
 
+## T08b — Guardas do `pages-apply.mjs` que protegem o site no ar
+
+- **CA cobertos:** CA-006-11, 14, 21, 22. Entra por decisão do Diretor de 30/11/2026, depois do GREEN da T08 (M-031; `notas.md`): "T08b enxuta", só os quatro grupos abaixo. As demais lacunas da T08 ficam registradas nas notas, sem teste.
+- **tdd:** sim
+- **Testes esperados** (todos em `tests/repo/pages-apply.test.ts`):
+  - Padrões (CA-006-21 a URL, CA-006-11 a margem), sem `--base-url` ou sem `--margin`: um módulo carregado por `node --import`, passado no argv só ao comando (não por `NODE_OPTIONS`), troca o `fetch` por um falso em memória, que registra as URLs, falha em endereço fora de `https://sudoku.axmbo.dev/` e **nunca** chama o `fetch` original (substitui, só aqui, o servidor local das regras; exceção autorizada pelo Diretor em 30/11/2026); para a margem, o mesmo módulo simula o relógio (`Date.now` e `setTimeout`). `publish` sem `--base-url` só pede URLs sob a base padrão e informa `url` = `https://sudoku.axmbo.dev/hml/<tag>/`; `prepare` sem `--margin`, com `max-age=0` e estado divergente, sai 6 (`live-state-diverged`) depois de 120 s simulados (mais de 110, no máximo 120), sem esperar o tempo real.
+  - Segundos inválidos (CA-006-11, 22): `--margin` no `prepare`, `--since` e `--max-age` no `settle`, cada um com um valor não numérico e um negativo, saem 2 com `Uso:` e "não é um número de segundos", sem mudar o remoto nem gravar saída. Usar a forma `--opção=valor`: em argumentos separados, o `parseArgs` recusa o `-1` como ambíguo e o teste passaria sem a guarda.
+  - `restore` sem resposta (CA-006-11, 14): conexão derrubada só em `hml/state.sha256` (a leitura do `max-age`) e, noutro caso, só na raiz: sai 6 (`live-state-diverged`), sem `<work-dir>/site` e com o remoto igual. Resposta sem o cabeçalho `max-age` não é falha (vale 600 s) e fica fora do caso.
+  - `confirm` (CA-006-11): publicação com um arquivo que não é o `index.html` alterado depois do deploy (um caso para cada um dos outros arquivos do build) sai 7 (`url-check-failed`), cita a URL do arquivo no `detail`, não grava `confirmed` e não envia. Os casos atuais só alteram o `index.html`, que o `waitOnline` confere de novo.
+- **via 7b para mutantes:** sim — o comportamento já existe no código; os testes nascem verdes e o vermelho de cada grupo é provado contra uma cópia do script sem a proteção (outra URL base, outra margem, sem a guarda de segundos, `restore` sem a falha de leitura, `confirm` sem conferir cada arquivo), no scratchpad, descrito no commit.
+- **Arquivos a criar/alterar:** `tests/repo/pages-apply.test.ts` (e um módulo de apoio em `tests/repo/`, se o `fetch` falso pedir). Sem código de produção; se um caso falhar contra o código atual, parar e relatar. O `plan.md` já foi corrigido junto com esta seção.
+- **Manifesto de contexto** (lista fechada; 9,1 mil tokens sem L0, a ~4 caracteres por token):
+  - `CLAUDE.md` (L0, automático)
+  - `docs/estado.md#L8`
+  - `specs/006-homologacao/tasks.md`: "Regras para os testes" e a seção desta tarefa
+  - `specs/006-homologacao/spec.md#L53-56`, `#L100-104`, `#L108-111`, `#L150-153`
+  - `specs/006-homologacao/plan.md#L10`, `#L89-117`
+  - `scripts/ci/pages-apply.mjs#L1-12`, `#L63-65`, `#L92-99`, `#L165-206`, `#L260-302`, `#L441-465`, `#L472-532`
+  - `scripts/ci/wait-url.mjs#L30-40`, `#L107-114`, `#L150-185`
+  - `tests/repo/pages-apply.test.ts#L34-105`, `#L158-197`, `#L275-411`, `#L822-847`, `#L979-1004`, `#L1064-1121`
+  - `tests/repo/site-contract.ts#L37-66`, `#L89-95`; `tests/repo/git-fixture.ts#L8-16`
+  - `PROCESSO.md#L144-149` (TDD, §6)
+  - `package.json#L11-25` (`scripts`; não ler o `package-lock.json`), `tsconfig.json`, `vitest.config.ts`
+  - Definição de `testes_novos`: testes do projeto depois da tarefa menos os de antes (total, não arquivos)
+- **Estimativa** (otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 71/132/264 mil (1,9/5,3/7,4 min); fechamento 80/92/122 mil (1,4/1,7/2,4 min). ctx inicial ~9,1 mil.
+- **Agentes:** `eng-testes`
+
 ## T09 — Execução da tag (`release.yml`)
 
 - **CA cobertos:** CA-006-01, 03, 04, 05, 06, 07, 08, 09, 10, 13, 27, 28
 - **tdd:** isento — configuração de build/CI; os casos novos de `verify-tag.test.ts` são teste de invariante sobre estado existente sem código de produção novo (vermelho provado uma vez)
 - **Testes esperados:**
-  - `tests/repo/release-workflow.test.ts` (estático, sobre o texto, sem dependência nova; escrito antes do YAML): gatilho só em tags `v*`, nome `release`, e nenhum outro workflow com `contents`, `pages`, `id-token` ou `attestations` em `write` nem `write-all` (o `security-events: write` do CodeQL fica) (CA-006-04); em `release.yml`, escrita só `id-token` e `attestations`, só no job `attest`; sem `contents: write`, `pages` nem environment (CA-006-04); cadeia `verify-tag` → `build` → `attest`, sem `if:` com `always()`, `failure()` ou `cancelled()` nem `continue-on-error` nesses três (CA-006-01, 05, 09, 10); nome conferido em passo posterior à assinatura (CA-006-27); lista vinda da `main` (CA-006-06); `build` sem outro `ref` e com `HOMOLOG_VERSION` igual à tag, por `env` (CA-006-03); `measure` existe, está fora das dependências diretas e indiretas de `attest`, tolera falha no job e nos passos, com tempo do passo menor que o do job, e envia o resultado como artefato (CA-006-13, 28); atestado sobre todos os arquivos do artefato (CA-006-10); actions por SHA; nenhuma expressão de evento dentro de `run:`.
+  - `tests/repo/release-workflow.test.ts` (estático, sobre o texto, sem dependência nova; escrito antes do YAML): gatilho só em tags `v*`, nome `release`, e nenhum outro workflow com `contents`, `pages`, `id-token` ou `attestations` em `write` nem `write-all` (o `security-events: write` do CodeQL fica) (CA-006-04); em `release.yml`, escrita só `id-token` e `attestations`, só no job `attest`; sem `contents: write`, `pages` nem environment (CA-006-04); cadeia `verify-tag` → `build` → `attest`, sem `if:` com `always()`, `failure()` ou `cancelled()` nem `continue-on-error` nesses três (CA-006-01, 05, 09, 10); nome conferido em passo posterior à assinatura (CA-006-27); lista vinda da `main` (CA-006-06); `build` sem outro `ref` e com `HOMOLOG_VERSION` igual à tag, por `env` (CA-006-03); `measure` existe, está fora das dependências diretas e indiretas de `attest`, tolera falha no job e nos passos, com tempo do passo menor que o do job, e envia o resultado como artefato (CA-006-13, 28); atestado sobre todos os arquivos do artefato (CA-006-10); actions por SHA; nenhuma expressão de evento dentro de `run:`; todo job que roda `node` ou script de `scripts/ci/` que chama Node tem, antes, `actions/setup-node` com `node-version-file: .nvmrc` e sem `node-version`: em Node antigo, o comando guardado por `import.meta.main` sairia 0 sem conferir (CA-006-27; Diretor, 30/11/2026).
   - `tests/repo/verify-tag.test.ts`: citar CA-006-05 (REL-04, sem assinatura), 06 (REL-04, lista ausente e vazia), 07 (REL-01) e 08 (REL-02), sem mudar o que os REL verificam. Caso novo CA-006-06: assinatura falsa com lista **não vazia** sai 1 com "assinatura ... inválida ou de chave fora do allowed_signers" (hoje não existe). Nasce verde: provar o vermelho contra cópia do script sem o `verify-tag` final, no scratchpad, e descrever no commit.
   - Fora do automatizado: assinatura válida de chave não listada e aceitação de tag válida (manual e tag real); falha de montagem e de atestado não são induzidas ao vivo (CA-006-09, 10 só por teste estático e unitário).
   - Conferências sem teste: `npm run audit` com `@lhci/cli`; permissões exigidas por `actions/attest` na versão fixada; uma rodada local do LHCI com `measure.mjs` sobre o relatório real, sem `n/d` indevido (o `n/d` esconderia campo lido errado; sem navegador, fica para a tag real). Campo divergente não se corrige nesta tarefa isenta: volta ao Orquestrador para ciclo próprio, com vermelho em `tests/repo/measure.test.ts` (`PROCESSO.md` §6).
@@ -343,7 +370,7 @@ Regras para os testes de todas as tarefas:
   - `specs/006-homologacao/tasks.md`: "Regras para os testes" e a seção desta tarefa
   - `specs/006-homologacao/spec.md#L33-36`, `#L41-48`, `#L60-79`, `#L92-99`, `#L131-138`
   - `specs/006-homologacao/plan.md#L15-16`, `#L21-30`, `#L190-199`
-  - `.github/workflows/release.yml`, `.github/workflows/codeql.yml`
+  - `.github/workflows/release.yml`, `.github/workflows/codeql.yml`; `.github/workflows/ci.yml#L37-39` (`setup-node`)
   - `scripts/ci/verify-tag.sh`, `scripts/ci/release-name.mjs`, `scripts/ci/measure.mjs`
   - `tests/repo/verify-tag.test.ts`
   - `package.json` (não ler o `package-lock.json`)
@@ -362,6 +389,7 @@ Regras para os testes de todas as tarefas:
   - nenhum `npm ci`, `npm install` ou cache; checkout sem `ref` alternativo; nenhum passo executa arquivo do artefato; nenhuma expressão `github.event` ou `inputs` dentro de `run:`; actions por SHA (CA-006-04, 06, 11);
   - `check` busca a tag anotada e a lista de jobs da execução de origem, com histórico completo, e roda o `check-request.mjs` (T05), que repete na `main` a verificação da tag, inclusive a do nome gravado; a lista de chaves é lida por ele da `origin/main`, e o YAML não passa outra; `prepare` e `rollback` com histórico completo (CA-006-06, 07, 08, 10);
   - `confirm` depois do deploy; `rollback` com a condição do plano, `restore --expect` e artefato de outro nome (CA-006-11, 26);
+  - todo job de `pages.yml` que roda `node` ou script de `scripts/ci/` que chama Node tem, antes, `actions/setup-node` por SHA com `node-version-file: .nvmrc`, sem `node-version`, com o mesmo motivo da T09 (CA-006-05, 06; Diretor, 30/11/2026);
   - `report` com `always()`, dependente de todos os jobs criados aqui, com `NEEDS_JSON` e a medição baixada da execução de origem; cada job expõe em `outputs` o que o `report.mjs` lê (o `url` vem do `prepare`); `run-name` com a tag (CA-006-02, 13, 28).
   - Fora do automatizado: falha e reversão reais não são induzidas; revisor do environment é configuração do GitHub (CA-006-29, manual).
 - **via 7b para mutantes:** não

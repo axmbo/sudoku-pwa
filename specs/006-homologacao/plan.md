@@ -88,7 +88,7 @@ pages-apply.mjs settle  --confirmed <v> --restored <v> --since <v> --max-age <v>
 
 A janela de cache é o `max-age` lido no ar (600 s na falta); a margem padrão é proposta em 120 s e os testes a zeram.
 
-O `prepare` lê o repositório da proveniência de `GITHUB_REPOSITORY` (ausente: uso incorreto) e confere o commit contra `refs/remotes/<remote>/main` (padrão `refs/remotes/origin/main`; nome completo, para tag ou branch homônima não enganar). `--version`, `--commit`, `--build-dir` e `--expect` vazias ou só com espaços, como o YAML as entrega, valem como ausentes; a falta de opção que a operação exige (`--version` em `publish` e `retire`; `--commit` e `--build-dir` em `publish`) é uso incorreto (2). O `confirm` não recebe outras opções: tira de `plan.json` a operação, o remoto, a margem, o commit base, os resumos, as URLs e os hashes esperados, a raiz observada e o `max-age`.
+O `prepare` lê o repositório da proveniência de `GITHUB_REPOSITORY` (ausente: uso incorreto) e confere o commit contra `refs/remotes/<remote>/main` (padrão `refs/remotes/origin/main`; nome completo, para tag ou branch homônima não enganar). `--version`, `--commit`, `--build-dir` e `--expect` vazias ou só com espaços, como o YAML as entrega, valem como ausentes; a falta de opção que a operação exige (`--version` em `publish` e `retire`; `--commit` e `--build-dir` em `publish`) é uso incorreto (2). `--margin`, `--since` e `--max-age` preenchidas com algo que não seja um número finito de zero ou mais também são uso incorreto (2). O `confirm` não recebe outras opções: tira de `plan.json` a operação, o remoto, a margem, o commit base, os resumos, as URLs e os hashes esperados, a raiz observada e o `max-age`.
 
 | Fase | Faz | Saídas (`GITHUB_OUTPUT`; sem a variável, stdout; uma linha por chave) | Muda o remoto |
 |---|---|---|---|
@@ -113,7 +113,7 @@ Toda saída diferente de 0 e de 2 grava `stage`, `reason` e `detail`.
 Regras por operação:
 - `init`: a branch não pode existir; o estado no ar responde 404 ou é o resumo do registro vazio; senão falha. Cria a branch órfã no `confirm`.
 - `publish` e `retire`: branch ou registro ausente falha (4). Estado no ar igual ao do armazenamento, tentando até a janela de cache mais uma margem (6).
-- `restore`: pula a comparação com o ar; com `--expect`, recusa (4) armazenamento fora dos dois resumos. Manual, sem `--expect`; o resumo mostra os dois resumos.
+- `restore`: pula a comparação com o ar; com `--expect`, recusa (4) armazenamento fora dos dois resumos. Manual, sem `--expect`; o resumo mostra os dois resumos. Ainda lê o `max-age` e observa a raiz: sem resposta numa das duas leituras, sai 6; resposta sem `max-age` não falha (vale 600 s).
 - Prazo da conferência no ar: a janela de cache mais uma margem, porque o CDN pode servir resposta anterior.
 
 ### `store-branch.sh`

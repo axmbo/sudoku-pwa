@@ -15,6 +15,17 @@ import { createHash } from 'node:crypto';
 
 const DEFAULT_MAX_AGE = 600;
 const RETRY_INTERVAL = 10;
+/** Em milissegundos, com o corpo: sem limite, uma requisição pendurada passa do prazo. */
+const REQUEST_LIMIT = 30_000;
+
+/**
+ * Caminho de arquivo do registro como caminho de URL: `#` ou `?` não a truncam.
+ *
+ * @param {string} path separado por `/`
+ */
+export function encodePath(path) {
+  return path.split('/').map(encodeURIComponent).join('/');
+}
 
 /**
  * `max-age` do `Cache-Control` da URL; 600 na falta.
@@ -118,18 +129,21 @@ export async function assertRootUnchanged({ url, observed }, deps) {
 }
 
 /**
- * Até o prazo, o `index.html` de cada versão no ar do registro, com o hash dele.
+ * Até o prazo, um só para o conjunto, o `index.html` de cada versão no ar do registro, com o hash
+ * dele.
  *
  * @param {{ baseUrl: string, ledger: import('./ledger.mjs').Ledger, timeout: number }} target
  * @param {Deps} deps
  */
 export async function waitOnline({ baseUrl, ledger, timeout }, deps) {
+  const deadline = deps.clock.now() + timeout;
   for (const { name, state, files } of ledger.versions) {
     if (state !== 'online') continue;
     const url = new URL(`hml/${name}/index.html`, baseUrl).href;
     const hash = files['index.html'];
     if (hash === undefined) throw new Error(`${url}: versão sem index.html no registro`);
-    await waitPublished({ url, hash, timeout }, deps);
+    const remaining = Math.max(0, deadline - deps.clock.now());
+    await waitPublished({ url, hash, timeout: remaining }, deps);
   }
 }
 
@@ -162,7 +176,7 @@ async function retry(timeout, { clock }, check) {
  */
 async function get(url, { fetch }) {
   try {
-    const response = await fetch(url);
+    const response = await fetch(url, { signal: AbortSignal.timeout(REQUEST_LIMIT) });
     const body = Buffer.from(await response.arrayBuffer());
     return { status: response.status, headers: response.headers, body };
   } catch (cause) {

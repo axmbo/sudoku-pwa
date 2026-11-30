@@ -309,7 +309,7 @@ Formato:
 - Alternativas: **A** o diff acima; **B** investigar por que o `related` perde o arquivo (custo n/d, pode não ter conserto no projeto); **C** manter e depender do `npm run check` antes da revisão (custo zero, o commit segue sem garantia).
 - **Recomendação: A**, antes da T08.
 - Lugar de promoção: hook
-- Estado: **aprovada em 30/11/2026, alternativa A** (v0.18)
+- Estado: **aprovada em 30/11/2026, alternativa A** (v0.18); ampliada na revisão do PR #46 (Diretor, 30/11/2026): `.sh` no gatilho e testes sem as variáveis de repositório do git
 
 ## M-037 — Consulta antes do plano completo (ciclo 06, 30/11/2026)
 - Lição: na 006, o `arquiteto` entregou plano e ADR (260,4k, 15:06 a 15:16 BRT); a consulta G4 rodou depois, em paralelo à revisão de testes da `eng-testes` (127,6k) sobre tarefas que mudaram; vieram a revisão 2 do plano (330,9k), a 2ª passada da `eng-testes` (208,5k) e uma correção pontual (133,2k). `planejar` somou 1,29M. A parte evitável não se separa das decisões do Diretor (n/d); teto: 458k (1ª passada da `eng-testes` + revisão 2).
@@ -321,7 +321,7 @@ Formato:
 - Estado: **aprovada em 30/11/2026, alternativa A** (v0.18)
 
 ## M-038 — Minutos e âncoras pela mediana do real (ciclo 06, 30/11/2026)
-- Lição: com a M-032, o erro de tokens por tarefa caiu a 20%, mas os minutos ficaram em 0,40× na 006a (174 contra 433). A vazão única não se sustenta: 0,63, 0,58 e 1,06M/h nas tarefas dos ciclos 04 a 06; fechamentos a ~3M/h. A âncora de fechamento (120k) está acima do real: mediana 85,0k na 006 e 92,1k nas 14 medições em haiku (002 e 006).
+- Lição: com a M-032, o erro de tokens por tarefa caiu a 21%, mas os minutos ficaram em 0,40× na 006a (174 contra 433). A vazão única não se sustenta: 0,70, 0,58 e 1,06M/h nas tarefas dos ciclos 04 a 06; fechamentos a ~3M/h. A âncora de fechamento (120k) está acima do real: mediana 85,0k na 006 e 92,1k nas 14 medições em haiku (002 e 006).
 - Proposta (diff), skill `pdca`, "Estimar": item 3 → "`min_est` provável = mediana do `min_real` das últimas tarefas da mesma camada, por agente; otimista e pessimista, o menor e o maior; sem histórico, `n/d`". Item 2: fechamento haiku **92k** (no lugar de 120k) e âncora de scripts e CI (006, T01 a T07): `eng-testes` 133k e 5,9 min, `dev` 99k e 8,4 min.
 - Custo: algumas linhas na skill; nenhum teste. Ganho: minutos pela mesma regra dos tokens; sai um parâmetro revisto a cada ciclo.
 - Alternativas: **A** o diff; **B** só trocar a vazão (1,0M/h em tarefa e 3,0M/h em fechamento: dois parâmetros, um ciclo de amostra); **C** parar de estimar minutos e registrar só `min_real` (mais barato; perde a previsão de prazo); **D** manter 0,6M/h.

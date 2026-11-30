@@ -179,7 +179,7 @@ Procedimento na skill `git-fluxo`.
 
 | Gatilho | O que roda |
 |---|---|
-| pre-commit local | formatação, lint, typecheck e testes do que mudou, mais o projeto `repo` inteiro quando há código de produção em `scripts/` (M-036); em commit só de testes (fase RED), os testes não rodam e o typecheck tolera apenas erro de símbolo inexistente (ver §6, "Motivo do vermelho") |
+| pre-commit local | formatação, lint, typecheck e testes do que mudou, mais o projeto `repo` inteiro quando o commit toca script de produção em `scripts/`, inclusive `.sh` (M-036); os testes rodam sem as variáveis de repositório que o git entrega ao hook; em commit só de testes (fase RED), os testes não rodam e o typecheck tolera apenas erro de símbolo inexistente (ver §6, "Motivo do vermelho") |
 | push em branch | `check`: typecheck + lint + unitários + property-based, com cache |
 | PR para `main` | o acima + cobertura do diff + ordem TDD + E2E em 1 navegador + axe + CodeQL + segredos e dependências + orçamento determinístico (tamanho do bundle e do Worker, teto de nós da geração) |
 | agendado ou label `full-ci` | mutation completo, E2E em matriz, Lighthouse CI, tempo real de geração, auditoria de dependências |

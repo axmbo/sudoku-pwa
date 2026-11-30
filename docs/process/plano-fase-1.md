@@ -39,7 +39,7 @@ A 004 não depende de 002 nem de 003; pode vir antes da 003 se a 003 travar.
 
 ## Orçamento por agente
 
-- **Contexto inicial:** até 15k tokens por subagente (regra de ouro 10), montado pelo manifesto da tarefa (skill `gestao-contexto`).
+- **Manifesto:** até 15k tokens por subagente (regra de ouro 10), sem L0, prompt do agente e skills (skill `gestao-contexto`).
 - **Partilha provável de cada ciclo** (ponto de partida; a quebra real por tarefa × agente é gravada em `metrics.csv` no `/planejar`): orquestrador 35%, `eng-testes` 15%, `dev` 15%, `revisor` 15%, `arquiteto` 10%, `produto-ux` 5%, `curador-pdca` 5%. Na 005 entra o `qa-auditor`, com ~10% tirados do orquestrador.
 - **Modelos:** sonnet por padrão; haiku para o mecânico (provas de hook, coleta de métricas); opus só com justificativa escrita.
 

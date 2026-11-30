@@ -6,7 +6,7 @@ Toda mudança aprovada em regra (`PROCESSO.md`, `CLAUDE.md`, constituição, ski
 
 Aprovado pelo Diretor na retro do ciclo 06 (M-036 a M-041, [melhorias.md](melhorias.md); [revisão estrutural](revisoes/estrutural-ciclo-06.md)):
 
-- M-036: o `pre-commit` roda também o projeto `repo` inteiro quando há código de produção em `scripts/`; `PROCESSO.md` §7. Isenção de TDD: configuração.
+- M-036: o `pre-commit` roda também o projeto `repo` inteiro quando o commit toca script de produção em `scripts/`, inclusive `.sh`, e roda os testes sem as variáveis de repositório do git ([revisão do PR #46](https://github.com/axmbo/sudoku-pwa/pull/46#issuecomment-7277999995)); `verify-tag.test.ts` passa a isolar o ambiente; `PROCESSO.md` §7. Isenção de TDD no hook: configuração.
 - M-037: skill `planejar`, passo 1: spec com consulta grava ADR e decisões em aberto antes do plano completo.
 - M-038: skill `pdca`: minutos pela mediana do real; âncora de scripts e CI; fechamento em 92k.
 - M-039: `metricas.md`: `obs` nova até 300 caracteres; script de coleta do real em issue própria ([#45](https://github.com/axmbo/sudoku-pwa/issues/45)).

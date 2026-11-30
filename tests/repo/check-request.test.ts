@@ -698,6 +698,55 @@ describe('check-request.mjs: pedido manual', { timeout: GIT_TIMEOUT }, () => {
   );
 });
 
+describe('check-request.mjs: entrada ilegível', { timeout: GIT_TIMEOUT }, () => {
+  /** Caminho de um arquivo com o conteúdo dado ou, com `null`, de um que não existe. */
+  function inputFile(scene: Scene, content: string | null): string {
+    const file = join(scene.dir, 'ilegivel.json');
+    if (content !== null) writeFileSync(file, content);
+    return file;
+  }
+
+  describe.each([
+    ['na publicação', (scene: Scene) => publication(scene, { sha: annotatedTag(scene, TAG) })],
+    ['no pedido manual', () => manual({ operacao: 'retirar', version: TAG })],
+  ])('%s', (_when, requestOf) => {
+    it.each([
+      ['ausente', null],
+      ['cortado no meio', '{"workflow_run": {'],
+    ])('CA-006-04: com o evento %s, falha como erro inesperado', async (_label, content) => {
+      const scene = makeScene();
+      const request = requestOf(scene);
+      const env = { GITHUB_EVENT_PATH: inputFile(scene, content) };
+
+      const r = await check(scene, { ...request, env });
+
+      expect(r.code, r.stderr).toBe(1);
+      expect(r.outputs).toEqual({ stage: 'check', reason: 'unexpected', detail: reasonGiven() });
+      expect(r.calls).toEqual([]);
+    });
+  });
+
+  it.each([
+    ['ausente', null],
+    ['cortada no meio', '{"jobs": ['],
+    ['sem o campo jobs', '{"message": "Not Found"}'],
+  ])(
+    'CA-006-09: com a lista de jobs %s, falha como erro inesperado, sem o commit',
+    async (_label, content) => {
+      const scene = makeScene();
+      const sha = annotatedTag(scene, TAG);
+      const argv = ['--jobs', inputFile(scene, content)];
+
+      const r = await check(scene, { ...publication(scene, { sha }), argv });
+
+      expect(r.code, r.stderr).toBe(1);
+      expect(r.outputs).toEqual(refusedPublication('check', 'unexpected'));
+      // Chegou à lista de jobs: a tag já tinha sido verificada.
+      expect(r.calls).toHaveLength(1);
+    },
+  );
+});
+
 describe('check-request.mjs: uso incorreto', { timeout: GIT_TIMEOUT }, () => {
   async function expectUsageError(scene: Scene, request: Request) {
     const r = await check(scene, request);

@@ -232,7 +232,7 @@ Regras acrescentadas a `permissions.deny` (formato conferido na doc em 29/11/202
 | `scripts/ci/ledger.mjs` | novo | puro; só `release-name.mjs` |
 | `scripts/ci/site.mjs`, `store-branch.sh`, `wait-url.mjs` | novos | `node:` e `ledger.mjs` |
 | `scripts/ci/provenance.mjs`, `check-request.mjs`, `verify-published.mjs` | novos | `node:`, `release-name.mjs`, `ledger.mjs`; `verify-published` importa `provenance.mjs`; `gh` por executor injetável |
-| `scripts/ci/report.mjs`, `measure.mjs` | novos | `report.mjs` sem dependências; `measure.mjs` lê o relatório do LHCI |
+| `scripts/ci/report.mjs`, `measure.mjs` | novos | `report.mjs` importa `check-request.mjs` (`MANUAL_OPERATIONS`); `measure.mjs` lê o relatório do LHCI |
 | `scripts/ci/pages-apply.mjs` | novo | comando sobre os módulos acima |
 | `.github/workflows/release.yml`, `pages.yml` | muda/novo | casca fina |
 | `package.json` | muda | `@lhci/cli` 0.16.1 fixado (já no ADR 0001) |

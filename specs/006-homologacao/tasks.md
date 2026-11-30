@@ -408,16 +408,27 @@ Regras para os testes de todas as tarefas:
   - Fora do automatizado: falha e reversão reais não são induzidas; revisor do environment é configuração do GitHub (CA-006-29, manual).
 - **via 7b para mutantes:** não
 - **Arquivos a criar/alterar:** `.github/workflows/pages.yml`; `PROCESSO.md` §7 (texto do plano, aprovado em 29/11/2026) e `docs/process/CHANGELOG-processo.md`
-- **Manifesto de contexto** (lista fechada; ~10,8 mil tokens sem L0):
-  - `CLAUDE.md` (L0, automático)
-  - `docs/estado.md`
-  - `specs/006-homologacao/tasks.md`: "Regras para os testes" e a seção desta tarefa
-  - `specs/006-homologacao/spec.md#L33-48`, `#L53-56`, `#L60-75`, `#L84-87`, `#L92-104`, `#L131-145`
-  - `specs/006-homologacao/plan.md#L32-118` (jobs e interfaces de `check-request.mjs` e `pages-apply.mjs`), `#L165-199` (interfaces de `report.mjs` e `measure.mjs`)
-  - `specs/006-homologacao/plan.md#L423-432`; `PROCESSO.md` §7; `docs/process/CHANGELOG-processo.md#L1-12` (acréscimo de ~2 mil tokens, estimado, não medido)
-  - `.github/workflows/release.yml`
-  - `tests/repo/release-workflow.test.ts`
-- **Estimativa** (otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 50/87/218 mil (3/9/25 min); `devsecops` 65/89/224 mil (4/9/26 min); fechamento 90/120/155 mil. ctx inicial ~10,8 mil.
+- **Manifesto de contexto** (lista fechada por agente, sem L0, a ~4 caracteres por token: `eng-testes` ~11,7 mil; `devsecops` ~9,4 mil, sem contar os testes novos da tarefa):
+  - Os dois:
+    - `CLAUDE.md` (L0, automático)
+    - `docs/estado.md#L5`, `#L8`
+    - `specs/006-homologacao/tasks.md`: "Regras para os testes" e a seção desta tarefa
+    - `specs/006-homologacao/spec.md#L33-40`, `#L45-48`, `#L53-56`, `#L60-75`, `#L84-87`, `#L92-104`, `#L131-138`, `#L142-145`
+    - `specs/006-homologacao/plan.md#L32-117` (jobs de `pages.yml`; uso de `check-request.mjs` e `pages-apply.mjs`), `#L165-198` (uso de `report.mjs` e `measure.mjs`), `#L242` (scripts sem dependência de npm)
+    - `specs/006-homologacao/notas.md#L19` (só publicação), `#L56` (`report.mjs` importa `check-request.mjs`), `#L65` e `#L79` (r1), `#L74` (`stage` no `restore`), `#L91` (artefato `measure`)
+    - `specs/006-homologacao/revisao-r1.md#L18` (nit 6, jobs repetidos), `#L27` (`setup-node` e `import.meta.main`); `scripts/ci/check-request.mjs#L190-207` (como lê a lista de jobs)
+    - `.github/workflows/release.yml` (nomes de jobs e artefatos, SHAs já fixados), `package.json#L11-25` (`scripts`)
+    - Os scripts que o YAML chama não se leem além disso: o uso está no plano
+    - Definição de `testes_novos`: testes do projeto depois da tarefa menos os de antes (total, não arquivos)
+  - Só `eng-testes`:
+    - `PROCESSO.md#L144-149` (TDD, §6); `specs/006-homologacao/tasks.md#L361` (regras do teste estático da T09)
+    - `tests/repo/release-workflow.test.ts#L1-183` (leitura do YAML e CA-006-04, com a exceção de escrita), `#L207-209`, `#L295-301`, `#L318-352` (expressões em `run:`, SHA, `setup-node`)
+    - `tsconfig.json`, `vitest.config.ts`
+  - Só `devsecops`:
+    - `PROCESSO.md#L173`, `#L178-188` (as duas passagens do §7 a trocar); `docs/process/CHANGELOG-processo.md#L1-14`
+    - `specs/006-homologacao/plan.md#L119-134` (uso de `store-branch.sh`), `#L423-432` (texto aprovado do §7); `specs/006-homologacao/notas.md#L94` (credenciais, por leitura)
+    - `tests/repo/pages-workflow.test.ts` e o que ele importar (do RED)
+- **Estimativa** (pela M-038, 30/11/2026; otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 92/145/363 mil (1,9/7,4/19,2 min); `devsecops` 94/131/328 mil (4,9/6,2/7,4 min); fechamento 80/92/122 mil (1,4/1,7/2,4 min). ctx inicial ~11,7 mil (`eng-testes`) e ~9,4 mil (`devsecops`).
 - **Agentes:** `eng-testes` → `devsecops`
 
 ## T11 — Operações manuais e runbook

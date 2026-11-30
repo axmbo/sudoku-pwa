@@ -1,6 +1,6 @@
 # Plano da Fase 1 — domínio e primeira UI
 
-Proposta do passo 7 do [plano da Fase 0](plano-fase-0.md). A Fase 1 entrega o núcleo jogável: os itens B-01 a B-05 do [backlog](../produto/backlog.md), e publica a primeira versão de homologação (B-11). Cada spec é um ciclo completo (`PROCESSO.md` §5). Os itens B-06 a B-10, que completam o MVP, ficam para a Fase 2 (aprovado pelo Diretor em 22/11/2026), com a B-12 ("Como jogar?", incluída pelo Diretor em 30/11/2026; posição na ordem ainda não decidida).
+Proposta do passo 7 do [plano da Fase 0](plano-fase-0.md). A Fase 1 entrega o núcleo jogável: os itens B-01 a B-05 do [backlog](../produto/backlog.md), e publica a primeira versão de homologação (B-11). Cada spec é um ciclo completo (`PROCESSO.md` §5). Os itens B-06 a B-10, que completam o MVP, ficam para a Fase 2 (aprovado pelo Diretor em 22/11/2026), com a B-12 ("Como jogar?", incluída pelo Diretor em 30/11/2026; na ordem, depois da B-10).
 
 ## Specs e ordem
 

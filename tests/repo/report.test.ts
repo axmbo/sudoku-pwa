@@ -556,6 +556,8 @@ interface Call {
   readonly event?: unknown;
   readonly eventPath?: string;
   readonly summary?: boolean;
+  /** Valor de `GITHUB_STEP_SUMMARY` no lugar do arquivo temporário. */
+  readonly summaryPath?: string;
 }
 
 const PUBLISHED_RUN: Needs = { check: ok(), prepare: APPLY, deploy: CONFIRMED };
@@ -578,7 +580,7 @@ function run(call: Call = {}) {
     env.GITHUB_EVENT_PATH = file;
   }
   if (call.eventPath !== undefined) env.GITHUB_EVENT_PATH = call.eventPath;
-  if (call.summary !== false) env.GITHUB_STEP_SUMMARY = summaryFile;
+  if (call.summary !== false) env.GITHUB_STEP_SUMMARY = call.summaryPath ?? summaryFile;
 
   const reply = spawnSync(process.execPath, [script, ...(call.argv ?? [])], {
     cwd: dir,
@@ -877,5 +879,17 @@ describe('report.mjs: comando', () => {
 
     expect(reply.status, reply.stderr).toBe(2);
     expect(reply.stderr).toMatch(/opera(ção|tion)/i);
+  });
+
+  it('CA-006-02: resumo que não pode ser gravado sai 1, com resultado que sairia 0', () => {
+    const blocked = tempDir();
+
+    const writable = run({ argv: named('publish') });
+    const reply = run({ argv: named('publish'), summaryPath: blocked });
+
+    expect(writable.status, writable.stderr).toBe(0);
+    expect(reply.status, reply.stderr).toBe(1);
+    // O motivo cita o que não pôde ser gravado: sem o script, o Node também sai 1.
+    expect(reply.stderr).toContain(blocked);
   });
 });

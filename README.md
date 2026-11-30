@@ -6,7 +6,7 @@ Sudoku em português, instalável, que funciona sem internet, roda bem em celula
 
 ## O que vai ter (MVP)
 
-Níveis de dificuldade medidos por técnica, destaque de conflitos, anotações com desfazer/refazer, timer e estatísticas, desafio diário, e funcionamento offline completo. Detalhes em [docs/produto/visao.md](docs/produto/visao.md).
+Níveis de dificuldade medidos por técnica, destaque de conflitos, anotações com desfazer/refazer, timer e estatísticas, desafio diário, ajuda "Como jogar?" e funcionamento offline completo. Detalhes em [docs/produto/visao.md](docs/produto/visao.md).
 
 ## Como rodar
 

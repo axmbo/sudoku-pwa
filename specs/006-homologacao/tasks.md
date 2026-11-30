@@ -4,7 +4,7 @@
 - **Autores:** `arquiteto` + `eng-testes` · **Análise de consistência:** ok em 29/11/2026, r2 ([analise.md](analise.md))
 - **Estado:** revisão 3, corrigida pela [análise r1](analise.md), com manifestos e estimativas. [ADR 0009](../../docs/adr/0009-homologacao-no-github-pages.md) aceito e divisão aprovada pelo Diretor em 29/11/2026; os 4 achados menores da r2 foram corrigidos em seguida.
 
-**Divisão** (plano, "Divisão da spec"; um PR e uma revisão por parte): **006a**, nada com permissão de escrita, T01 a T07; **006b**, publicar e retirar, T08 a T11. Ordem: T01 primeiro; T02; T03; T03b (acrescentada pelo Diretor em 29/11/2026, M-031); T04 e T05 depois de T03b (T05 também usa T02); T04b (acrescentada pelo Diretor em 29/11/2026, M-031) entre o RED e o GREEN da T04, com um só GREEN para as duas; T04c (idem, M-031) depois desse GREEN; T05b (idem, M-031) depois da T05 e antes da T06; T06 depois de T03; T07 depois de T02, T04, T04b e T04c. Na 006b: T08 (depois de T04 e T05), T09 (depois de T02 e T06), T10 (depois de T06, T08 e T09), T11. Nenhuma tarefa cria tag, faz push de tag, publica ou muda configuração do GitHub.
+**Divisão** (plano, "Divisão da spec"; um PR e uma revisão por parte): **006a**, nada com permissão de escrita, T01 a T07; **006b**, publicar e retirar, T08 a T11. Ordem: T01 primeiro; T02; T03; T03b (acrescentada pelo Diretor em 29/11/2026, M-031); T04 e T05 depois de T03b (T05 também usa T02); T04b (acrescentada pelo Diretor em 29/11/2026, M-031) entre o RED e o GREEN da T04, com um só GREEN para as duas; T04c (idem, M-031) depois desse GREEN; T05b (idem, M-031) depois da T05 e antes da T06; T06 depois de T03; T06b (acrescentada pelo Diretor em 29/11/2026, M-031) entre o RED e o GREEN da T06, com um só GREEN para as duas; T07 depois de T02, T04, T04b e T04c. Na 006b: T08 (depois de T04 e T05), T09 (depois de T02 e T06), T10 (depois de T06, T08 e T09), T11. Nenhuma tarefa cria tag, faz push de tag, publica ou muda configuração do GitHub.
 
 **CA por parte, pela coluna de testes:** a 006a fecha sozinha 15, 20, 30, 31, 33 e 34 (a T11 ainda confere o 20 e o 30 no endereço real). Os CA 16, 18 e 32 têm na 006a só o E2E; o passo manual ou com tag real deles é da T11, então fecham na 006b. Total: 006a, 6 CA; 006b, 30.
 
@@ -233,12 +233,33 @@ Regras para os testes de todas as tarefas:
   - `docs/estado.md`
   - `specs/006-homologacao/tasks.md`: "Regras para os testes" e a seção desta tarefa
   - `specs/006-homologacao/spec.md#L37-40`, `#L76-83`, `#L92-104`, `#L108-111`, `#L116-119`, `#L131-138`, `#L235`
-  - `specs/006-homologacao/plan.md#L93-99`, `#L165-199`, `#L265`, `#L306-343`
+  - `specs/006-homologacao/plan.md#L93-99`, `#L33`, `#L59`, `#L165-199`, `#L265`, `#L306-343`
   - `docs/adr/0001-stack-e-ferramentas.md#L34-49`
   - `vitest.config.ts`
   - `src/domain/solver.prop.test.ts#L1-20` (convenção de `PROP_TIMEOUT`)
 - **Estimativa** (otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 106/260/519 mil (7/26/60 min); `dev` 54/102/229 mil (4/10/26 min); fechamento 90/120/155 mil. ctx inicial ~6,3 mil.
 - **Agentes:** `eng-testes` → `dev`
+
+## T06b — Guardas do relatório e da medição: códigos de saída e entradas de forma errada
+
+- **CA cobertos:** CA-006-02, 11, 13, 28. Entra por decisão do Diretor de 29/11/2026, entre o RED e o GREEN da T06 (M-031; `notas.md`): comportamento do contrato sem teste. Um só GREEN atende T06 e T06b.
+- **tdd:** sim
+- **Testes esperados:**
+  - `tests/repo/measure.test.ts`, saídas (CA-006-13, 28): argumento desconhecido, `--report` ausente e `--out` ausente saem 2; `--out` que não pode ser gravado sai 1; relatório com JSON válido de forma errada (`null`, lista, número) sai 0 e grava `n/d`.
+  - `tests/repo/report.test.ts`, erro inesperado (CA-006-02): resumo que não pode ser gravado (`GITHUB_STEP_SUMMARY` apontando para um diretório) sai 1, com resultado que sairia 0.
+  - Mesmo arquivo, forma errada (CA-006-02, 11): `NEEDS_JSON` `null`, lista, número e entrada de job que não é objeto saem 2, sem resumo; medição com JSON válido de forma errada (`null`, `{}`, linhas que não são lista) aparece como `n/d`, nunca como dentro do orçamento, e não muda o código.
+  - Mesmo arquivo, operação inválida (CA-006-02): `--operation` fora de `publish`, `retire`, `init` e `restore` sai 2, mesmo com evento que permitiria deduzir.
+- **via 7b para mutantes:** não — os scripts não existem; todos os testes nascem vermelhos.
+- **Arquivos a criar/alterar:** `tests/repo/report.test.ts`, `tests/repo/measure.test.ts` (e `tests/repo/report-contract.ts`, se preciso). O `plan.md` já foi corrigido junto com esta seção.
+- **Manifesto de contexto** (lista fechada; ~11 mil tokens sem L0, estimado pelos bytes):
+  - `CLAUDE.md` (L0, automático)
+  - `docs/estado.md`
+  - `specs/006-homologacao/tasks.md`: "Regras para os testes" e a seção desta tarefa
+  - `specs/006-homologacao/plan.md#L165-199`
+  - `tests/repo/report-contract.ts`, `tests/repo/measure.test.ts`
+  - `tests/repo/report.test.ts#L1-66`, `#L564-881`
+- **Estimativa** (otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 75/118/236 mil (5/12/27 min); fechamento junto com o da T06. ctx inicial ~11 mil.
+- **Agentes:** `eng-testes`
 
 ## T07 — E2E do site montado
 

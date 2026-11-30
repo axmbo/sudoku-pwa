@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 describe('scripts/ci/verify-tag.sh', () => {
-  it('REL-01: recusa tag cujo nome gravado no objeto difere do ref e cita o nome', () => {
+  it('CA-006-07 (REL-01): recusa tag cujo nome gravado no objeto difere do ref e cita o nome', () => {
     const scene = makeScene();
     git(scene, 'tag', '-a', 'v1.0.0', '-m', 'release antiga');
     // Reaproveita o objeto da tag v1.0.0 sob outro nome v* (ataque de replay).
@@ -41,11 +41,11 @@ describe('scripts/ci/verify-tag.sh', () => {
 
     const r = runScript(scene, 'v9.9.9', makeSigners(scene), 'main');
 
-    expect(r.status).not.toBe(0);
-    expect(r.stderr).toContain('v1.0.0');
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("o nome gravado na tag ('v1.0.0') difere do ref 'v9.9.9'");
   });
 
-  it('REL-02: recusa tag cujo commit alvo não é alcançável da main e cita a main', () => {
+  it('CA-006-08 (REL-02): recusa tag cujo commit alvo não é alcançável da main e cita a main', () => {
     const scene = makeScene();
     git(scene, 'switch', '-c', 'feature');
     git(scene, 'commit', '--allow-empty', '-m', 'fora da main');
@@ -54,8 +54,8 @@ describe('scripts/ci/verify-tag.sh', () => {
 
     const r = runScript(scene, 'v1.0.0', makeSigners(scene), 'main');
 
-    expect(r.status).not.toBe(0);
-    expect(r.stderr).toContain('main');
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("não é alcançável de 'main'; release só sai da main");
   });
 });
 
@@ -124,7 +124,7 @@ describe('scripts/ci/verify-tag.sh: comportamento já existente', () => {
     expect(r.stderr).toMatch(/leve|anotada/);
   });
 
-  it('REL-04: recusa tag anotada sem assinatura', () => {
+  it('CA-006-05 (REL-04): recusa tag anotada sem assinatura', () => {
     const scene = makeScene();
     git(scene, 'tag', '-a', 'v1.0.0', '-m', 'sem assinatura');
 
@@ -149,7 +149,7 @@ describe('scripts/ci/verify-tag.sh: comportamento já existente', () => {
     expect(r.stderr).toContain('não tem assinatura SSH');
   });
 
-  it('REL-04: recusa quando o allowed_signers está ausente', () => {
+  it('CA-006-06 (REL-04): recusa quando o allowed_signers está ausente', () => {
     const scene = makeScene();
     gravaTagComAssinaturaFalsa(scene, 'v1.0.0');
 
@@ -159,7 +159,7 @@ describe('scripts/ci/verify-tag.sh: comportamento já existente', () => {
     expect(r.stderr).toContain('allowed_signers ausente ou vazio');
   });
 
-  it('REL-04: recusa quando o allowed_signers está vazio', () => {
+  it('CA-006-06 (REL-04): recusa quando o allowed_signers está vazio', () => {
     const scene = makeScene();
     gravaTagComAssinaturaFalsa(scene, 'v1.0.0');
     const vazio = join(scene.repo, 'vazio');
@@ -169,5 +169,17 @@ describe('scripts/ci/verify-tag.sh: comportamento já existente', () => {
 
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('allowed_signers ausente ou vazio');
+  });
+
+  it('CA-006-06: recusa assinatura que não confere, mesmo com o allowed_signers preenchido', () => {
+    const scene = makeScene();
+    gravaTagComAssinaturaFalsa(scene, 'v1.0.0');
+
+    const r = runScript(scene, 'v1.0.0', makeSigners(scene), 'main');
+
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(
+      "assinatura da tag 'v1.0.0' inválida ou de chave fora do allowed_signers",
+    );
   });
 });

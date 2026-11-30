@@ -19,6 +19,7 @@ Um Sudoku em pt-BR, instalável, que funciona sem internet, roda liso num celula
 5. **Desafio diário**: um puzzle por nível por dia (quatro desafios), o mesmo para todos na mesma data local, gerado no dispositivo, sem servidor.
 6. **PWA**: instalação, offline completo, atualização sem perder o jogo em andamento.
 7. **Persistência local** do jogo em andamento, estatísticas e configurações.
+8. **Como jogar?** (decisão do Diretor, 30/11/2026): ajuda curta, dentro do app, com as regras do Sudoku e os controles por teclado, toque e leitor de tela.
 
 ## Fora do MVP
 

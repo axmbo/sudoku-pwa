@@ -59,6 +59,15 @@ Conferido pela semântica dos itens 14 a 16 aplicada ao texto, não pela execuç
 - Leitura com `-X GET -f` em `repos/` (use parâmetros na URL) e resposta em thread de review por `gh api`, mesmo aprovada: `allow` não abre exceção em `deny` (item 6).
 - Reexecutar CI, disparar workflow e `gh release` ficam com o Diretor (decisão de 29/11/2026).
 
+## Confirmação de 30/11/2026 (passo Manual da T01 da spec 006)
+
+Pedida pelo Diretor. Duas sessões novas em modo não interativo (`claude -p`, `haiku`) na branch `feat/006-homologacao`, com `--allowedTools` cobrindo os quatro comandos, de modo que a recusa só pudesse vir de um `deny`: Claude Code 2.1.278 (terminal) e 2.1.332 (binário da extensão do VS Code, que é o das sessões do projeto).
+
+- Negados nas duas versões: `git push --dry-run origin refs/tags/inexistente`, `gh pr merge --help` e `gh api -X DELETE repos/<o>/<r>/inexistente`.
+- Liberado nas duas: `gh api repos/<o>/<r>` (leitura). `HEAD`, árvore e referências remotas não mudaram.
+- Só esses três casos foram executados; as lacunas e o resto seguem conferidos apenas pelo texto.
+- Na `main`, o hook global do Diretor (`~/.claude/hooks/block-main-push.sh`) barra antes o comando que só cite um push: testar trava de push em branch de trabalho.
+
 ## Ressalvas
 
 - O subagente leu só os primeiros 100 mil caracteres das páginas de hooks e skills. Se um detalhe de 4 ou 5 falhar na prática, o comportamento observado prevalece e esta tabela é corrigida.

@@ -66,3 +66,5 @@ Decisões e descobertas durante a execução. Curto: uma linha por item, com dat
 - 30/11 · r1, sem tarefa da 006b: minor 3 (timeout dos testes, [#44](https://github.com/axmbo/sudoku-pwa/issues/44)), nit 8 (escape no resumo), nit 9 (teste do detalhe se `report.test.ts` for tocado) e nit 11 (tamanho do CSS, medir ou manter n/d).
 - 30/11 · Diretor: (1) corrigir bloqueios e nits do [PR #41](https://github.com/axmbo/sudoku-pwa/pull/41) ([parecer](revisao-pr41.md)); (2) os 3 minors da r1 viraram as issues #42, #43 e #44 (`débito`, `minor`): #42 e #43 entram na T08 (M-031, estimativa reaberta), #44 sem tarefa → `tasks.md`, T08.
 - 30/11 · revisão do PR #46 (n3) → T08 a T11: antes do RED, o `curador-pdca` aplica o passo 2c da M-040 aos manifestos de script e a M-038 aos minutos estimados.
+- 30/11 · T01 · passo Manual feito a pedido do Diretor: três negados e a leitura liberada no 2.1.278 e no 2.1.332, em sessões novas → [conferência](../../docs/process/conferencia-claude-code.md), "Confirmação de 30/11/2026".
+- 30/11 · Diretor: aceito o risco da lacuna do `state` em `parseLedger` (T03b a), sem tarefa nova.

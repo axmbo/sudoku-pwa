@@ -939,4 +939,21 @@ describe('report.mjs: comando', () => {
       expect(reply.summary).toBe(baseline.summary);
     },
   );
+
+  // O mesmo evento, sem a opção, permite deduzir a operação.
+  it.each([
+    { operation: 'apagar', name: 'workflow_run', event: WORKFLOW_RUN },
+    { operation: 'Publish', name: 'workflow_run', event: WORKFLOW_RUN },
+    { operation: 'constructor', name: 'workflow_run', event: WORKFLOW_RUN },
+    { operation: 'retirar', name: 'manual', event: dispatch('retirar', TAG) },
+  ])(
+    'CA-006-02: --operation $operation sai 2, mesmo com evento $name que permitiria deduzir',
+    ({ operation, event }) => {
+      const reply = run({ needs: RETIRED_RUN, argv: ['--operation', operation], ...event });
+
+      expect(reply.status, reply.stderr).toBe(2);
+      expect(reply.stderr).toMatch(/opera(ção|tion)/i);
+      expect(reply.summary).toBe('');
+    },
+  );
 });

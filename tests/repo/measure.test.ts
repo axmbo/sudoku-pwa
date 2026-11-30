@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, assert, describe, expect, it } from 'vitest';
@@ -88,6 +88,23 @@ const HOLES = {
   },
 };
 
+function runMeasure(dir: string, args: readonly string[]) {
+  return spawnSync(process.execPath, [script, ...args], {
+    cwd: dir,
+    env: { PATH: process.env.PATH ?? '' },
+    encoding: 'utf8',
+    timeout: SPAWN_TIMEOUT,
+  });
+}
+
+/** Diretório com um relatório válido e o caminho, ainda livre, do resultado. */
+function validRun() {
+  const dir = tempDir();
+  const report = join(dir, 'lhr.json');
+  writeFileSync(report, JSON.stringify(lighthouseReport()));
+  return { dir, report, out: join(dir, 'measure.json') };
+}
+
 /** Roda o comando sobre o texto do relatório (`null`: arquivo ausente) e lê o resultado. */
 function measure(content: string | null): Measurement {
   const dir = tempDir();
@@ -95,12 +112,7 @@ function measure(content: string | null): Measurement {
   const out = join(dir, 'measure.json');
   if (content !== null) writeFileSync(report, content);
 
-  const reply = spawnSync(process.execPath, [script, '--report', report, '--out', out], {
-    cwd: dir,
-    env: { PATH: process.env.PATH ?? '' },
-    encoding: 'utf8',
-    timeout: SPAWN_TIMEOUT,
-  });
+  const reply = runMeasure(dir, ['--report', report, '--out', out]);
 
   expect(reply.status, reply.stderr).toBe(0);
   assert(existsSync(out), 'o resultado não foi gravado em --out');
@@ -168,6 +180,8 @@ describe('measure.mjs', () => {
     { name: 'que não é JSON', content: '<html>erro</html>' },
     { name: 'nulo', content: 'null' },
     { name: 'sem auditorias nem categorias', content: '{}' },
+    { name: 'que é lista', content: '[]' },
+    { name: 'que é número', content: '42' },
   ])('CA-006-13: relatório $name dá n/d, nunca atendido', ({ content }) => {
     const measurement = measure(content);
 
@@ -218,5 +232,50 @@ describe('measure.mjs', () => {
 
   it('CA-006-28: sem poder medir, o comando sai 0 e grava n/d', () => {
     expect(measure(null).status).toBe('n/d');
+  });
+
+  it.each([
+    {
+      name: 'opção desconhecida',
+      args: (report: string, out: string) => ['--report', report, '--out', out, '--surpresa'],
+      message: /--surpresa/,
+    },
+    {
+      name: 'argumento solto',
+      args: (report: string, out: string) => ['--report', report, '--out', out, 'sobrando'],
+      message: /sobrando/,
+    },
+    {
+      name: '--report ausente',
+      args: (_report: string, out: string) => ['--out', out],
+      message: /--report/,
+    },
+    {
+      name: '--out ausente',
+      args: (report: string) => ['--report', report],
+      message: /--out/,
+    },
+  ])('CA-006-13: $name sai 2, sem gravar resultado', ({ args, message }) => {
+    const { dir, report, out } = validRun();
+
+    const reply = runMeasure(dir, args(report, out));
+
+    expect(reply.status, reply.stderr).toBe(2);
+    expect(reply.stderr).toMatch(message);
+    expect(existsSync(out)).toBe(false);
+  });
+
+  it('CA-006-28: sem conseguir gravar o resultado em --out, o comando sai 1', () => {
+    const { dir, report, out } = validRun();
+    const blocked = join(dir, 'ocupado');
+    mkdirSync(blocked);
+
+    const writable = runMeasure(dir, ['--report', report, '--out', out]);
+    const reply = runMeasure(dir, ['--report', report, '--out', blocked]);
+
+    expect(writable.status, writable.stderr).toBe(0);
+    expect(reply.status, reply.stderr).toBe(1);
+    // O motivo cita o que não pôde ser gravado: sem o script, o Node também sai 1.
+    expect(reply.stderr).toContain(blocked);
   });
 });

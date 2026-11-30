@@ -21,10 +21,15 @@ npm run check    # typecheck + lint + testes (o gate local)
 
 Os demais scripts (`build`, `preview`, `test`, `test:prop`, `test:mut`, `e2e`, `lighthouse`, `lint`, `format`, `typecheck`, `audit`) estão no [package.json](package.json).
 
+## Homologação
+
+Cada tag de pré-versão assinada (`vX.Y.Z-marca`) é publicada em `https://sudoku.axmbo.dev/hml/<tag>/`, identificada na tela, e fica no ar até ser retirada. Nenhuma versão foi publicada ainda: falta configurar o domínio e o repositório. Operação, consulta e provas no [runbook de homologação](docs/runbooks/homologacao.md).
+
 ## Documentação
 
 | Para | Leia |
 |---|---|
+| Publicar, retirar ou conferir uma versão de homologação | [docs/runbooks/homologacao.md](docs/runbooks/homologacao.md) |
 | Contribuir (pessoas e IAs) | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Entender o processo de engenharia | [PROCESSO.md](PROCESSO.md) |
 | Princípios que não mudam | [docs/constituicao.md](docs/constituicao.md) |

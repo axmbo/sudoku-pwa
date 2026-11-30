@@ -91,3 +91,4 @@ Decisões e descobertas durante a execução. Curto: uma linha por item, com dat
 - 30/11 · T09 · para a T10: o artefato da medição se chama `measure` e traz `measure.json` na raiz; `include-hidden-files` fica desligado, por isso ele não é gravado em `.lighthouseci/`.
 - 30/11 · T09 · fica para a tag real: Chrome do runner `ubuntu-latest` sob o LHCI, emissão do atestado e a execução do `release.yml` no GitHub.
 - 30/11 · T09 · para a T11: conferir se `docs/runbooks/assinatura.md#L138-142` precisa citar os jobs novos de `release.yml` (atestado e medição do LHCI); não conferido na T09, pendente da T11.
+- 30/11 · T10 · preparo antes do RED (M-040, M-038): manifesto por agente e estimativas refeitas, sem mudar escopo, CA nem testes esperados; nit 6 segue sem escolha → `tasks.md`, T10. Por leitura, não testado: `gh` pede `GH_TOKEN` no passo; o `git push` do `confirm` pede checkout do `deploy` com credencial.

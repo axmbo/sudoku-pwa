@@ -1,15 +1,15 @@
 // @ts-check
 // Conferência de uma versão publicada em homologação (spec 006, CA-006-12). Uso:
 // node scripts/ci/verify-published.mjs --version <tag> --ledger <arquivo> --repo <dono/repo>
-//   --base-url <url> [--main-ref origin/main]
+//   --base-url <url> [--main-ref refs/remotes/origin/main]
 
-import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { parseLedger } from './ledger.mjs';
-import { sha256, verifyProvenance } from './provenance.mjs';
+import { ghRunner, onMain, sha256, verifyProvenance } from './provenance.mjs';
+import { encodePath } from './wait-url.mjs';
 
 /**
  * @typedef {import('./provenance.mjs').GhRunner} GhRunner
@@ -31,7 +31,7 @@ import { sha256, verifyProvenance } from './provenance.mjs';
 
 const USAGE =
   'Uso: verify-published.mjs --version <tag> --ledger <arquivo> --repo <dono/repo> ' +
-  '--base-url <url> [--main-ref origin/main]';
+  '--base-url <url> [--main-ref refs/remotes/origin/main]';
 const EXIT_CODES = {
   unexpected: 1,
   'not-online': 3,
@@ -103,9 +103,7 @@ async function verify({ version, ledger, repo, baseUrl, mainRef }, env, deps, di
       {
         repo,
         gh: deps.gh,
-        isOnMain: (sha) =>
-          spawnSync('git', ['merge-base', '--is-ancestor', sha, mainRef], { cwd: deps.cwd, env })
-            .status === 0,
+        isOnMain: onMain(mainRef, { cwd: deps.cwd, env }),
       },
     );
 
@@ -131,7 +129,7 @@ async function downloadFiles(versionUrl, files, deps, dir) {
   /** @type {Map<string, string>} */
   const downloaded = new Map();
   for (const [path, hash] of Object.entries(files)) {
-    const url = `${versionUrl}/${path}`;
+    const url = `${versionUrl}/${encodePath(path)}`;
     const content = await deps.download(url).catch((error) => {
       throw unexpected(path, error);
     });
@@ -151,7 +149,8 @@ async function downloadFiles(versionUrl, files, deps, dir) {
 
 /**
  * Prova de que a conferência reprova: a cópia alterada de um arquivo tem de ser recusada pelo
- * `gh`; outra reprovação não conta.
+ * `gh`; outra reprovação não conta. O `gh` também sai com erro por rede, limite de requisições ou
+ * autenticação, por isso a recusa só vale se o original ainda passar depois dela.
  *
  * @param {Map<string, string>} downloaded não vazio: a lista vazia já foi reprovada
  * @param {(targets: readonly string[]) => import('./provenance.mjs').ProvenanceResult} provenanceOf
@@ -168,6 +167,15 @@ function assertRejectsAltered(downloaded, provenanceOf, dir) {
       'provenance',
       path,
       `a cópia alterada não foi conferida: ${result.reason}: ${result.detail}`,
+    );
+  }
+  const again = provenanceOf([original]);
+  if (!again.ok) {
+    throw new Failure(
+      'provenance',
+      path,
+      `a recusa da cópia alterada não conta, o original deixou de passar: ${again.reason}: ` +
+        again.detail,
     );
   }
 }
@@ -227,10 +235,7 @@ function defaultDeps(env) {
   const cwd = process.cwd();
   return {
     cwd,
-    gh: (args) => {
-      const r = spawnSync('gh', args, { cwd, env, encoding: 'utf8' });
-      return { status: r.status, stderr: r.error ? r.error.message : r.stderr };
-    },
+    gh: ghRunner({ cwd, env }),
     download: async (url) => {
       const response = await fetch(url);
       return response.status === 200 ? new Uint8Array(await response.arrayBuffer()) : null;

@@ -1,6 +1,7 @@
 // @ts-check
 // Conferência de proveniência (spec 006, CA-006-12): dono único do que se exige do `gh`.
 
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
@@ -70,6 +71,32 @@ export function verifyProvenance({ files, name, commit }, { repo, gh, isOnMain }
     return failed(reason, file, stderr || `gh sem saída de erro (status ${status ?? 'n/d'})`);
   }
   return { ok: true };
+}
+
+/**
+ * O `gh` instalado.
+ *
+ * @param {{ cwd: string, env: NodeJS.ProcessEnv }} options
+ * @returns {GhRunner}
+ */
+export function ghRunner({ cwd, env }) {
+  return (args) => {
+    const r = spawnSync('gh', args, { cwd, env, encoding: 'utf8' });
+    return { status: r.status, stderr: r.error ? r.error.message : r.stderr };
+  };
+}
+
+/**
+ * Commit alcançável da referência no repositório de `cwd`. Passe o nome completo da referência:
+ * tag ou branch homônima captura o nome curto.
+ *
+ * @param {string} ref
+ * @param {{ cwd: string, env: NodeJS.ProcessEnv }} options
+ * @returns {(commit: string) => boolean}
+ */
+export function onMain(ref, { cwd, env }) {
+  return (commit) =>
+    spawnSync('git', ['merge-base', '--is-ancestor', commit, ref], { cwd, env }).status === 0;
 }
 
 /** @param {Uint8Array} content */

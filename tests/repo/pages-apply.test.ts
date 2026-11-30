@@ -39,9 +39,13 @@ import {
 // - o terceiro resumo no `restore --expect` sai com `storage-corrupt`;
 // - o uso incorreto escreve uma linha com `Uso:` na saída de erro.
 // O comando roda copiado para uma pasta sem `node_modules`, sobre um remoto local, com um `gh`
-// falso no PATH e o site no ar num servidor local.
+// falso no PATH e o site no ar num servidor local. Só nos casos de URL base e margem padrão, o
+// servidor dá lugar a um `fetch` em memória (`fake-fetch.mjs`).
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
+const FAKE_FETCH = new URL('./fake-fetch.mjs', import.meta.url).href;
+/** O endereço real do site; os testes só o veem pelo `fetch` em memória. */
+const DEFAULT_BASE = 'https://sudoku.axmbo.dev/';
 
 const TIMEOUT = 90_000;
 /** Menor que a margem padrão (120 s) e que a janela padrão (600 s): quem esperar por elas morre. */
@@ -80,8 +84,16 @@ afterEach(async () => {
 /** O site no ar. Toda resposta, inclusive o 404, leva o `max-age`. */
 async function serve(maxAge: number) {
   const files = new Map<string, string>([['index.html', ROOT_PAGE]]);
+  /** Caminhos (a raiz é `''`) em que o servidor derruba a conexão sem responder. */
+  const dropped = new Set<string>();
+  const drops: string[] = [];
   const server = createServer((request, response) => {
     const path = new URL(request.url ?? '/', 'http://local').pathname.slice(1);
+    if (dropped.has(path)) {
+      drops.push(path);
+      request.socket.destroy();
+      return;
+    }
     const content = files.get(path === '' || path.endsWith('/') ? `${path}index.html` : path);
     response.writeHead(content === undefined ? 404 : 200, {
       'cache-control': `max-age=${maxAge}`,
@@ -96,6 +108,9 @@ async function serve(maxAge: number) {
   return {
     url: `http://127.0.0.1:${address.port}/`,
     files,
+    dropped,
+    /** Os caminhos das conexões de fato derrubadas. */
+    drops,
     /** O deploy do Pages: o `hml/` passa a ser o do artefato; a raiz não muda. */
     deploy(site: Tree) {
       for (const path of [...files.keys()]) if (path.startsWith('hml/')) files.delete(path);
@@ -301,13 +316,18 @@ function parseOutputs(text: string): Record<string, string> {
 }
 
 /** Assíncrono: o servidor responde neste mesmo processo. */
-function cli(world: World, args: readonly string[], env: NodeJS.ProcessEnv = {}): Promise<Run> {
+function cli(
+  world: World,
+  args: readonly string[],
+  env: NodeJS.ProcessEnv = {},
+  nodeArgs: readonly string[] = [],
+): Promise<Run> {
   const output = join(tempDir(), 'github-output');
   writeFileSync(output, '');
   return new Promise<Run>((done, fail) => {
     const child = spawn(
       process.execPath,
-      [join(toolDir, 'scripts', 'ci', 'pages-apply.mjs'), ...args],
+      [...nodeArgs, join(toolDir, 'scripts', 'ci', 'pages-apply.mjs'), ...args],
       {
         cwd: world.scene.repo,
         env: { ...world.env, GITHUB_OUTPUT: output, ...env },
@@ -796,6 +816,29 @@ describe('pages-apply.mjs: armazenamento, estado no ar e erro', { timeout: TIMEO
     expect(remoteRefs(world)).toBe(before);
   });
 
+  // O `index.html` é conferido de novo pelo `waitOnline`; os demais, só arquivo a arquivo.
+  it.each(['assets/app.js', 'assets/app.css'])(
+    'CA-006-11: confirm sai 7 sem enviar quando só o %s da versão publicada mudou',
+    async (path) => {
+      const world = await makeWorld();
+      await given(world, [online(V1, world.commit, BUILD_1)]);
+      const prepared = await publish(world, V2, world.commit, BUILD_2);
+      expect(prepared.code, prepared.stderr).toBe(0);
+      deploy(world, prepared.work);
+      const served = `hml/${V2}/${path}`;
+      expect(world.live.files.get(served)).toBe(BUILD_2[path]);
+      world.live.files.set(served, 'antigo');
+      const before = remoteRefs(world);
+
+      const r = await confirm(world, prepared.work);
+
+      expectFailure(r, 7, 'deploy', 'url-check-failed');
+      expect(r.outputs.detail).toContain(`${urlOf(world, V2)}${path}`);
+      expect(r.outputs).not.toHaveProperty('confirmed');
+      expect(remoteRefs(world)).toBe(before);
+    },
+  );
+
   it('CA-006-11: erro inesperado, o remoto inacessível, sai 1', async () => {
     const world = await makeWorld();
     await given(world, [online(V1, world.commit, BUILD_1)]);
@@ -1000,6 +1043,91 @@ describe('pages-apply.mjs: restauração', { timeout: TIMEOUT }, () => {
 
     expect(remoteRefs(world)).toBe(before);
   });
+
+  // Resposta sem `max-age` não é falha (vale 600 s) e fica fora daqui.
+  it.each([
+    ['CA-006-11', 'o hml/state.sha256 (leitura do max-age)', 'hml/state.sha256'],
+    ['CA-006-14', 'a raiz', ''],
+  ])('%s: restore sai 6 sem montar quando %s não responde', async (_ca, _case, path) => {
+    const world = await makeWorld();
+    await given(world, [online(V1, world.commit, BUILD_1)]);
+    world.live.dropped.add(path);
+    const before = remoteRefs(world);
+
+    const r = await prepare(world, 'restore');
+
+    expect(world.live.drops).toContain(path);
+    expectFailure(r, 6, RESTORE_STAGE, 'live-state-diverged');
+    expectNoSite(r.work);
+    expect(remoteRefs(world)).toBe(before);
+  });
+});
+
+/** O site em memória, sem rede, para o comando que roda sobre a base padrão. */
+function inMemorySite(world: World, files: Tree) {
+  const dir = tempDir();
+  const config = join(dir, 'site.json');
+  const log = join(dir, 'requests.log');
+  writeFileSync(log, '');
+  writeFileSync(config, JSON.stringify({ base: DEFAULT_BASE, files, log }));
+  return {
+    run: (args: readonly string[]) =>
+      cli(world, args, { FAKE_SITE: config }, ['--import', FAKE_FETCH]),
+    requests: (): { url: string; at: number }[] =>
+      readFileSync(log, 'utf8')
+        .split('\n')
+        .filter(Boolean)
+        .map((line) => JSON.parse(line) as { url: string; at: number }),
+  };
+}
+
+describe('pages-apply.mjs: padrões', { timeout: TIMEOUT }, () => {
+  /** `prepare` de publicação da `V2` sobre um armazenamento com a `V1`, sem base nem margem. */
+  async function publishingV2(served: Tree = {}) {
+    const world = await makeWorld();
+    const { tree } = await storageOf([online(V1, world.commit, BUILD_1)]);
+    seed(world, tree);
+    const site = inMemorySite(world, { 'index.html': ROOT_PAGE, ...siteOf(tree), ...served });
+    const work = newWorkDir();
+    const args = [
+      'prepare',
+      '--operation',
+      'publish',
+      '--work-dir',
+      work,
+      ...publishArgs(V2, world.commit, BUILD_2),
+    ];
+    return { world, site, work, args };
+  }
+
+  it('CA-006-21: sem --base-url, o prepare só consulta a base padrão e informa a url sob ela', async () => {
+    const { site, args } = await publishingV2();
+
+    const r = await site.run([...args, '--margin', '0']);
+
+    expect(r.code, r.stderr).toBe(0);
+    expect(r.outputs.decision).toBe('apply');
+    expect(r.outputs.url).toBe(`${DEFAULT_BASE}hml/${V2}/`);
+    const urls = site.requests().map(({ url }) => url);
+    expect(urls).toContain(`${DEFAULT_BASE}hml/state.sha256`);
+    expect(urls).toContain(DEFAULT_BASE);
+    expect(urls.filter((url) => !url.startsWith(DEFAULT_BASE))).toEqual([]);
+  });
+
+  it('CA-006-11: sem --margin, o estado divergente só sai 6 depois de 120 s além da janela', async () => {
+    const { world, site, work, args } = await publishingV2({ 'hml/state.sha256': 'f'.repeat(64) });
+    const before = remoteRefs(world);
+
+    const r = await site.run([...args, '--base-url', DEFAULT_BASE]);
+
+    expectFailure(r, 6, 'prepare', 'live-state-diverged');
+    // Segundos simulados até o último pedido; a espera real mataria o processo (`RUN_TIMEOUT`).
+    const waited = site.requests().at(-1)?.at;
+    expect(waited).toBeGreaterThan(110);
+    expect(waited).toBeLessThanOrEqual(120);
+    expectNoSite(work);
+    expect(remoteRefs(world)).toBe(before);
+  });
 });
 
 describe('pages-apply.mjs: opções e ambiente', { timeout: TIMEOUT }, () => {
@@ -1081,6 +1209,26 @@ describe('pages-apply.mjs: opções e ambiente', { timeout: TIMEOUT }, () => {
 
     expect(remoteRefs(world)).toBe(before);
   });
+
+  // `--margin=-1`: em dois argumentos, o `parseArgs` recusaria o `-1` antes da guarda.
+  it.each(['abc', '-1'])(
+    'CA-006-11: prepare com --margin=%s sai 2 sem mudar o remoto nem gravar saída',
+    async (value) => {
+      const world = await makeWorld();
+      await given(world, [online(V1, world.commit, BUILD_1)]);
+      const before = remoteRefs(world);
+
+      const r = await prepare(world, 'publish', [
+        ...publishArgs(V2, world.commit, BUILD_2),
+        `--margin=${value}`,
+      ]);
+
+      expectUsage(r);
+      expect(r.stderr).toContain('--margin não é um número de segundos');
+      expect(r.raw).toBe('');
+      expect(remoteRefs(world)).toBe(before);
+    },
+  );
 });
 
 describe('pages-apply.mjs settle', { timeout: TIMEOUT }, () => {
@@ -1165,6 +1313,31 @@ describe('pages-apply.mjs settle', { timeout: TIMEOUT }, () => {
       expect(r.outputs.detail).toContain('200');
     },
   );
+
+  it.each([
+    ['since', 'abc'],
+    ['since', '-1'],
+    ['max-age', 'abc'],
+    ['max-age', '-1'],
+  ])('CA-006-22: com --%s=%s, sai 2 sem mudar o remoto nem gravar saída', async (name, value) => {
+    const world = await makeWorld();
+    const before = remoteRefs(world);
+    // A outra opção vale, e a janela é curta: sem a guarda, o comando seguiria.
+    const values = { since: seconds(), 'max-age': '1', [name]: value };
+
+    const r = await cli(world, [
+      'settle',
+      '--confirmed=true',
+      `--url=${urlOf(world, V1)}`,
+      `--since=${values.since}`,
+      `--max-age=${values['max-age']}`,
+    ]);
+
+    expectUsage(r);
+    expect(r.stderr).toContain(`--${name} não é um número de segundos`);
+    expect(r.raw).toBe('');
+    expect(remoteRefs(world)).toBe(before);
+  });
 
   it('CA-006-22: com --since vazio, espera a janela inteira a partir de agora', async () => {
     const world = await makeWorld();

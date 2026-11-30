@@ -1,113 +1,43 @@
 // Teste estático da execução da tag (spec 006, T09), sobre o texto dos workflows, sem dependência
-// nova. A leitura supõe a indentação de 2 espaços que o prettier impõe ao YAML.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+// nova; a leitura do YAML está em `workflow-text.ts`.
+import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-
-const root = fileURLToPath(new URL('../../', import.meta.url));
-const workflows = `${root}.github/workflows/`;
+import {
+  commands,
+  entry,
+  EXPRESSION_IN_RUN,
+  expectNvmrcBeforeNode,
+  inside,
+  isAction,
+  job,
+  needsOf,
+  nodeScripts,
+  PINNED_ACTION,
+  rawRunBlocks,
+  read,
+  scalar,
+  significant,
+  type Step,
+  stepsOf,
+  usedActions,
+  workflow,
+  workflows,
+  writesOf,
+} from './workflow-text';
 
 /** Workflows que podem pedir permissão de escrita de publicação. */
-const WRITERS = ['release.yml'];
+const WRITERS = ['release.yml', 'pages.yml'];
+
+/** Escritas que o `pages.yml` pode pedir, job a job (spec 006, plano, tabela dos jobs). */
+const PAGES_WRITES = new Map([
+  ['deploy', ['contents: write', 'id-token: write', 'pages: write']],
+  ['rollback', ['id-token: write', 'pages: write']],
+]);
 
 const PUBLISH_WRITE =
   /\bwrite-all\b|\b(contents|pages|id-token|attestations)["']?\s*:\s*["']?write\b/;
 
-interface Step {
-  /** Linhas do passo, com o `- ` trocado por espaços: as chaves ficam na coluna 8. */
-  readonly lines: readonly string[];
-}
-
-function read(path: string): string {
-  expect(existsSync(path), `arquivo ausente: ${path}`).toBe(true);
-  return readFileSync(path, 'utf8');
-}
-
-/** Sem linhas vazias, linhas de comentário e comentários no fim da linha (os sem aspas). */
-function significant(text: string): string[] {
-  return text
-    .split('\n')
-    .filter((line) => !/^\s*(#|$)/.test(line))
-    .map((line) => line.replace(/\s+#[^'"]*$/, '').trimEnd());
-}
-
-const indentOf = (line: string) => line.length - line.trimStart().length;
-
-/** Linhas seguintes à de índice `at` com indentação maior que `indent`. */
-function childrenOf(lines: readonly string[], at: number, indent: number): string[] {
-  const rest = lines.slice(at + 1);
-  const end = rest.findIndex((line) => indentOf(line) <= indent);
-  return end === -1 ? rest : rest.slice(0, end);
-}
-
-/** Valor da chave na coluna `indent`: o texto na própria linha e as linhas filhas, aparadas. */
-function entry(lines: readonly string[], key: string, indent: number): string[] | undefined {
-  const head = new RegExp(`^ {${indent}}${key}:(?:\\s+(.*))?$`);
-  const at = lines.findIndex((line) => head.test(line));
-  if (at === -1) return undefined;
-  const inline = head.exec(lines[at] ?? '')?.[1];
-  const children = childrenOf(lines, at, indent).map((line) => line.trim());
-  return inline === undefined ? children : [inline, ...children];
-}
-
-const unquote = (value: string) => value.replace(/^(['"])(.*)\1$/, '$2');
-
-function scalar(lines: readonly string[], key: string, indent: number): string | undefined {
-  const value = entry(lines, key, indent);
-  return value === undefined ? undefined : unquote(value.join(' '));
-}
-
-function release() {
-  const text = read(`${workflows}release.yml`);
-  const lines = significant(text);
-  const at = lines.indexOf('jobs:');
-  expect(at, 'release.yml sem `jobs:`').toBeGreaterThanOrEqual(0);
-  const body = childrenOf(lines, at, 0);
-  const jobs = new Map<string, string[]>();
-  body.forEach((line, i) => {
-    const id = /^ {2}([\w-]+):$/.exec(line)?.[1];
-    if (id !== undefined) jobs.set(id, childrenOf(body, i, 2));
-  });
-  return { text, lines, jobs };
-}
-
-function job(jobs: ReadonlyMap<string, string[]>, id: string): string[] {
-  const lines = jobs.get(id);
-  expect(lines, `job ausente em release.yml: ${id}`).toBeDefined();
-  return lines ?? [];
-}
-
-function stepsOf(jobLines: readonly string[]): Step[] {
-  const at = jobLines.indexOf('    steps:');
-  if (at === -1) return [];
-  const steps: string[][] = [];
-  for (const line of childrenOf(jobLines, at, 4)) {
-    if (line.startsWith('      - ')) steps.push([`        ${line.slice(8)}`]);
-    else steps.at(-1)?.push(line);
-  }
-  return steps.map((lines) => ({ lines }));
-}
-
-/** Comandos do `run:` do passo, um por linha; vazio se o passo não tem `run:`. */
-function commands(step: Step): string[] {
-  const value = entry(step.lines, 'run', 8) ?? [];
-  return value.filter((line) => !/^[|>][+-]?\d?$/.test(line));
-}
-
-const uses = (step: Step) => scalar(step.lines, 'uses', 8) ?? '';
-const isAction = (name: string) => (step: Step) => uses(step).startsWith(`${name}@`);
-
-/** Chave de um bloco do passo (`with` ou `env`). */
-function inside(step: Step, block: 'with' | 'env', key: string): string | undefined {
-  const at = step.lines.indexOf(`        ${block}:`);
-  return at === -1 ? undefined : scalar(childrenOf(step.lines, at, 8), key, 10);
-}
-
-/** Dependências do job, em qualquer das três formas de `needs:`. */
-function needsOf(jobLines: readonly string[]): string[] {
-  const value = entry(jobLines, 'needs', 4) ?? [];
-  return value.join(' ').match(/[\w][\w-]*/g) ?? [];
-}
+const release = () => workflow('release.yml');
 
 function allNeedsOf(jobs: ReadonlyMap<string, string[]>, id: string): Set<string> {
   const seen = new Set<string>();
@@ -120,21 +50,8 @@ function allNeedsOf(jobs: ReadonlyMap<string, string[]>, id: string): Set<string
   return seen;
 }
 
-/** Conteúdo bruto de cada `run:`, com os comentários: o GitHub expande expressões neles também. */
-function rawRunBlocks(text: string): string[] {
-  const lines = text.split('\n');
-  return lines.flatMap((line, at) => {
-    const head = /^(\s*(?:- )?)run:(.*)$/.exec(line);
-    if (!head) return [];
-    const column = head[1]?.length ?? 0;
-    const rest = lines.slice(at + 1);
-    const end = rest.findIndex((next) => next.trim() !== '' && indentOf(next) <= column);
-    return [[head[2] ?? '', ...(end === -1 ? rest : rest.slice(0, end))].join('\n')];
-  });
-}
-
 describe('release.yml: execução da tag (estático)', () => {
-  it('CA-006-04: só tag v* dispara o release, e só o job attest pede escrita, de id-token e attestations', () => {
+  it('CA-006-04: só tag v* dispara o release; escrita, só a do attest e a da tabela do pages.yml', () => {
     const { lines, jobs } = release();
 
     expect(lines).toContain('name: release');
@@ -143,11 +60,20 @@ describe('release.yml: execução da tag (estático)', () => {
     expect(entry(lines, 'permissions', 0)).toEqual(['contents: read']);
 
     const files = readdirSync(workflows).filter((file) => /\.ya?ml$/.test(file));
-    expect(files).toEqual(expect.arrayContaining(['ci.yml', 'codeql.yml', 'release.yml']));
+    expect(files).toEqual(
+      expect.arrayContaining(['ci.yml', 'codeql.yml', 'pages.yml', 'release.yml']),
+    );
     for (const file of files.filter((name) => !WRITERS.includes(name))) {
       const other = significant(read(`${workflows}${file}`)).join('\n');
       expect(other, file).not.toMatch(PUBLISH_WRITE);
     }
+    // A exceção do pages.yml é só a da tabela do plano: nada a mais em job nem no workflow.
+    const pages = workflow('pages.yml');
+    for (const [id, body] of pages.jobs) {
+      expect(writesOf(body), `pages.yml: ${id}`).toEqual(PAGES_WRITES.get(id) ?? []);
+    }
+    expect(writesOf(pages.lines)).toEqual([...PAGES_WRITES.values()].flat().sort());
+    expect(pages.lines.join('\n')).not.toContain('write-all');
 
     const attest = job(jobs, 'attest');
     const granted = entry(attest, 'permissions', 4) ?? [];
@@ -157,10 +83,7 @@ describe('release.yml: execução da tag (estático)', () => {
     ]);
     const yml = lines.join('\n');
     expect(yml).not.toContain('write-all');
-    expect(yml.match(/[\w-]+["']?\s*:\s*["']?write\b/g)?.sort()).toEqual([
-      'attestations: write',
-      'id-token: write',
-    ]);
+    expect(writesOf(lines)).toEqual(['attestations: write', 'id-token: write']);
     expect(yml).not.toMatch(/\bpages["']?\s*:/);
     expect(yml).not.toMatch(/\benvironment["']?\s*:/);
   });
@@ -205,7 +128,7 @@ describe('release.yml: execução da tag (estático)', () => {
     expect(lines.filter((line) => /RUNNER_TEMP\}?\/allowed_signers/.test(line))).toHaveLength(2);
 
     for (const run of rawRunBlocks(text)) {
-      expect(run).not.toMatch(/\$\{\{[^}]*\b(github|inputs|env|needs|steps)\b/);
+      expect(run).not.toMatch(EXPRESSION_IN_RUN);
     }
 
     const name = runs.findIndex((run) =>
@@ -295,9 +218,9 @@ describe('release.yml: execução da tag (estático)', () => {
   it('CA-006-10: attest atesta todos os arquivos do artefato site, e toda action é fixada por SHA', () => {
     const { lines, jobs } = release();
 
-    const used = lines.flatMap((line) => /^\s*(?:- )?uses:\s*(.+)$/.exec(line)?.[1] ?? []);
+    const used = usedActions(lines);
     expect(used.length).toBeGreaterThan(0);
-    for (const action of used) expect(action).toMatch(/^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/);
+    for (const action of used) expect(action).toMatch(PINNED_ACTION);
 
     const steps = stepsOf(job(jobs, 'attest'));
     const downloads = steps.filter(isAction('actions/download-artifact'));
@@ -317,36 +240,10 @@ describe('release.yml: execução da tag (estático)', () => {
 
   it('CA-006-27: todo job que roda Node instala antes a versão do .nvmrc', () => {
     const { jobs } = release();
-    // Em Node antigo, o comando guardado por `import.meta.main` sairia 0 sem conferir nada.
-    expect(existsSync(`${root}.nvmrc`)).toBe(true);
-    const scripts = readdirSync(`${root}scripts/ci/`).filter(
-      (file) => /\.[cm]?[jt]s$/.test(file) || /\bnode\b/.test(read(`${root}scripts/ci/${file}`)),
-    );
+    const scripts = nodeScripts();
     expect(scripts).toContain('release-name.mjs');
-    const runsNode = (step: Step) =>
-      commands(step).some(
-        (command) =>
-          /(^|[\s;&|(])(node|npm|npx)(\s|$)/.test(command) ||
-          scripts.some((file) => command.includes(`scripts/ci/${file}`)),
-      );
-
-    const withNode = [...jobs].filter(([, lines]) => stepsOf(lines).some(runsNode));
-    expect(withNode.map(([id]) => id)).toEqual(
+    expect(expectNvmrcBeforeNode(jobs, scripts)).toEqual(
       expect.arrayContaining(['verify-tag', 'build', 'measure']),
     );
-    for (const [id, lines] of withNode) {
-      const steps = stepsOf(lines);
-      const installed = steps.findIndex(isAction('actions/setup-node'));
-      expect(installed, `${id}: sem actions/setup-node`).toBeGreaterThanOrEqual(0);
-      expect(installed, `${id}: setup-node depois de comando Node`).toBeLessThan(
-        steps.findIndex(runsNode),
-      );
-      for (const setup of steps.filter(isAction('actions/setup-node'))) {
-        expect(uses(setup), id).toMatch(/@[0-9a-f]{40}$/);
-        expect(inside(setup, 'with', 'node-version-file'), id).toBe('.nvmrc');
-        expect(setup.lines.join('\n'), id).not.toMatch(/\bnode-version["']?\s*:/);
-        expect(entry(setup.lines, 'if', 8), id).toBeUndefined();
-      }
-    }
   });
 });

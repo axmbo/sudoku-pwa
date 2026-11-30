@@ -146,13 +146,17 @@ async function verify(
 const lines = (text: string) => text.split('\n').filter((line) => line !== '');
 const OK_LINES = PATHS.map((path) => `OK: ${path}`);
 
-/** Uma linha `Erro: <reason>: <arquivo ou -> <detalhe>` na saída de erro. */
-function errorLine(reason: string, file: string): RegExp {
-  const escaped = file.replace(/[.]/g, '\\.');
-  return new RegExp(`^Erro: ${reason}: ${escaped} .*\\S.*$`, 'm');
+/** O texto como literal dentro de uma expressão regular. */
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-const ANY_FILE = `(${PATHS.map((path) => path.replace(/[.]/g, '\\.')).join('|')}|-)`;
+/** Uma linha `Erro: <reason>: <arquivo ou -> <detalhe>` na saída de erro. */
+function errorLine(reason: string, file: string): RegExp {
+  return new RegExp(`^Erro: ${reason}: ${escapeRegExp(file)} .*\\S.*$`, 'm');
+}
+
+const ANY_FILE = `(${PATHS.map(escapeRegExp).join('|')}|-)`;
 
 describe('verify-published.mjs: conferência aprovada', { timeout: GIT_TIMEOUT }, () => {
   it('CA-006-12: baixa os arquivos da versão listados no registro e aprova um a um', async () => {

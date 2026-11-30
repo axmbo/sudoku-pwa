@@ -300,21 +300,30 @@ Regras para os testes de todas as tarefas:
   - `tests/repo/wait-url.test.ts` (CA-006-11, 21, 23; #43), vermelho próprio: cada requisição tem limite de tempo, e o prazo é único para o conjunto de versões.
 - **via 7b para mutantes:** não
 - **Arquivos a criar/alterar:** `scripts/ci/pages-apply.mjs`, `scripts/ci/verify-published.mjs` (#42), `scripts/ci/provenance.mjs` (#42, se a forma pedir), `scripts/ci/wait-url.mjs` (#43)
-- **Manifesto de contexto** (lista fechada; ~14,5 mil tokens sem L0, estimado a ~4 caracteres por token):
-  - `CLAUDE.md` (L0, automático)
-  - `docs/estado.md`
-  - `specs/006-homologacao/tasks.md`: "Regras para os testes" e a seção desta tarefa
-  - `specs/006-homologacao/spec.md#L53-56`, `#L72-75`, `#L80-91`, `#L96-123`, `#L127-130`, `#L150-153`
-  - `specs/006-homologacao/plan.md#L13`, `#L79-138`, `#L153-163`, `#L306-314`
-  - `specs/006-homologacao/notas.md#L42`, `#L49-51` (avisos da T04 e da T05 para esta tarefa)
-  - `scripts/ci/ledger.mjs#L6-54`, `#L116-134`; `scripts/ci/site.mjs#L14-81`; `scripts/ci/store-branch.sh#L1-6` (a interface está no plano)
-  - `scripts/ci/wait-url.mjs`, `scripts/ci/provenance.mjs`
-  - `scripts/ci/verify-published.mjs#L1-4`, `#L32-54`, `#L94-173`, `#L222-239`
-  - `tests/repo/store-branch.test.ts#L1-60` (remoto local)
-  - `tests/repo/verify-published.test.ts#L46-55`, `#L83-145` (fixtures), `#L195-216` (casos da cópia alterada)
-  - `tests/repo/wait-url.test.ts#L44-107` (servidor e relógio falsos), `#L332-365` (`index.html` das versões)
-  - `vitest.config.ts`
-- **Estimativa** (reaberta em 30/11/2026, M-031; otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 186/272/544 mil (13/27/63 min); `dev` 131/213/479 mil (9/21/55 min); fechamento 90/120/155 mil. ctx inicial ~14,5 mil.
+- **Manifesto de contexto** (lista fechada por agente, sem L0, a ~4 caracteres por token: `eng-testes` ~13,5 mil; `dev` ~10,7 mil, sem contar os testes novos da tarefa):
+  - Os dois:
+    - `CLAUDE.md` (L0, automático)
+    - `docs/estado.md#L5`, `#L8`
+    - `specs/006-homologacao/tasks.md`: "Regras para os testes" e a seção desta tarefa
+    - `specs/006-homologacao/spec.md#L53-56`, `#L72-75`, `#L80-91`, `#L96-123`, `#L127-130`, `#L150-153`
+    - `specs/006-homologacao/plan.md#L13`, `#L79-138`, `#L306-314`
+    - `specs/006-homologacao/notas.md#L42-43`, `#L49-50`, `#L53-54`, `#L65`, `#L67` (avisos para esta tarefa)
+    - `specs/006-homologacao/revisao-r1.md#L13-14` (minors 1 e 2), `#L16-17` (nits 4 e 5)
+    - `package.json#L11-25` (`scripts`; não ler o `package-lock.json`), `tsconfig.json`, `vitest.config.ts`
+    - `scripts/ci/ledger.mjs#L6-54`, `#L116-134`; `scripts/ci/site.mjs#L14-81`; `scripts/ci/store-branch.sh#L1-6` (a interface está no plano)
+    - Definição de `testes_novos`: testes do projeto depois da tarefa menos os de antes (total, não arquivos)
+  - Só `eng-testes`:
+    - `PROCESSO.md#L144-149` (TDD, §6)
+    - `scripts/ci/wait-url.mjs#L16-17`, `#L120-155`; `scripts/ci/provenance.mjs#L30-73`; `scripts/ci/verify-published.mjs#L32-41`, `#L152-173`
+    - `tests/repo/git-fixture.ts#L8-16`, `#L46-67`, `#L81-92`; `tests/repo/site-contract.ts#L37-66`, `#L83-118`
+    - `tests/repo/store-branch.test.ts#L65-103`, `#L127-135` (remoto local)
+    - `tests/repo/verify-published.test.ts#L27-145` (carga e fixtures), `#L195-216` (casos da cópia alterada), `#L388-451` (servidor local e `gh` falso)
+    - `tests/repo/wait-url.test.ts#L1-107` (contrato, servidor e relógio falsos), `#L332-365` (`index.html` das versões)
+  - Só `dev`:
+    - `scripts/ci/wait-url.mjs`, `scripts/ci/provenance.mjs`
+    - `scripts/ci/verify-published.mjs#L1-12`, `#L32-54`, `#L94-173`, `#L222-239`
+    - os testes novos ou alterados no RED desta tarefa
+- **Estimativa** (tokens reabertos em 30/11/2026, M-031; minutos pela M-038; otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 186/271/541 mil (1,9/5,9/19,2 min); `dev` 131/212/477 mil (3,5/8,4/11,2 min); fechamento 90/120/155 mil (1,4/1,7/2,4 min). ctx inicial ~13,5 mil (`eng-testes`) e ~10,7 mil (`dev`).
 - **Agentes:** `eng-testes` → `dev`
 
 ## T09 — Execução da tag (`release.yml`)

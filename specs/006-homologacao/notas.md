@@ -68,3 +68,4 @@ Decisões e descobertas durante a execução. Curto: uma linha por item, com dat
 - 30/11 · revisão do PR #46 (n3) → T08 a T11: antes do RED, o `curador-pdca` aplica o passo 2c da M-040 aos manifestos de script e a M-038 aos minutos estimados.
 - 30/11 · T01 · passo Manual feito a pedido do Diretor: três negados e a leitura liberada no 2.1.278 e no 2.1.332, em sessões novas → [conferência](../../docs/process/conferencia-claude-code.md), "Confirmação de 30/11/2026".
 - 30/11 · Diretor: aceito o risco da lacuna do `state` em `parseLedger` (T03b a), sem tarefa nova.
+- 30/11 · T08 · manifesto com o passo 2c (M-040) deu ~18,4k; o Orquestrador cortou (skill `gestao-contexto`, passo 4): lista por agente e `estado.md` só nas linhas 5 e 8 (`eng-testes` ~13,5k, `dev` ~10,7k, estimados); tokens da T08 refeitos pela soma do ctx; minutos pela M-038. Os tokens do fechamento seguem 120k (a âncora da M-038 é 92k) → `tasks.md`, T08; `metrics.csv`.

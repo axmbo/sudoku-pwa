@@ -19,7 +19,7 @@ npm run dev      # servidor de desenvolvimento
 npm run check    # typecheck + lint + testes (o gate local)
 ```
 
-Os demais scripts (`build`, `preview`, `test`, `test:prop`, `test:mut`, `e2e`, `lint`, `format`, `typecheck`, `audit`) estão no [package.json](package.json).
+Os demais scripts (`build`, `preview`, `test`, `test:prop`, `test:mut`, `e2e`, `lighthouse`, `lint`, `format`, `typecheck`, `audit`) estão no [package.json](package.json).
 
 ## Documentação
 

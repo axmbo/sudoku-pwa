@@ -5,6 +5,8 @@ reports/
 .stryker-tmp/
 playwright-report/
 test-results/
+.lighthouseci/
+measure.json
 *.tsbuildinfo
 .env*
 .claude/settings.local.json

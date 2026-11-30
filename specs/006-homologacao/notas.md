@@ -90,3 +90,4 @@ Decisões e descobertas durante a execução. Curto: uma linha por item, com dat
 - 30/11 · T09 · rodada local do LHCI (Lighthouse 13.6.0, Chrome do sistema, build de homologação, só `localhost`): `measure.mjs` deu `met` sem `n/d` (LCP 768 ms, TBT 3 ms, performance 100, acessibilidade 100, boas práticas 96, a perda vinda do 404 de `/favicon.ico`).
 - 30/11 · T09 · para a T10: o artefato da medição se chama `measure` e traz `measure.json` na raiz; `include-hidden-files` fica desligado, por isso ele não é gravado em `.lighthouseci/`.
 - 30/11 · T09 · fica para a tag real: Chrome do runner `ubuntu-latest` sob o LHCI, emissão do atestado e a execução do `release.yml` no GitHub.
+- 30/11 · T09 · para a T11: conferir se `docs/runbooks/assinatura.md#L138-142` precisa citar os jobs novos de `release.yml` (atestado e medição do LHCI); não conferido na T09, pendente da T11.

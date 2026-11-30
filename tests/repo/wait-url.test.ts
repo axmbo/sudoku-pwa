@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Ledger } from './ledger-contract';
 import { sha256 } from './site-contract';
 
@@ -376,5 +376,135 @@ describe('index.html das versões no ar', () => {
 
     await expect(checked).rejects.toThrow(motive);
     await expect(checked).rejects.toThrow(`/hml/${name}/`);
+  });
+
+  it('CA-006-21: o prazo é um só para o conjunto das versões no ar', async () => {
+    const module = await loadWaitUrl();
+    // A primeira passa aos 600 s e a segunda aos 1200: cada uma caberia num prazo próprio.
+    const staggered = world((path, at) => {
+      const name = path.split('/')[2] ?? '';
+      return at < T0 + (name === first ? 600 : 1200) ? OLD : { status: 200, body: name };
+    });
+
+    await expect(module.waitOnline(target, staggered.deps)).rejects.toThrow(`/hml/${second}/`);
+    expectDeadline(staggered.elapsed());
+
+    // A primeira só passa no fim do prazo: a segunda ainda é conferida.
+    const lastMoment = world((path, at) => {
+      const name = path.split('/')[2] ?? '';
+      return name === first && at < T0 + TIMEOUT ? OLD : { status: 200, body: name };
+    });
+
+    await expect(module.waitOnline(target, lastMoment.deps)).resolves.toBeUndefined();
+  });
+});
+
+describe('limite de tempo por requisição', () => {
+  /** Teto do limite de uma requisição, em milissegundos. */
+  const REQUEST_LIMIT = SLACK * 1000;
+  const NAMES = ['v0.1.0-rc.1', 'v0.1.0-rc.10'];
+  const ledger: Ledger = {
+    schema: 1,
+    versions: NAMES.map((name) => ({
+      name,
+      commit: 'a'.repeat(40),
+      state: 'online',
+      files: { 'index.html': sha256('novo') },
+    })),
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /** O limite é o `AbortSignal.timeout`; com `cut`, ele vence logo, sem esperar o tempo real. */
+  function spyLimits({ cut = false } = {}): number[] {
+    const limits: number[] = [];
+    const real = AbortSignal.timeout.bind(AbortSignal);
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation((milliseconds) => {
+      limits.push(milliseconds);
+      if (!cut) return real(milliseconds);
+      const controller = new AbortController();
+      setImmediate(() => controller.abort(new DOMException('tempo esgotado', 'TimeoutError')));
+      return controller.signal;
+    });
+    return limits;
+  }
+
+  it.each<[string, (module: WaitModule, deps: Deps) => Promise<unknown>]>([
+    ['readMaxAge', (module, deps) => module.readMaxAge(URL_STATE, deps)],
+    [
+      'waitPublished',
+      (module, deps) =>
+        module.waitPublished({ url: URL_INDEX, hash: sha256('novo'), timeout: TIMEOUT }, deps),
+    ],
+    ['waitGone', (module, deps) => module.waitGone({ url: URL_INDEX, timeout: TIMEOUT }, deps)],
+    ['settleGone', (module, deps) => module.settleGone({ url: URL_INDEX }, deps)],
+    [
+      'waitState',
+      (module, deps) =>
+        module.waitState({ url: URL_STATE, digest: 'x', init: false, timeout: TIMEOUT }, deps),
+    ],
+    ['observeRoot', (module, deps) => module.observeRoot(BASE, deps)],
+    [
+      'assertRootUnchanged',
+      async (module, deps) => {
+        const observed = await module.observeRoot(BASE, deps);
+        await module.assertRootUnchanged({ url: BASE, observed }, deps);
+      },
+    ],
+    [
+      'waitOnline',
+      (module, deps) => module.waitOnline({ baseUrl: BASE, ledger, timeout: TIMEOUT }, deps),
+    ],
+  ])('CA-006-11: %s dá a cada requisição um limite de tempo próprio', async (_name, call) => {
+    const module = await loadWaitUrl();
+    const limits = spyLimits();
+    const served = always(OK);
+    const signals: unknown[] = [];
+
+    // O desfecho de cada função não importa aqui, só as requisições dela.
+    await call(module, {
+      ...served.deps,
+      fetch(url, init) {
+        signals.push(init?.signal);
+        return served.deps.fetch(url, init);
+      },
+    }).catch(() => undefined);
+
+    expect(signals).not.toEqual([]);
+    for (const signal of signals) expect(signal).toBeInstanceOf(AbortSignal);
+    expect(new Set(signals).size).toBe(signals.length);
+    expect(limits.length).toBeGreaterThanOrEqual(signals.length);
+    for (const limit of limits) {
+      expect(limit).toBeGreaterThan(0);
+      expect(limit).toBeLessThanOrEqual(REQUEST_LIMIT);
+    }
+  });
+
+  it('CA-006-11: a requisição pendurada é cortada, repetida, e a espera vence no prazo', async () => {
+    const module = await loadWaitUrl();
+    spyLimits({ cut: true });
+    const served = always(OK);
+    let requests = 0;
+    // Nunca responde: só o sinal encerra a requisição. Sem sinal, responde, para o teste acabar.
+    const fetch: Deps['fetch'] = (_url, init) => {
+      requests += 1;
+      const signal = init?.signal;
+      if (!signal) return Promise.resolve(new Response('novo'));
+      return new Promise((_resolve, reject) => {
+        if (signal.aborted) reject(signal.reason);
+        signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+      });
+    };
+
+    const waiting = module.waitPublished(
+      { url: URL_INDEX, hash: sha256('novo'), timeout: TIMEOUT },
+      { ...served.deps, fetch },
+    );
+
+    await expect(waiting).rejects.toThrow(URL_INDEX);
+    expect(requests).toBeGreaterThan(1);
+    expectDeadline(served.elapsed());
   });
 });

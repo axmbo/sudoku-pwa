@@ -364,17 +364,31 @@ Regras para os testes de todas as tarefas:
   - Conferências sem teste: `npm run audit` com `@lhci/cli`; permissões exigidas por `actions/attest` na versão fixada; uma rodada local do LHCI com `measure.mjs` sobre o relatório real, sem `n/d` indevido (o `n/d` esconderia campo lido errado; sem navegador, fica para a tag real). Campo divergente não se corrige nesta tarefa isenta: volta ao Orquestrador para ciclo próprio, com vermelho em `tests/repo/measure.test.ts` (`PROCESSO.md` §6).
 - **via 7b para mutantes:** não
 - **Arquivos a criar/alterar:** `.github/workflows/release.yml`, `package.json`, `package-lock.json` (`@lhci/cli` 0.16.1), configuração do LHCI
-- **Manifesto de contexto** (lista fechada; ~8,1 mil tokens sem L0):
-  - `CLAUDE.md` (L0, automático)
-  - `docs/estado.md`
-  - `specs/006-homologacao/tasks.md`: "Regras para os testes" e a seção desta tarefa
-  - `specs/006-homologacao/spec.md#L33-36`, `#L41-48`, `#L60-79`, `#L92-99`, `#L131-138`
-  - `specs/006-homologacao/plan.md#L15-16`, `#L21-30`, `#L190-199`
-  - `.github/workflows/release.yml`, `.github/workflows/codeql.yml`; `.github/workflows/ci.yml#L37-39` (`setup-node`)
-  - `scripts/ci/verify-tag.sh`, `scripts/ci/release-name.mjs`, `scripts/ci/measure.mjs`
-  - `tests/repo/verify-tag.test.ts`
-  - `package.json` (não ler o `package-lock.json`)
-- **Estimativa** (otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 47/84/211 mil (3/8/24 min); `devsecops` 62/86/216 mil (4/9/25 min); fechamento 90/120/155 mil. ctx inicial ~8,1 mil.
+- **Manifesto de contexto** (lista fechada por agente, sem L0, a ~4 caracteres por token: `eng-testes` ~8,0 mil; `devsecops` ~7,2 mil, sem contar os testes novos da tarefa):
+  - Os dois:
+    - `CLAUDE.md` (L0, automático)
+    - `docs/estado.md#L5`, `#L8`
+    - `specs/006-homologacao/tasks.md`: "Regras para os testes" e a seção desta tarefa
+    - `specs/006-homologacao/spec.md#L33-36`, `#L41-48`, `#L60-79`, `#L92-99`, `#L131-138`
+    - `specs/006-homologacao/plan.md#L15-30` (nome, build e jobs de `release.yml`), `#L60` (jobs sem `name`), `#L190-198` (medição)
+    - `specs/006-homologacao/notas.md#L79` e `specs/006-homologacao/revisao-r1.md#L25-27` (`setup-node` e `import.meta.main`)
+    - `.github/workflows/release.yml`, `.github/workflows/codeql.yml`
+    - `scripts/ci/release-name.mjs`, `tsconfig.json` (`package-lock.json` não se lê)
+    - Definição de `testes_novos`: testes do projeto depois da tarefa menos os de antes (total, não arquivos)
+  - Só `eng-testes`:
+    - `PROCESSO.md#L144-149` (TDD, §6)
+    - `package.json#L11-25` (`scripts`), `vitest.config.ts`
+    - `.github/workflows/ci.yml#L22-43`, `.github/workflows/mutation.yml#L15-22` (permissões e `setup-node` dos outros workflows)
+    - `scripts/ci/verify-tag.sh`; `scripts/ci/measure.mjs#L1-3`, `#L96-141` (uso e códigos de saída)
+    - `tests/repo/verify-tag.test.ts`; `tests/repo/git-fixture.ts#L10-16`, `#L46-54`, `#L81-92`; `tests/repo/site-contract.ts#L48-50`
+  - Só `devsecops`:
+    - `PROCESSO.md#L178-188` (pipelines; a linha `tag` só muda na T10, aqui vale o plano); `docs/adr/0006-plataforma-versionamento-ci.md#L58-61`
+    - `specs/006-homologacao/plan.md#L137` (proveniência), `#L237-238`, `#L242`, `#L449`, `#L460`; `specs/006-homologacao/notas.md#L28` (base `./`)
+    - `package.json`, `vite.config.ts`, `.gitignore`, `.prettierignore`, `eslint.config.mjs#L7-20`
+    - `.github/workflows/ci.yml#L22-43`, `#L81-87` (actions já fixadas por SHA)
+    - `scripts/ci/verify-tag.sh#L1-15` (uso), `scripts/ci/measure.mjs`
+    - `tests/repo/release-workflow.test.ts` (do RED); `tests/repo/verify-tag.test.ts#L62-75` (REL-03, que o YAML mantém; linhas de antes do RED)
+- **Estimativa** (pela M-038, 30/11/2026; otimista/provável/pessimista; base em `metrics.csv`): `eng-testes` 92/141/353 mil (1,9/6,7/19,2 min); `devsecops` 94/101/253 mil (4,9 min nas três faixas: um só real na camada); fechamento 80/92/122 mil (1,4/1,7/2,4 min). ctx inicial ~8,0 mil (`eng-testes`) e ~7,2 mil (`devsecops`).
 - **Agentes:** `eng-testes` → `devsecops`
 
 ## T10 — Publicação a partir da `main` (`pages.yml`)

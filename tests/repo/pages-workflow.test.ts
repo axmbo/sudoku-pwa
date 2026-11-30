@@ -1,6 +1,6 @@
-// Teste estático da publicação a partir da main (spec 006, T10), sobre o texto do `pages.yml`, sem
-// dependência nova; a leitura do YAML está em `workflow-text.ts`. Cobre o gatilho `workflow_run`; o
-// disparo manual e o job `settle` são da T11.
+// Teste estático do `pages.yml` (spec 006, T10 e T11): publicação a partir da main (`workflow_run`)
+// e operações manuais (`workflow_dispatch`, job `settle`), sem dependência nova. A leitura do YAML
+// está em `workflow-text.ts`; o ensaio dos passos sob cada evento, em `workflow-sim.ts`.
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import {
@@ -24,15 +24,27 @@ import {
   workflow,
   writesOf,
 } from './workflow-text';
+import {
+  type Context,
+  GH_ANSWER,
+  manual,
+  publication,
+  RUN_ID,
+  runName,
+  runSteps,
+  runsOn,
+  TAG,
+} from './workflow-sim';
 
 const pages = () => workflow('pages.yml');
 
-/** Permissões de cada job criado na T10 (plano, tabela dos jobs). */
+/** Permissões de cada job do workflow (plano, tabela dos jobs). */
 const PERMISSIONS = {
   check: ['actions: read', 'contents: read'],
   prepare: ['actions: read', 'attestations: read', 'contents: read'],
   deploy: ['contents: write', 'id-token: write', 'pages: write'],
   rollback: ['attestations: read', 'contents: read', 'id-token: write', 'pages: write'],
+  settle: ['contents: read'],
   report: ['actions: read', 'contents: read'],
 };
 const CREATED = Object.keys(PERMISSIONS) as (keyof typeof PERMISSIONS)[];
@@ -84,15 +96,31 @@ const commandsOf = (jobLines: readonly string[]): Command[] =>
     .flatMap((step) => shellLines(step).map((text) => ({ step, text })))
     .map((command, order) => ({ ...command, order }));
 
-/** O único comando do job que casa o padrão, num passo sem `if:`. */
-function command(jobLines: readonly string[], pattern: RegExp): Command {
+type Guard = (step: Step, label: string) => void;
+
+/** O passo roda nos dois eventos: sem `if:`. */
+const unconditional: Guard = (step, label) => {
+  expect(entry(step.lines, 'if', 8), `passo condicional: ${label}`).toBeUndefined();
+};
+
+/** O passo pode se restringir ao evento, desde que rode na publicação (`workflow_run`). */
+const onPublication: Guard = (step, label) => {
+  expect(runsOn(step, 'workflow_run'), `passo fora da publicação: ${label}`).toBe(true);
+};
+
+/** O único comando do job que casa o padrão, num passo sem `if:` (ou aceito pela guarda). */
+function command(
+  jobLines: readonly string[],
+  pattern: RegExp,
+  guard: Guard = unconditional,
+): Command {
   const found = commandsOf(jobLines).filter(({ text }) => pattern.test(text));
   expect(
     found.map(({ text }) => text),
     `um comando ${String(pattern)}`,
   ).toHaveLength(1);
   const only = found[0] as Command;
-  expect(entry(only.step.lines, 'if', 8), `passo condicional: ${only.text}`).toBeUndefined();
+  guard(only.step, only.text);
   return only;
 }
 
@@ -100,12 +128,12 @@ function command(jobLines: readonly string[], pattern: RegExp): Command {
 const stepIndex = (jobLines: readonly string[], step: Step) =>
   stepsOf(jobLines).findIndex((other) => other.lines.join('\n') === step.lines.join('\n'));
 
-/** O único passo do job que usa a action, sem `if:`. */
-function action(jobLines: readonly string[], name: string): Step {
+/** O único passo do job que usa a action, sem `if:` (ou aceito pela guarda). */
+function action(jobLines: readonly string[], name: string, guard: Guard = unconditional): Step {
   const found = stepsOf(jobLines).filter(isAction(name));
   expect(found, `um passo ${name}`).toHaveLength(1);
   const only = found[0] as Step;
-  expect(entry(only.lines, 'if', 8), `passo ${name} condicional`).toBeUndefined();
+  guard(only, name);
   return only;
 }
 
@@ -180,9 +208,69 @@ function optionsOf(text: string, head: string): Map<string, string> {
 
 const APPLY = 'node scripts/ci/pages-apply.mjs';
 
-function applyCall(jobLines: readonly string[], phase: 'prepare' | 'confirm') {
+function applyCall(jobLines: readonly string[], phase: 'prepare' | 'confirm' | 'settle') {
   const call = command(jobLines, new RegExp(`scripts/ci/pages-apply\\.mjs ${phase}\\b`));
   return { ...call, options: optionsOf(call.text, `${APPLY} ${phase}`) };
+}
+
+const mentions = (step: Step, script: string) =>
+  commands(step).some((line) => line.includes(`scripts/ci/${script}`));
+
+/** O único passo do job que chama o script, sem `if:`; a diferença entre os eventos fica no shell. */
+function scriptStep(jobLines: readonly string[], script: string): Step {
+  const found = stepsOf(jobLines).filter((step) => mentions(step, script));
+  expect(found, `um passo que chama ${script}`).toHaveLength(1);
+  const only = found[0] as Step;
+  unconditional(only, script);
+  return only;
+}
+
+/** Ensaia passos de um job do `pages.yml` sob o contexto. */
+function simulate(
+  id: string,
+  context: Context,
+  steps?: readonly Step[],
+  exit?: Parameters<typeof runSteps>[0]['exit'],
+) {
+  const { lines, jobs } = pages();
+  const jobLines = job(jobs, id);
+  return runSteps({
+    workflowLines: lines,
+    jobLines,
+    steps: steps ?? stepsOf(jobLines),
+    context,
+    ...(exit && { exit }),
+  });
+}
+
+const callsTo = (calls: readonly (readonly string[])[], program: string) =>
+  calls.filter(([name]) => name === program);
+
+/** Opções `--nome valor` de uma chamada ensaiada; argumento vazio continua sendo argumento. */
+function argsOf(call: readonly string[] | undefined, head: readonly string[]) {
+  expect(call?.slice(0, head.length), 'chamada ensaiada').toEqual(head);
+  const rest = call?.slice(head.length) ?? [];
+  expect(rest.length % 2, `opções sem par: ${JSON.stringify(rest)}`).toBe(0);
+  return Object.fromEntries(
+    rest.flatMap((arg, at) => (at % 2 === 0 ? [[arg, rest[at + 1] ?? '']] : [])),
+  );
+}
+
+/** Versão digitada no disparo manual, com o que o shell interpretaria se não viesse por `env`. */
+const TYPED = 'v9 $(git push) ; "x" *';
+
+interface JobResult {
+  readonly result: string;
+  readonly outputs: object;
+}
+
+/** `needs` como o job o recebe: só as dependências diretas. */
+function needsFor(id: string, results: Record<string, JobResult>) {
+  const needed = needsOf(job(pages().jobs, id));
+  expect(needed, `dependências de ${id}`).toEqual(expect.arrayContaining(Object.keys(results)));
+  return Object.fromEntries(
+    needed.map((name) => [name, results[name] ?? { result: 'skipped', outputs: {} }]),
+  );
 }
 
 /** Cada saída do job vem do passo que roda o script que a grava. */
@@ -399,7 +487,7 @@ describe('pages.yml: publicação a partir da main (estático)', () => {
     const check = job(pages().jobs, 'check');
     expectFullHistory(check);
 
-    const fetch = command(check, /\bgit fetch\b/);
+    const fetch = command(check, /\bgit fetch\b/, onPublication);
     const refspec = /\sorigin "(\+?)refs\/tags\/\$\{?(\w+)\}?:refs\/tags\/\$\{?\2\}?"/;
     const [, plus, name = ''] = refspec.exec(fetch.text) ?? [];
     expect(name, `refspec da tag em: ${fetch.text}`).not.toBe('');
@@ -410,15 +498,24 @@ describe('pages.yml: publicação a partir da main (estático)', () => {
     // A tag inexistente é recusada pelo script, com motivo; o passo não pode derrubar o job.
     expect(fetch.text).toMatch(/^if |\|\|\s*(echo|true|printf|:)(\s|$)/);
 
-    const verify = command(check, /scripts\/ci\/check-request\.mjs/);
-    expect(fetch.order).toBeLessThan(verify.order);
+    const verify = commandsOf(check).find(({ step }) => mentions(step, 'check-request.mjs'));
+    expect(verify, 'chamada ao check-request.mjs').toBeDefined();
+    expect(fetch.order).toBeLessThan(verify?.order ?? -1);
+
+    // Na publicação a busca acontece de fato, e a falha dela não impede a conferência.
+    const run = simulate('check', publication, undefined, { git: 1 });
+    expect(run.status, run.stderr).toBe(0);
+    const fetches = callsTo(run.calls, 'git');
+    expect(fetches).toHaveLength(1);
+    expect(fetches[0]).toContain(`refs/tags/${TAG}:refs/tags/${TAG}`);
+    expect(callsTo(run.calls, 'node')).toHaveLength(1);
   });
 
   it('CA-006-06, 10: check entrega ao check-request.mjs os jobs da última tentativa, e nenhuma lista de chaves', () => {
     const { lines, jobs } = pages();
     const check = job(jobs, 'check');
 
-    const list = command(check, /\bgh api\b/);
+    const list = command(check, /\bgh api\b/, onPublication);
     expect(list.text).toMatch(/^gh api /);
     expect(list.text).not.toMatch(/\|\||&&|;|\||\s(--jq|-q|--paginate)\b/);
     const url =
@@ -431,30 +528,37 @@ describe('pages.yml: publicação a partir da main (estático)', () => {
     expectEnv(check, list.step, run, 'github.event.workflow_run.id');
     expectGhToken(check, list.step);
 
-    const verify = command(check, /scripts\/ci\/check-request\.mjs/);
-    const options = optionsOf(verify.text, 'node scripts/ci/check-request.mjs');
-    expect([...options.keys()]).toEqual(['--jobs']);
+    const verify = scriptStep(check, 'check-request.mjs');
     const saved = /\s>\s*((?:"[^"]*"|[^\s"])+)$/.exec(list.text)?.[1];
     expect(saved, 'arquivo da lista de jobs').toBeDefined();
-    expect(path(check, verify.step, options.get('--jobs'))).toBe(path(check, list.step, saved));
-    expect(list.order).toBeLessThan(verify.order);
+
+    // Na publicação: uma chamada, só com `--jobs`, apontando para a lista recém-pedida.
+    const done = simulate('check', publication);
+    expect(done.status, done.stderr).toBe(0);
+    expect(callsTo(done.calls, 'gh')).toHaveLength(1);
+    expect(callsTo(done.calls, 'gh')[0]?.join(' ')).toContain(`/actions/runs/${RUN_ID}/jobs?`);
+    expect(callsTo(done.calls, 'node')).toEqual([
+      ['node', 'scripts/ci/check-request.mjs', '--jobs', expect.any(String)],
+    ]);
+    expect(done.jobsFiles).toEqual([GH_ANSWER]);
+    const programs = done.calls.map(([name]) => name);
+    expect(programs.indexOf('gh')).toBeLessThan(programs.indexOf('node'));
+    // A recusa do script e a falha da lista derrubam o job.
+    expect(simulate('check', publication, undefined, { node: 3 }).status).toBe(3);
+    const unlisted = simulate('check', publication, undefined, { gh: 1 });
+    expect(unlisted.status).toBe(1);
+    expect(callsTo(unlisted.calls, 'node')).toEqual([]);
+
     // O script lê a lista da origin/main; o YAML não passa nem prepara outra.
     expect(lines.join('\n')).not.toContain('allowed_signers');
-    expectOutputs(check, verify.step, [
-      'operation',
-      'version',
-      'commit',
-      'stage',
-      'reason',
-      'detail',
-    ]);
+    expectOutputs(check, verify, ['operation', 'version', 'commit', 'stage', 'reason', 'detail']);
   });
 
   it('CA-006-01, 06, 08, 10: prepare monta o artefato site da execução de origem, com histórico completo', () => {
     const prepare = job(pages().jobs, 'prepare');
     expectFullHistory(prepare);
 
-    const download = action(prepare, 'actions/download-artifact');
+    const download = action(prepare, 'actions/download-artifact', onPublication);
     expect(inside(download, 'with', 'name')).toBe('site');
     expectFromOriginRun(prepare, download);
 
@@ -597,7 +701,9 @@ describe('pages.yml: publicação a partir da main (estático)', () => {
 
     expect(condition(report)?.replaceAll(' ', '')).toBe('always()');
     const others = [...jobs.keys()].filter((id) => id !== 'report');
-    expect(others).toEqual(expect.arrayContaining(['check', 'prepare', 'deploy', 'rollback']));
+    expect(others).toEqual(
+      expect.arrayContaining(['check', 'prepare', 'deploy', 'rollback', 'settle']),
+    );
     expect(needsOf(report).sort()).toEqual(others.sort());
 
     const download = action(report, 'actions/download-artifact');
@@ -616,10 +722,9 @@ describe('pages.yml: publicação a partir da main (estático)', () => {
   });
 
   it('CA-006-02, 13: o nome de cada execução traz a tag', () => {
-    const name = scalar(pages().lines, 'run-name', 0);
-    expect(name, 'run-name').toBeDefined();
-    expect(name).toContain('homologação');
-    expect(name).toMatch(/\$\{\{[^}]*\bgithub\.event\.workflow_run\.head_branch\b[^}]*\}\}/);
+    const { lines } = pages();
+    expect(entry(lines, 'run-name', 0), 'run-name').toBeDefined();
+    expect(runName(lines, publication)).toBe(`homologação ${TAG}`);
   });
 
   it('CA-006-05, 06: todo job que roda Node instala antes a versão do .nvmrc', () => {
@@ -629,5 +734,230 @@ describe('pages.yml: publicação a partir da main (estático)', () => {
       expect.arrayContaining(['check-request.mjs', 'pages-apply.mjs', 'report.mjs']),
     );
     expect(expectNvmrcBeforeNode(jobs, scripts)).toEqual(expect.arrayContaining([...CREATED]));
+  });
+});
+
+describe('pages.yml: operações manuais (estático)', () => {
+  it('CA-006-04, 35: o disparo manual só oferece retirar, iniciar e restaurar, sem republicar', () => {
+    const { lines } = pages();
+    expect(lines, 'bloco `on:`').toContain('on:');
+    const triggers = childrenOf(lines, lines.indexOf('on:'), 0);
+    const at = triggers.findIndex((line) => /^ {2}workflow_dispatch:/.test(line));
+    expect(at, 'gatilho workflow_dispatch').toBeGreaterThanOrEqual(0);
+    const dispatch = childrenOf(triggers, at, 2);
+    const head = dispatch.indexOf('    inputs:');
+    expect(head, 'entradas do disparo manual').toBeGreaterThanOrEqual(0);
+    const inputs = childrenOf(dispatch, head, 4);
+    const names = inputs.flatMap((line) => /^ {6}([\w-]+):/.exec(line)?.[1] ?? []);
+    // São os nomes que o check-request.mjs lê do evento.
+    expect(names.sort()).toEqual(['operacao', 'version']);
+
+    const input = (name: string) => childrenOf(inputs, inputs.indexOf(`      ${name}:`), 6);
+    const operation = input('operacao');
+    expect(scalar(operation, 'required', 8)).toBe('true');
+    expect(scalar(operation, 'type', 8)).toBe('choice');
+    const options = scalar(operation, 'options', 8)?.match(/\w[\w-]*/g);
+    expect(options?.sort()).toEqual(['iniciar', 'restaurar', 'retirar']);
+
+    // `iniciar` e `restaurar` recusam versão: nem obrigatória nem preenchida de antemão.
+    const version = input('version');
+    expect(scalar(version, 'type', 8) ?? 'string').toBe('string');
+    expect(scalar(version, 'required', 8) ?? 'false').toBe('false');
+    expect(entry(version, 'default', 8)).toBeUndefined();
+  });
+
+  it('CA-006-02: o nome de uma execução manual traz a operação e a versão', () => {
+    const { lines } = pages();
+    expect(runName(lines, manual('retirar', TAG))).toBe(`homologação: retirar ${TAG}`);
+    expect(runName(lines, manual('iniciar', ''))).toBe('homologação: iniciar');
+    expect(runName(lines, manual('restaurar', ''))).toBe('homologação: restaurar');
+  });
+
+  it('CA-006-04, 24: no manual, o check só confere o pedido, sem tag, lista de jobs nem --jobs', () => {
+    const { lines, jobs } = pages();
+    const check = job(jobs, 'check');
+    expect(entry(check, 'if', 4)).toBeUndefined();
+    scriptStep(check, 'check-request.mjs');
+
+    for (const operation of ['retirar', 'iniciar', 'restaurar']) {
+      const context = manual(operation, operation === 'retirar' ? TYPED : '');
+      const run = simulate('check', context);
+      expect(run.status, run.stderr).toBe(0);
+      expect(run.calls, operation).toEqual([['node', 'scripts/ci/check-request.mjs']]);
+      // Recusa (ref fora da main, entre outras) derruba o job, e nada segue.
+      expect(simulate('check', context, undefined, { node: 3 }).status, operation).toBe(3);
+    }
+    // A conferência de ref e das entradas lê o evento verdadeiro.
+    expect(lines.join('\n')).not.toMatch(/\bGITHUB_(REF|EVENT_NAME|EVENT_PATH|REPOSITORY)\s*:/);
+  });
+
+  it('CA-006-04, 23, 24: no manual, o prepare não baixa artefato e recebe a versão por env', () => {
+    const prepare = job(pages().jobs, 'prepare');
+    const download = action(prepare, 'actions/download-artifact', onPublication);
+    expect(runsOn(download, 'workflow_dispatch'), 'download no disparo manual').toBe(false);
+    for (const step of stepsOf(prepare).filter(
+      (other) => !isAction('actions/download-artifact')(other),
+    )) {
+      expect(runsOn(step, 'workflow_dispatch'), step.lines[0]).toBe(true);
+    }
+
+    const needs = needsFor('prepare', {
+      check: { result: 'success', outputs: { operation: 'retire', version: TYPED } },
+    });
+    const run = simulate('prepare', manual('retirar', TYPED, needs), [
+      scriptStep(prepare, 'pages-apply.mjs'),
+    ]);
+    expect(run.status, run.stderr).toBe(0);
+    // Uma chamada só: a versão não vira comando nem é partida em vários argumentos.
+    expect(run.calls).toHaveLength(1);
+    const options = argsOf(run.calls[0], ['node', 'scripts/ci/pages-apply.mjs', 'prepare']);
+    expect(options).toMatchObject({ '--operation': 'retire', '--version': TYPED, '--commit': '' });
+  });
+
+  it('CA-006-11, 14, 22: o manual usa a mesma fila e os mesmos jobs, sem reversão em iniciar e restaurar', () => {
+    const { lines, jobs } = pages();
+    expect(lines.join('\n')).toMatch(/^ {2}workflow_dispatch:/m);
+    expect([...jobs.keys()].sort()).toEqual([...CREATED].sort());
+    expect(entry(lines, 'concurrency', 0)).toContain('group: pages');
+    // Nenhum job é escolhido pelo evento: o caminho se decide pelo que o check informa.
+    for (const [id, body] of jobs) {
+      expect(condition(body) ?? '', id).not.toMatch(/\b(github|inputs)\b/);
+    }
+
+    const deploy = condition(job(jobs, 'deploy')) ?? '';
+    const rollback = condition(job(jobs, 'rollback')) ?? '';
+    for (const operation of ['init', 'restore']) {
+      const needs = (result: string) => ({
+        check: { result: 'success', outputs: { operation } },
+        prepare: { result: 'success', outputs: { decision: 'apply' } },
+        deploy: { result, outputs: {} },
+      });
+      expect(holds(deploy, needs('skipped')), `deploy em ${operation}`).toBe(true);
+      for (const result of ['success', 'failure', 'cancelled', 'skipped']) {
+        expect(holds(rollback, needs(result)), `rollback em ${operation}/${result}`).toBe(false);
+      }
+    }
+  });
+
+  it('CA-006-22: settle roda em toda retirada, qualquer que seja o desfecho, e só nela, sem escrita', () => {
+    const { jobs } = pages();
+    const settle = job(jobs, 'settle');
+    expect(needsOf(settle)).toEqual(
+      expect.arrayContaining(['check', 'prepare', 'deploy', 'rollback']),
+    );
+    expect(entry(settle, 'permissions', 4)).toEqual(PERMISSIONS.settle);
+    expect(entry(settle, 'environment', 4)).toBeUndefined();
+    expect(settle.join('\n')).not.toContain('continue-on-error');
+    expect(needsOf(job(jobs, 'report'))).toContain('settle');
+
+    const when = condition(settle) ?? '';
+    expect(when).toMatch(/\balways\s*\(\s*\)/);
+    const results = ['success', 'failure', 'cancelled', 'skipped'];
+    const wrong: string[] = [];
+    for (const operation of ['publish', 'retire', 'init', 'restore', '']) {
+      for (const check of results) {
+        for (const prepare of results) {
+          for (const deploy of results) {
+            for (const rollback of results) {
+              const actual = holds(when, {
+                check: { result: check, outputs: { operation } },
+                prepare: { result: prepare, outputs: {} },
+                deploy: { result: deploy, outputs: {} },
+                rollback: { result: rollback, outputs: {} },
+              });
+              if (actual !== (operation === 'retire')) {
+                wrong.push(`${operation}/${check}/${prepare}/${deploy}/${rollback}`);
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('CA-006-22: settle recebe o que prepare, deploy e reversão informaram, com a URL nos dois casos', () => {
+    const { jobs } = pages();
+    const prepare = job(jobs, 'prepare');
+    const deploy = job(jobs, 'deploy');
+    const settle = job(jobs, 'settle');
+    expectOutputs(prepare, applyCall(prepare, 'prepare').step, ['url', 'max_age']);
+    expectOutputs(deploy, applyCall(deploy, 'confirm').step, ['confirmed', 'url', 'gone_since']);
+    const { step } = applyCall(settle, 'settle');
+    expectOutputs(settle, step, ['concluded', 'stage', 'reason', 'detail']);
+
+    const url = `https://exemplo.invalid/hml/${TAG}/`;
+    const prepared = { result: 'success', outputs: { decision: 'apply', url, max_age: '480' } };
+    const received = (deployed: JobResult, rolledBack: JobResult) => {
+      const needs = needsFor('settle', {
+        check: { result: 'success', outputs: { operation: 'retire', version: TAG } },
+        prepare: prepared,
+        deploy: deployed,
+        rollback: rolledBack,
+      });
+      const run = simulate('settle', manual('retirar', TAG, needs), [step]);
+      expect(run.status, run.stderr).toBe(0);
+      expect(run.calls).toHaveLength(1);
+      return argsOf(run.calls[0], ['node', 'scripts/ci/pages-apply.mjs', 'settle']);
+    };
+
+    expect(
+      received(
+        { result: 'success', outputs: { confirmed: 'true', url, gone_since: '1700000000' } },
+        { result: 'skipped', outputs: {} },
+      ),
+    ).toEqual({
+      '--confirmed': 'true',
+      '--restored': '',
+      '--since': '1700000000',
+      '--max-age': '480',
+      '--url': url,
+    });
+    // O `confirm` que falha não informa URL nem `gone_since`; a retirada aplicada pela reversão
+    // ainda precisa do endereço a conferir.
+    expect(
+      received(
+        { result: 'failure', outputs: {} },
+        { result: 'success', outputs: { restored: 'next' } },
+      ),
+    ).toEqual({
+      '--confirmed': '',
+      '--restored': 'next',
+      '--since': '',
+      '--max-age': '480',
+      '--url': url,
+    });
+
+    // Retirada não concluída (código 7) derruba o job.
+    const failed = simulate('settle', manual('retirar', TAG, needsFor('settle', {})), [step], {
+      node: 7,
+    });
+    expect(failed.status).toBe(7);
+  });
+
+  it('CA-006-02, 24: o relatório de uma retirada recusada recebe operação, versão, motivo e settle', () => {
+    const report = job(pages().jobs, 'report');
+    const refusal = { stage: 'check', reason: 'not-main', detail: 'ref fora da main' };
+    const needs = needsFor('report', {
+      check: {
+        result: 'failure',
+        outputs: { operation: 'retire', version: TYPED, ...refusal },
+      },
+      settle: { result: 'success', outputs: { concluded: 'false' } },
+    });
+    const context = manual('retirar', TYPED, needs);
+    const step = scriptStep(report, 'report.mjs');
+
+    const run = simulate('report', context, [step]);
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.calls).toHaveLength(1);
+    const options = argsOf(run.calls[0], ['node', 'scripts/ci/report.mjs']);
+    expect(options).toMatchObject({ '--operation': 'retire', '--version': TYPED });
+    expect(run.needsJson).toHaveLength(1);
+    expect(JSON.parse(run.needsJson[0] ?? '')).toMatchObject({
+      check: { outputs: refusal },
+      settle: { outputs: { concluded: 'false' } },
+    });
+    expect(simulate('report', context, [step], { node: 1 }).status).toBe(1);
   });
 });

@@ -892,4 +892,51 @@ describe('report.mjs: comando', () => {
     // O motivo cita o que não pôde ser gravado: sem o script, o Node também sai 1.
     expect(reply.stderr).toContain(blocked);
   });
+
+  // Cada entrada difere de PUBLISHED_RUN, aceita, só pela forma.
+  it.each([
+    { name: 'nulo', needs: 'null' },
+    { name: 'que é lista', needs: '[]' },
+    { name: 'que é número', needs: '42' },
+    { name: 'com job nulo', needs: { ...PUBLISHED_RUN, deploy: null } },
+    { name: 'com job que é texto', needs: { ...PUBLISHED_RUN, deploy: 'success' } },
+    { name: 'com job que é número', needs: { ...PUBLISHED_RUN, prepare: 1 } },
+    { name: 'com job que é lista', needs: { ...PUBLISHED_RUN, check: [] } },
+  ])('CA-006-02: NEEDS_JSON $name sai 2, sem resumo', ({ needs }) => {
+    const text = typeof needs === 'string' ? needs : JSON.stringify(needs);
+
+    const reply = run({ needs: text, argv: named('publish') });
+
+    expect(reply.status, reply.stderr).toBe(2);
+    expect(reply.stderr).toMatch(/NEEDS_JSON/);
+    expect(reply.summary).toBe('');
+  });
+
+  // `status: 'met'` desafia a leitura: forma errada nunca vale como dentro do orçamento.
+  it.each([
+    { name: 'nula', content: 'null' },
+    { name: 'sem campos', content: '{}' },
+    { name: 'sem linhas', content: '{"status":"met"}' },
+    { name: 'com linhas nulas', content: '{"status":"met","rows":null}' },
+    { name: 'com linhas em texto', content: '{"status":"met","rows":"lcp-ms"}' },
+    { name: 'com linhas em número', content: '{"status":"met","rows":5}' },
+    { name: 'com linhas em objeto', content: '{"status":"met","rows":{}}' },
+  ])(
+    'CA-006-11: medição $name vale como ilegível: n/d na publicação, que segue saindo 0',
+    ({ content }) => {
+      const dir = tempDir();
+      const wrong = join(dir, 'wrong.json');
+      const unreadable = join(dir, 'unreadable.json');
+      writeFileSync(wrong, content);
+      writeFileSync(unreadable, '{"status":');
+
+      const reply = run({ argv: [...named('publish'), '--measurement', wrong] });
+      const baseline = run({ argv: [...named('publish'), '--measurement', unreadable] });
+
+      expect(reply.status, reply.stderr).toBe(0);
+      expect(reply.summary).toContain(PREPARE_URL);
+      expect(reply.summary).toMatch(/n\/d/);
+      expect(reply.summary).toBe(baseline.summary);
+    },
+  );
 });

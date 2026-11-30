@@ -15,6 +15,6 @@ Priorizado de cima para baixo; um item = uma spec = um ciclo. Os critérios aqui
 | B-08 | Desafio diário | um desafio por nível por dia, igual em todos os dispositivos na mesma data local; histórico por dia e nível | — | — |
 | B-09 | PWA: instalação, offline e atualização | instalável; funciona offline após a 1ª visita; atualização pede recarga sem perder jogo | — | — |
 | B-10 | Novo jogo e seleção de nível | escolher nível; geração no Worker sem travar a UI; tempo dentro do orçamento | — | — |
-| B-12 | Ajuda "Como jogar?" | tela curta com as regras do Sudoku e os controles por teclado, toque e leitor de tela; alcançável a partir da tela do jogo, acessível e disponível offline | — | — |
+| B-12 | Ajuda "Como jogar?" | tela curta com as regras do Sudoku e os controles por teclado, toque e leitor de tela; alcançável a partir da tela do jogo, acessível e disponível offline | — ([#47](https://github.com/axmbo/sudoku-pwa/issues/47)) | — |
 | — | **Pós-MVP:** exportar/importar estatísticas (JSON) | backup manual contra limpeza de dados do navegador (ADR 0004); importação validada por schema | — | pós-MVP |
 | — | **Pós-MVP:** dicas | dica indica a técnica e a célula, sem revelar direto | — | pós-MVP |

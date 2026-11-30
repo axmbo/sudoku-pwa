@@ -8,7 +8,9 @@ import {
   commitFiles,
   git,
   makeScene as makeGitScene,
+  ORIGIN_MAIN_TRAPS,
   setOriginMain,
+  trapOriginMain,
   type Scene,
 } from './git-fixture';
 import { removeTempDirs } from './site-contract';
@@ -392,6 +394,48 @@ describe('check-request.mjs: tag recusada pelo verify-tag.sh', { timeout: GIT_TI
     expect(r.calls[0]?.signers?.trim()).toBe(MAIN_LIST.trim());
     expect(r.calls[0]?.mainCommit).toBe(main);
   });
+
+  /** Tag num commit fora da main, com outra lista, e `origin/main` local apontando para ele. */
+  function trappedScene(kind: (typeof ORIGIN_MAIN_TRAPS)[number]) {
+    const scene = makeScene();
+    const main = git(scene, 'rev-parse', 'HEAD');
+    git(scene, 'checkout', '-q', '--detach');
+    const side = commitFiles(scene, { [SIGNERS]: TAG_LIST }, 'fora da main');
+    annotatedTag(scene, TAG, side);
+    trapOriginMain(scene, kind, side);
+    // O nome curto cai na armadilha; só o nome completo chega à referência.
+    expect(git(scene, 'rev-parse', 'origin/main')).toBe(side);
+    return { scene, main, side };
+  }
+
+  it.each(ORIGIN_MAIN_TRAPS)(
+    'CA-006-08: uma %s local chamada origin/main não faz aceitar o commit fora da main',
+    (kind) => {
+      const { scene, side } = trappedScene(kind);
+
+      const r = runCli(scene, publication(scene, { sha: side }));
+
+      expectRejected(
+        r,
+        expect.stringMatching(
+          /^Erro: o commit da tag 'v0\.1\.0-rc\.1' não é alcançável de 'refs\/remotes\/origin\/main'/,
+        ),
+      );
+    },
+  );
+
+  it.each(ORIGIN_MAIN_TRAPS)(
+    'CA-006-06: com uma %s local chamada origin/main, a lista é a de refs/remotes/origin/main',
+    async (kind) => {
+      const { scene, main, side } = trappedScene(kind);
+
+      const r = await check(scene, publication(scene, { sha: side }));
+
+      expect(r.calls).toHaveLength(1);
+      expect(r.calls[0]?.signers?.trim()).toBe(MAIN_LIST.trim());
+      expect(r.calls[0]?.mainCommit).toBe(main);
+    },
+  );
 
   it('CA-006-05: com tag sem assinatura e job falho, o motivo é a tag', async () => {
     const scene = makeScene();

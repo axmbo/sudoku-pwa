@@ -66,6 +66,18 @@ export function setOriginMain(scene: Scene, commit: string): void {
   git(scene, 'update-ref', 'refs/remotes/origin/main', commit);
 }
 
+/** Armadilhas para o nome curto: o Git resolve a tag e a branch antes de `refs/remotes/`. */
+export const ORIGIN_MAIN_TRAPS = ['tag', 'branch'] as const;
+
+/** Cria uma tag leve ou uma branch local chamada `origin/main` apontando para o commit. */
+export function trapOriginMain(
+  scene: Scene,
+  kind: (typeof ORIGIN_MAIN_TRAPS)[number],
+  commit: string,
+): void {
+  git(scene, kind, 'origin/main', commit);
+}
+
 /** Repositório com um commit, em `main` e em `origin/main`. */
 export function makeScene(files: Tree = {}): Scene {
   const dir = tempDir();

@@ -215,6 +215,33 @@ describe('verify-published.mjs: reprovações', { timeout: GIT_TIMEOUT }, () => 
     expect(r.stderr).toMatch(new RegExp(`^Erro: provenance: ${ANY_FILE} .*\\S`, 'm'));
   });
 
+  it.each([
+    [
+      'rede',
+      1,
+      'error connecting to api.github.com: dial tcp: lookup api.github.com: no such host',
+    ],
+    ['limite de requisições', 1, 'HTTP 403: API rate limit exceeded for user ID 1.'],
+    ['autenticação', 4, 'HTTP 401: Bad credentials (https://api.github.com/)'],
+  ])(
+    'CA-006-12: falha de %s na cópia alterada não conta como reprovação dela',
+    async (_cause, status, stderr) => {
+      const published = publish();
+      let down = false;
+      // A falha começa na cópia alterada e persiste: reconferir um original também falharia.
+      const { gh, calls } = fakeGh((hash) => {
+        down ||= !TRUSTED.has(hash);
+        return down ? { status, stderr } : APPROVED;
+      });
+
+      const r = await verify(published, { gh });
+
+      expect(calls.filter(({ hash }) => !TRUSTED.has(hash))).not.toEqual([]);
+      expect(r.code).toBe(5);
+      expect(r.stderr).toMatch(new RegExp(`^Erro: provenance: ${ANY_FILE} .*\\S`, 'm'));
+    },
+  );
+
   it('CA-006-12: reprova bytes diferentes do hash do registro, citando o arquivo', async () => {
     const published = publish();
     const tampered = 'console.log("trocado");';

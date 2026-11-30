@@ -171,7 +171,7 @@ report.mjs [--operation publish|retire|init|restore] [--version <tag>] [--measur
 
 - **Entradas:** `NEEDS_JSON` (`{ "<job>": { "result", "outputs" } }`; job ausente vale `skipped`), `GITHUB_EVENT_NAME`, `GITHUB_EVENT_PATH`, `GITHUB_STEP_SUMMARY`. Opção ou entrada vazia ou só com espaços vale como ausente. Sem operação ou tag, deduz do evento (`workflow_run`: `publish` e `head_branch`; manual: `inputs`). Medição ausente ou ilegível: `n/d` na publicação.
 - **Saída:** o texto de `renderReport` no resumo (sem a variável, stdout). Não grava `GITHUB_OUTPUT`.
-- **Código:** 0 em `published`, `unchanged`, `initialized`, `restored` e `retired`; 1 em `refused`, `failed`, `retire-unfinished` e erro inesperado; 2 uso (argumento desconhecido, `NEEDS_JSON` ausente ou ilegível, operação indeduzível).
+- **Código:** 0 em `published`, `unchanged`, `initialized`, `restored` e `retired`; 1 em `refused`, `failed`, `retire-unfinished` e erro inesperado; 2 uso (argumento desconhecido, `--operation` fora de `publish`, `retire`, `init` e `restore`, `NEEDS_JSON` ausente, ilegível ou de forma errada, como `null` ou entrada de job que não é objeto, operação indeduzível). Medição com JSON válido de forma errada, como `null`, vale como ilegível.
 
 | Ordem | Situação | `Outcome` | Estado no ar |
 |---|---|---|---|
@@ -179,7 +179,7 @@ report.mjs [--operation publish|retire|init|restore] [--version <tag>] [--measur
 | 2 | `prepare` sem sucesso | recusa ou falha, com as saídas dele | inalterado; **não confirmado** se o motivo for divergência |
 | 3 | `unchanged` | `unchanged` com endereço | inalterado |
 | 4 | `deploy` com `confirmed` | `published`, `initialized`, `restored`; retirada: `retired` se `settle` concluiu, senão `retire-unfinished` | aplicado |
-| 5 | sem `confirmed`, reversão **com sucesso** e `restored=next` | como a 4, marcada "confirmada pela reversão" (o armazenamento já tinha sido enviado) | aplicado |
+| 5 | sem `confirmed`, reversão **com sucesso** e `restored=next` | como a 4 (o armazenamento já tinha sido enviado); só `published` leva a marca "confirmada pela reversão" (`confirmedByRollback`) | aplicado |
 | 6 | sem `confirmed`, reversão **com sucesso** e `restored=previous` | falha com etapa e motivo do `deploy` | inalterado |
 | 7 | demais casos sem `confirmed`: reversão ausente, pulada, cancelada ou falha, **mesmo com `restored` preenchido** | falha com etapa e motivo do `deploy` | **não confirmado** |
 
@@ -193,7 +193,7 @@ measure.mjs --report <lhr.json> --out <measure.json>
 ```
 
 - **Entrada:** um relatório JSON do Lighthouse (proposta: LHCI com uma execução, já que só informa). Métricas (`rows[].metric`): `lcp-ms`, `tbt-ms`, `performance`, `accessibility`, `best-practices`, contra o ADR 0001; notas na escala de 0 a 100.
-- **Saída:** `Measurement` em `--out`. Relatório ausente, ilegível ou sem a métrica: `n/d`.
+- **Saída:** `Measurement` em `--out`. Relatório ausente, ilegível, de forma errada (como `null`) ou sem a métrica: `n/d`.
 - **Código:** 0 sempre que grava o resultado (`met`, `not-met` ou `n/d`); 1 erro inesperado (não conseguiu gravar); 2 uso.
 - `Measurement.status`: `not-met` se alguma métrica medida falha; senão `n/d` se alguma falta; senão `met`.
 

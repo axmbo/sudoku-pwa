@@ -2,7 +2,7 @@
 
 Sudoku em português, instalável, que funciona sem internet, roda bem em celular modesto e pode ser jogado só com teclado ou leitor de tela. Não coleta nenhum dado do jogador. Código aberto sob a [licença MIT](LICENSE).
 
-> **Estado:** Fase 0 (bootstrap do processo). Ainda não há jogo jogável; veja [docs/estado.md](docs/estado.md).
+> **Estado:** Fase 1. Há uma grade jogável com um puzzle fixo: valores, anotações, desfazer/refazer, destaque de conflitos, vitória, teclado, marcação para leitor de tela (teste manual com TalkBack pendente) e tema escuro. Ainda não há gerador de puzzles, persistência, uso offline nem versão publicada; veja [docs/estado.md](docs/estado.md).
 
 ## O que vai ter (MVP)
 
@@ -19,7 +19,7 @@ npm run dev      # servidor de desenvolvimento
 npm run check    # typecheck + lint + testes (o gate local)
 ```
 
-Os scripts (`test`, `test:prop`, `test:mut`, `e2e`, `lint`, `typecheck`, `audit`) entram com o esqueleto do projeto, no passo 5 da Fase 0.
+Os demais scripts (`build`, `preview`, `test`, `test:prop`, `test:mut`, `e2e`, `lint`, `format`, `typecheck`, `audit`) estão no [package.json](package.json).
 
 ## Documentação
 

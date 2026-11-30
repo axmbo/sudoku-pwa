@@ -44,9 +44,9 @@ Linhas de `metrics.csv` com real, ciclos 04 + 05 + 06, sem as linhas de detalhe 
 - Em observação (menos de 5 ciclos): gatilhos G1 a G3 do consultor sem disparo registrado (v0.12). M-029: uso não medido.
 
 ## 9. Erro da estimativa de tokens (meta < 30% após 5 ciclos)
-- Tarefas, erro médio |real − estimado| / estimado: 28, 22, 68, 222 e **20%** (ciclos 02 a 06). Meta atingida no 6º ciclo; média simples dos cinco: 72%. Na 006a, 21% nos 7 identificadores originais; por linha, `eng-testes` 26% e `dev` 41%.
+- Tarefas, erro médio |real − estimado| / estimado: 28, 22, 68, 222 e **21%** (ciclos 02 a 06). Meta atingida no 6º ciclo; média simples dos cinco: 72%. Na 006a, 21% nos 7 identificadores originais; por linha, `eng-testes` 26% e `dev` 41%.
 - Linhas sem tarefa (especificar, analisar, revisão, QA, PR; 9 linhas da 006 com estimativa): erro médio 99%; `revisar-pr` 4,15×, `analisar` 2,58× (só `revisor`), `especificar` 1,95×.
-- Minutos: 0,40× na 006a. Vazão por ciclo, 04 a 06: 0,63, 0,58 e 1,06M/h (nas tarefas). Ver M-038.
+- Minutos: 0,40× na 006a. Vazão por ciclo, 04 a 06: 0,70, 0,58 e 1,06M/h (nas tarefas). Ver M-038.
 
 ## 10. Minutos de CI (GitHub Actions, novembro de 2026)
 - `gh run list` e `gh run view`, de 22/11 até 30/11 07:44 BRT: 179 execuções, 184 jobs executados, 280,5 min somados (377 arredondando cada job para cima): `mutation` 120,6, `ci` 107,4, `codeql` 40,3, Copilot 12,1, `release` 0,2. Só a última tentativa de cada execução (limite inferior).

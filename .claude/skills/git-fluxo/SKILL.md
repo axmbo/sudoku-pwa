@@ -32,7 +32,7 @@ Fonte: `PROCESSO.md` §7 e [ADR 0006](../../../docs/adr/0006-plataforma-versiona
   ```
 - A linha de fechamento usa `Closes #N` (em inglês; "Fecha" não é reconhecido); ao abrir o PR, confira `closingIssuesReferences`.
 - Labels: tipo (`feat`, `fix`…), severidade nas issues (`blocker`, `major`, `minor`, `nit`), `débito`, `full-ci` (dispara o CI completo).
-- Todo PR criado pela IA é revisado logo em seguida pelo `revisor` (contexto limpo, só leitura).
+- Todo PR criado pela IA é revisado logo em seguida pelo `revisor` (contexto limpo, só leitura), e toda correção posterior também (`PROCESSO.md` §5, "Loop de revisão").
 - Comentário da IA em PR termina com assinatura (`---` + linha "Comentário gerado por <modelo> (Claude Code)").
 
 ## Merge

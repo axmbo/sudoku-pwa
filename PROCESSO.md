@@ -1,6 +1,6 @@
 # Processo de engenharia — Sudoku PWA
 
-Fonte única do processo (versão **v0.19**, ver [CHANGELOG-processo](docs/process/CHANGELOG-processo.md)). Agentes, skills, `CLAUDE.md` e `CONTRIBUTING.md` detalham ou resumem e apontam para cá; não copiam. Mudança neste arquivo só via PDCA (seção 9) com aprovação do Diretor.
+Fonte única do processo (versão **v0.20**, ver [CHANGELOG-processo](docs/process/CHANGELOG-processo.md)). Agentes, skills, `CLAUDE.md` e `CONTRIBUTING.md` detalham ou resumem e apontam para cá; não copiam. Mudança neste arquivo só via PDCA (seção 9) com aprovação do Diretor.
 
 ## 1. Papéis
 
@@ -122,6 +122,7 @@ Nada vai para revisão por LLM antes de `npm run check` verde (typecheck + lint 
 - **Critério de saída: 0 blocker, 0 major, ≤ 3 minor** (os minors aceitos viram issues `débito`). Nits não bloqueiam.
 - Máximo de **3 rodadas**; a 3ª sem sair aciona o `consultor` (G1) e, na 4ª, parar e escalar ao Diretor com o resumo do impasse e o parecer.
 - Cada rodada revisa só o que mudou desde a anterior.
+- **Toda correção é revisada no PR, sempre.** Mudança feita para atender achado de revisão (do `revisor`, do Copilot ou de outra origem; de qualquer severidade; em código, teste, documento ou corpo do PR) passa por nova revisão do `revisor`, só do delta, antes do merge. Vale quando a revisão é atendida em parte. Revisão ignorada por inteiro, sem nenhuma mudança, não pede nova revisão. Correção feita antes de o PR existir é revisada com ele. Registrar a própria revisão (parecer, métricas, estado) não é correção, salvo quando é a mudança que atende a um achado.
 
 Checklist e formato do parecer na skill `revisao`.
 

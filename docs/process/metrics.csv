@@ -285,4 +285,4 @@ fase-1,006,consulta-02,consultor,claude-opus-5-5,nao,,,,,,,36,95325,36569,102428
 fase-1,006,prova-p1-docs,arquiteto,claude-sonnet-5-5,nao,90000,150000,300000,,,,12,108572,25197,305180,133781,n/d,,2.9,,,,,,,,,"emendas pela P1 reprovada (ADR 0009, spec, runbook); sem base da camada"
 fase-1,006,revisar-pr-prova-p1,revisor,claude-sonnet-5-5,nao,100000,150000,200000,2,3,5,30,171310,32669,1464536,204009,n/d,,5.0,,1,0,0,4,,,,M-044: revisão do PR da prova P1 | agent-aec56fade24bcaf20; 5 nit; rodada reprovada (mais de 3 minor)
 fase-1,006,revisar-pr-prova-p1-fix,arquiteto,claude-sonnet-5-5,nao,150000,235000,300000,,,,12,137892,11173,465941,149077,n/d,,1.5,,,,,,,,,M-044: âncora de correção; achados 1 a 6 do PR 54 | agente retomado; diferença do mesmo log
-fase-1,006,revisar-pr-prova-p1-r2,revisor,claude-sonnet-5-5,nao,100000,150000,200000,2,3,5,,,,,,,,,,,,,,,,,M-044: delta do PR 54
+fase-1,006,revisar-pr-prova-p1-r2,revisor,claude-sonnet-5-5,nao,100000,150000,200000,2,3,5,12,93042,13856,226509,106910,n/d,,1.7,,2,0,0,1,,,,"M-044: delta do PR 54 | agent-a8ff1c2a901b27fde; saiu, 3 nit"

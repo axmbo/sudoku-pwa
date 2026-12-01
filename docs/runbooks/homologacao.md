@@ -208,7 +208,7 @@ Esperado: "Resultado: site restaurado.", `state.sha256` igual ao armazenado, ver
 
 ### Registro errado
 
-O registro está errado se marca `online` o que não deve estar no ar, omite o que deveria estar, ou o histórico traz escrita que você não pediu. Não há operação que edite o registro: pelos comandos, ele só muda pelo envio de `iniciar`, publicar ou retirar (a [retirada não concluída](#retirada-não-concluída) já o mudou). Nada desta seção foi confirmado no GitHub.
+O registro está errado se marca `online` o que não deve estar no ar, omite o que deveria estar, ou o histórico traz escrita que você não pediu. Não há operação que edite o registro: pelos comandos, ele só muda pelo envio de `iniciar`, publicar ou retirar (na [retirada aplicada, mas não concluída](#retirada-não-concluída), ele já mudou). Nada desta seção foi confirmado no GitHub.
 
 Compare os dois resumos (passo 3 acima). Se diferirem com o site no ar, espere terminar qualquer execução `homologação`, deixe passar a janela de cache (cerca de 10 min) e repita os passos 2 e 3: logo depois de um deploy, o endereço pode servir o resumo antigo.
 
@@ -266,24 +266,26 @@ Use quando o site precisa sair do ar já, ou quando publicar e retirar falham e 
 
 - Falha de proveniência (`provenance`) que cita uma versão no ar bloqueia publicações e retiradas das **outras**. Tente primeiro retirar a versão citada: a que sai não é reconferida.
 - Se a causa for indisponibilidade da API ou limite de requisições, espere e peça de novo. Cada operação confere o atestado de todos os arquivos de todas as versões no ar; com muitas versões, o tempo do job (30 min no `prepare`) ou o limite da API pode estourar (não medido). Nada é publicado nesse caso. Retirar versões reduz a conferência, mas a própria retirada confere as que ficam.
-- Execução presa na fila ou travada: cancele-a na página dela. Se já tinha começado, o `rollback` pode rodar mesmo assim: espere-o e confira o site antes de nova operação.
+- Execução presa na fila ou travada: cancele-a na página dela. Se já tinha começado, o `rollback` pode rodar mesmo assim: espere-o e confira o site antes de nova operação. Durante uma despublicação, valem os passos de [Despublicar tudo](#despublicar-tudo).
 
 ### Despublicar tudo
 
-Uma execução `homologação` pendente pode devolver o site ao ar. Siga a ordem; nada disto foi confirmado no GitHub.
+Uma execução pendente pode devolver o site ao ar. Siga a ordem; nada disto foi confirmado no GitHub.
 
-1. Liste as execuções não terminadas e cancele **as que esperam na fila**, sem nenhum job iniciado (`gh run cancel <id>` ou na página dela). Um `restaurar` na fila republicaria o site. Até o fim, não envie tag nem reexecute a `release`.
+1. Liste as execuções não terminadas da `release` e do `pages.yml` (workflow `homologação`). Cancele (`gh run cancel <id>` ou na página dela) as da `release` e as do `pages.yml` **que esperam na fila**, sem nenhum job iniciado (`gh run view <id>` mostra os jobs). Um `restaurar` na fila republicaria o site. Uma `release` que termina, mesmo cancelada, cria execução no `pages.yml`: depois de cancelar, liste de novo. Até o fim, não envie tag nem reexecute a `release`.
 
    ```bash
-   gh run list --workflow=pages.yml --limit 120 --json databaseId,status,displayTitle \
-     --jq '.[] | select(.status != "completed")'
+   for w in release.yml pages.yml; do
+     gh run list --workflow="$w" --limit 120 --json databaseId,workflowName,status,displayTitle \
+       --jq '.[] | select(.status != "completed")'
+   done
    ```
 
-2. Não cancele a que já começou: pelo YAML, o `rollback` usa `always()`, pode rodar mesmo após o cancelamento e repor o site.
-   - Podendo esperar: aguarde-a terminar por inteiro, inclusive o `rollback` (pelos limites dos jobs, pode passar de uma hora), e vá ao passo 3.
-   - Sem poder esperar: vá já ao passo 3 e acompanhe-a até o fim, porque o `deploy` ou o `rollback` dela pode republicar (não confirmado: se o Pages republica um site despublicado).
+2. Execução do `pages.yml` já começada depende da operação (está no título):
+   - `restaurar` ou `iniciar`: não têm `rollback`; cancele-a também. Se o `deploy` já tinha começado, o envio ao Pages pode se completar: o passo 4 confere.
+   - Publicar ou retirar: **não cancele**, porque pelo YAML o `rollback` usa `always()`, pode rodar mesmo após o cancelamento e repor o site. Podendo esperar, aguarde-a terminar por inteiro, inclusive o `rollback` (pelos limites dos jobs, pode passar de uma hora), e vá ao passo 3. Sem poder esperar, vá já ao passo 3 e acompanhe-a até o fim, porque o `deploy` ou o `rollback` dela pode republicar (não confirmado: se o Pages republica um site despublicado).
 3. Repositório → Settings → Pages → no menu de três pontos junto de "Your site is live at", **"Unpublish site"** ([documentação](https://docs.github.com/en/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site), consultada em 30/11/2026; posição exata na tela não confirmada). Tira do ar a raiz e todas as versões; a `gh-pages` fica. **Mantenha** o `TXT` de verificação do domínio.
-4. Repita a lista do passo 1 até ela sair vazia (uma `release` que termina cria execução nova), espere a janela de cache (cerca de 10 min) e confira. Se não der 404, volte ao passo 1.
+4. Repita a lista do passo 1 até ela sair vazia e espere a janela de cache (cerca de 10 min). Então repita a lista e confira o endereço. Se a lista trouxer execução nova ou o endereço não der 404, volte ao passo 1.
 
    ```bash
    curl -sS -o /dev/null -w '%{http_code}\n' https://sudoku.axmbo.dev/hml/state.sha256   # 404

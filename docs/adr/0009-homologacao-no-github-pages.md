@@ -1,6 +1,6 @@
 # ADR 0009: Publicação de homologação no GitHub Pages
 
-- **Status:** Aceito (29/11/2026, pelo Diretor)
+- **Status:** Aceito (29/11/2026, pelo Diretor); [emendado em 01/12/2026](#emenda-de-01122026-deploy-aceito-fora-do-environment)
 - **Data:** 29/11/2026 (revisado no mesmo dia, após a [consulta 01](../../specs/006-homologacao/consulta-01.md) e as decisões do Diretor)
 - **Autor:** agente `arquiteto`
 - **Complementa:** [ADR 0006](0006-plataforma-versionamento-ci.md) (plataforma). Não o substitui.
@@ -11,7 +11,7 @@ A [spec 006](../../specs/006-homologacao/spec.md) exige que uma tag de pré-vers
 
 ### Decisões do Diretor (29/11/2026) que este ADR incorpora
 
-1. O deploy sai **só da `main`**. A execução da tag verifica, monta e atesta; um workflow da `main`, disparado automaticamente, reverifica a assinatura e o atestado e publica, conferindo o atestado de cada arquivo do armazenamento. Sem deploy key nem credencial nova. O aceite de 22/11/2026 (`verify-tag.sh` e `release.yml` vêm do commit da tag) fica **revogado para a publicação**.
+1. O deploy sai **só da `main`**. A execução da tag verifica, monta e atesta; um workflow da `main`, disparado automaticamente, reverifica a assinatura e o atestado e publica, conferindo o atestado de cada arquivo do armazenamento. Sem deploy key nem credencial nova. O aceite de 22/11/2026 (`verify-tag.sh` e `release.yml` vêm do commit da tag) fica **revogado para a publicação**. *[Emenda de 01/12/2026](#emenda-de-01122026-deploy-aceito-fora-do-environment): vale para o pipeline do projeto; não garante que só a `main` publica.*
 2. Domínio **`sudoku.axmbo.dev`**: a raiz é reservada ao endereço principal e as versões ficam em `/hml/<tag>/`. Definido antes da primeira tag.
 3. CA-006-11 vale como estado final.
 4. CSP em `<meta>`, sem `frame-ancestors`: risco aceito. A #10 fecha só quando o E2E que acusa violação de CSP estiver na `main`.
@@ -26,7 +26,7 @@ A [spec 006](../../specs/006-homologacao/spec.md) exige que uma tag de pré-vers
 | 3 | `workflow_run` só dispara se o workflow estiver na branch padrão; roda com `GITHUB_REF` e `GITHUB_SHA` da branch padrão; dispara qualquer que seja a conclusão; pode ter token de escrita; encadeia no máximo três níveis | doc "Events that trigger workflows" |
 | 4 | A regra de branch de um environment é comparada com o `GITHUB_REF` da execução | doc "Deployments and environments" |
 | 5 | Nas execuções de `release` disparadas por tag, o campo de branch da execução traz o nome da tag | observado neste repositório (execuções de 22 e 23/11/2026) |
-| 6 | O deploy por workflow exige `pages: write` e `id-token: write`; a doc da action diz que o deploy deve mirar o environment `github-pages`, admite outro nome (não recomendado) e, com a fonte GitHub Actions, trata a proteção do environment como recomendada, não obrigatória. **Que o deploy seja recusado fora do environment não está documentado** | README de `actions/deploy-pages`; API "Create a GitHub Pages deployment" (parâmetros `environment` e `oidc_token`, sem regra de validação) |
+| 6 | O deploy por workflow exige `pages: write` e `id-token: write`; a doc da action diz que o deploy deve mirar o environment `github-pages`, admite outro nome (não recomendado) e, com a fonte GitHub Actions, trata a proteção do environment como recomendada, não obrigatória. **Que o deploy seja recusado fora do environment não está documentado** | README de `actions/deploy-pages`; API "Create a GitHub Pages deployment" (parâmetros `environment` e `oidc_token`, sem regra de validação). **Respondido em 01/12/2026:** aceito fora do environment ([emenda](#emenda-de-01122026-deploy-aceito-fora-do-environment)) |
 | 7 | `permissions` de um workflow pode acrescentar acesso ao `GITHUB_TOKEN`; só PR de fork é rebaixado. Um workflow de qualquer branch enviada pode escrever na `gh-pages` | doc "Workflow syntax" (inferência registrada na consulta 01, F2) |
 | 8 | O artefato do Pages não pode conter link simbólico nem físico | README de `actions/upload-pages-artifact` |
 | 9 | `gh attestation verify` tem `--signer-workflow`, `--source-ref`, `--source-digest`, `--deny-self-hosted-runners` e `--limit` (padrão 30) | manual do `gh` |
@@ -54,14 +54,14 @@ A [spec 006](../../specs/006-homologacao/spec.md) exige que uma tag de pré-vers
 | **B. `gh-pages` como armazenamento e deploy por Actions** | Atende, com as condições abaixo | mantém a candidata; sem credencial nova; a branch não é servida diretamente | cada deploy envia o site inteiro; sequência de deploy e reversão é código nosso | zero |
 | **C. Sem branch: remontar de tags ou anexos** | Parcial | nenhum estado em branch | artefatos expiram (contra CA-006-21) | zero |
 | **D. Host externo com origem por publicação** | A conferir | isolamento por deploy | conta e token de terceiro; retenção e exclusão de deploys podem contrariar CA-006-21 e 22; contradiz o ADR 0006 | plano gratuito com limites; termos não avaliados |
-| **E. Segundo repositório** | Não melhora | separa o site de projeto | com domínio herdado, mesma origem; exige credencial entre repositórios | zero |
+| **E. Segundo repositório** | Não melhora (julgado pela origem; para a proveniência, ver a [emenda](#emenda-de-01122026-deploy-aceito-fora-do-environment)) | separa o site de projeto | com domínio herdado, mesma origem; exige credencial entre repositórios | zero |
 
 ### Quem faz o deploy
 
 | Opção | Garantia | Custo | Situação |
 |---|---|---|---|
 | **4a. A execução da tag publica** | nenhuma contra um workflow alterado no commit da tag | menor | descartada pelo Diretor |
-| **4b. Só a `main` publica** | a verificação roda em código da `main`; o environment aceita só a `main` (depende do fato 6) | duas execuções por publicação; mais tarefas | **escolhida** |
+| **4b. Só a `main` publica** | a verificação roda em código da `main`; o environment aceita só a `main`, mas só barra o job que o referencia (fato 6): **não garante que só a `main` publica** | duas execuções por publicação; mais tarefas | **escolhida** |
 
 ### Gatilho do workflow da `main`
 
@@ -77,7 +77,7 @@ Adotar a **opção B** com a **4b** e `workflow_run`.
 
 1. **Armazenamento:** branch órfã `gh-pages`, com `ledger.json` (não servido) e `site/` (servido): `site/hml/state.sha256` (resumo do registro) e uma pasta `site/hml/<tag>/` por versão no ar. Fonte do Pages: **GitHub Actions**. A branch é criada **só** pela operação manual `iniciar`; depois disso, branch ou registro ausente **falha fechada**. `iniciar` recusa se já houver no ar um estado diferente do registro vazio.
 2. **Endereço:** `https://sudoku.axmbo.dev/hml/<tag>/`. A raiz fica reservada ao endereço principal; a homologação só escreve em `site/hml/`.
-3. **Quem publica:** `release.yml` (tag `v*`) verifica, monta, mede e atesta, sem escrita no repositório nem no Pages. `pages.yml`, na `main`, é o **dono único** do deploy: disparado por `workflow_run` na publicação e por `workflow_dispatch` em `iniciar`, `retirar` e `restaurar`. Trata a execução de origem como aviso: confere o caminho do workflow, o evento e o repositório, reverifica a tag (script e lista de chaves da `main`), exige o commit igual ao da execução e os jobs obrigatórios com sucesso. Não instala dependências, não usa cache e não executa nada do artefato nem do commit da tag.
+3. **Quem publica:** `release.yml` (tag `v*`) verifica, monta, mede e atesta, sem escrita no repositório nem no Pages. `pages.yml`, na `main`, é o **dono único** do deploy no pipeline do projeto (o GitHub não o impõe, ver a emenda): disparado por `workflow_run` na publicação e por `workflow_dispatch` em `iniciar`, `retirar` e `restaurar`. Trata a execução de origem como aviso: confere o caminho do workflow, o evento e o repositório, reverifica a tag (script e lista de chaves da `main`), exige o commit igual ao da execução e os jobs obrigatórios com sucesso. Não instala dependências, não usa cache e não executa nada do artefato nem do commit da tag.
 4. **Antes de todo deploy**, falhando fechado:
    - integridade do armazenamento contra o registro, só com arquivos regulares e sem nada fora de `hml/`;
    - **atestado de cada arquivo que vai ao ar**: assinante `release.yml`, `source-ref` igual à tag, `source-digest` igual ao commit do registro, e esse commit alcançável da `main`. Só os arquivos que a própria retirada remove ficam fora, para que uma versão com problema possa sempre ser retirada;
@@ -87,14 +87,31 @@ Adotar a **opção B** com a **4b** e `workflow_run`.
 7. **CSP (#10):** manter a CSP em `<meta>`. Cabeçalhos próprios no Pages: não confirmado; `frame-ancestors` fica sem efeito (risco aceito pelo Diretor). O código atual não usa estilo inline. **Hoje não existe teste que acuse violação de CSP**: a spec 006 cria esse E2E, e a #10 só fecha com ele na `main`.
 8. **Travas dos agentes:** regras `deny` em `.claude/settings.json` para push de tag, `--tags`, push na `gh-pages`, `gh pr merge`, escrita por `gh api` (sem barrar a leitura), `gh workflow run`, `gh run rerun` e `gh release`. São **contornáveis** (fato 22): reduzem erro e injeção, não impedem.
 
+## Emenda de 01/12/2026: deploy aceito fora do environment
+
+O ADR segue aceito. Base: [consulta 02](../../specs/006-homologacao/consulta-02.md) e [notas](../../specs/006-homologacao/notas.md).
+
+**Fato 6 respondido pela prova P1** ([execução](https://github.com/axmbo/sudoku-pwa/actions/runs/46664581688), push só numa branch descartável): o deploy foi **aceito** sem environment e com um environment de outro nome, criado na hora e sem regras; só o job com `github-pages` foi recusado. A página publicada passou a responder na raiz e `hml/state.sha256` deu 404. A consulta não achou barreira documentada neste repositório. A decisão do Diretor 1 e a opção 4b **não garantem que só a `main` publica**: valem para o pipeline do projeto.
+
+**Decisão do Diretor:** publicar a homologação agora, aceitando o risco de um deploy por fora do pipeline (troca o site inteiro, sem PR, e a branch pode ser apagada depois), e fazer a barreira C (alternativa C da consulta) antes do endereço principal. Motivo: não há jogador nem endereço principal, e quem publica hoje é quem já tem a credencial do Diretor. Condições:
+
+- (a) aceite registrado neste ADR e na spec, em PR revisado, antes da primeira tag;
+- (b) conferir a proveniência antes de cada avaliação;
+- (c) navegador ou perfil separado para a homologação;
+- (d) nenhum app com escrita em workflows (Renovate incluído) até a barreira, salvo novo aceite.
+
+**Limites.** A condição (b) confere, naquele instante, os arquivos da versão listados no registro: não detecta arquivo a mais, raiz trocada nem troca posterior. **Hipótese não testada:** um service worker plantado na raiz persistiria no navegador de quem visitou, mesmo com o site restaurado, e alcançaria o futuro endereço principal, na mesma origem.
+
+A checagem do autor no disparo manual fica para a barreira C; a detecção agendada está por decidir.
+
 ## O que a decisão garante e o que não garante
 
 | Ameaça | Situação |
 |---|---|
-| Workflow alterado no commit de uma tag fora da `main` publica | barrada pela reverificação e pelo atestado (e pelo environment, se o fato 6 se confirmar recusando) |
+| Workflow alterado no commit de uma tag fora da `main` publica | o pipeline recusa (reverificação e atestado). Deploy feito pelo próprio workflow alterado, sem o environment `github-pages`: **sem barreira** (inferência; a P1 testou push de branch) |
 | Escrita direta na `gh-pages` por workflow de outra branch (fato 7) | detectada: arquivo sem atestado ou estado diferente do que está no ar. Não é impedida |
 | Versão retirada reposta por escrita na `gh-pages` | detectada pela comparação com o estado no ar; `restaurar` a publicaria, por isso exige conferência do Diretor |
-| Workflow de outra branch faz o próprio deploy | **depende do fato 6**: verificar nas provas, antes da primeira tag real |
+| Workflow de outra branch faz o próprio deploy | **sem barreira** (P1, 01/12/2026): publica qualquer conteúdo no lugar do site; vale também para app com escrita em conteúdo e workflows. Risco aceito para a homologação, com as condições da emenda |
 | Quem tem a credencial do Diretor (os agentes a usam) | **sem garantia**: pode fazer merge na `main` (as travas são contornáveis), reexecutar uma execução, disparar `pages.yml` e, se o token administrar o repositório (não conferido), mudar environment e rulesets. Só uma credencial separada resolveria; não adotada |
 | `main` sem ruleset | nenhuma das garantias acima se sustenta contra push direto |
 
@@ -102,9 +119,9 @@ Adotar a **opção B** com a **4b** e `workflow_run`.
 
 **Positivas**
 - Sem gasto, sem conta nem credencial nova.
-- A assinatura em hardware passa a ser conferida por código revisado da `main`.
+- No pipeline do projeto, a assinatura em hardware passa a ser conferida por código revisado da `main`.
 - Domínio próprio isola o jogo do site da conta (origem e CSP `'self'` deixam de ser compartilhadas).
-- Um só workflow publica: não há workflow reutilizável, e código e YAML vêm do mesmo commit.
+- No pipeline do projeto, um só workflow publica (outro não é impedido, ver a emenda): não há workflow reutilizável, e código e YAML vêm do mesmo commit.
 
 **Negativas e limites**
 - Versões e endereço principal **compartilham a origem**: CA-006-15, 33 e 34 são cumpridos pelo código do jogo (que hoje não grava nada). Cookies gravados para `axmbo.dev` por outro subdomínio alcançariam o jogo, que não usa cookies. "Limpar dados do site" apaga os de todas as versões e os do endereço principal.
@@ -117,10 +134,11 @@ Adotar a **opção B** com a **4b** e `workflow_run`.
 **Restrições para specs futuras**
 - **Antes de haver dado de jogador**, decidir: a origem final do endereço principal (hoje `sudoku.axmbo.dev`; trocar depois perde os dados, princípio 8); o nome de armazenamento por caminho publicado (nunca apagar a origem inteira); a regra do service worker (o do endereço principal exclui `hml/` do controle e do fallback; nenhum `404.html` que abra o jogo); e **se uma versão com persistência pode ir para homologação na mesma origem do endereço principal**.
 - Publicação principal: usa o mesmo workflow e a mesma fila, preserva `hml/` e define como o conteúdo da raiz é conferido. Até lá, qualquer arquivo na raiz do armazenamento é recusado.
+- **Condição do endereço principal: barreira C** (emenda de 01/12/2026), em spec própria. O site passa a um segundo repositório, e a deploy key com escrita nele vira *secret* do environment `github-pages` deste, restrito à `main`: o secret só chega a job que referencia o environment e passa as regras dele (consulta 02, F4). Protege contra workflow de outra branch, apps instalados só neste repositório e erro em branch de trabalho; **não protege da credencial do Diretor**, que alcança os dois. Revoga em parte a decisão do Diretor 1 (credencial nova). A **P1 é refeita contra ela**, e a spec trata o risco do service worker plantado antes.
 
 ## Pontos não confirmados
 
-Recusa de deploy fora do environment (fato 6); `max-age` do Pages e limpeza do CDN a cada deploy; deploy substituir o site inteiro de forma atômica; `workflow_run` disparar de novo em reexecução (a doc só exclui isso para o tipo `requested`); `source-ref` e `source-digest` com tag anotada; permissão mínima para verificar atestado no workflow; maior valor aceito em `--limit` e requisições por verificação; retenção dos atestados; regra padrão do environment `github-pages`; cabeçalhos próprios no Pages; deploy de site só com o arquivo de estado; direitos do token usado pelos agentes.
+Persistência de um service worker plantado na raiz e o alcance dele sobre o endereço principal (não testado); apps e deploy keys com escrita no repositório (a listar); `max-age` do Pages e limpeza do CDN a cada deploy; deploy substituir o site inteiro de forma atômica; `workflow_run` disparar de novo em reexecução (a doc só exclui isso para o tipo `requested`); `source-ref` e `source-digest` com tag anotada; permissão mínima para verificar atestado no workflow; maior valor aceito em `--limit` e requisições por verificação; retenção dos atestados; regra padrão do environment `github-pages`; cabeçalhos próprios no Pages; se o token dos agentes (escopo `repo`, entre outros) muda environment e rulesets.
 
 ## Fontes (consultadas em 29/11/2026)
 

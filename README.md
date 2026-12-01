@@ -23,7 +23,7 @@ Os demais scripts (`build`, `preview`, `test`, `test:prop`, `test:mut`, `e2e`, `
 
 ## Homologação
 
-Cada tag de pré-versão assinada (`vX.Y.Z-marca`) é publicada em `https://sudoku.axmbo.dev/hml/<tag>/`, identificada na tela, e fica no ar até ser retirada. Nenhuma versão foi publicada ainda: falta configurar o domínio e o repositório. Operação, consulta e provas no [runbook de homologação](docs/runbooks/homologacao.md).
+Cada tag de pré-versão assinada (`vX.Y.Z-marca`) é publicada em `https://sudoku.axmbo.dev/hml/<tag>/`, identificada na tela, e fica no ar até ser retirada. Nenhuma versão foi publicada ainda; o domínio e o repositório foram configurados em 01/12/2026. O GitHub não impede uma publicação feita por fora do processo do projeto: risco aceito para a homologação, com condições ([ADR 0009, emenda](docs/adr/0009-homologacao-no-github-pages.md#emenda-de-01122026-deploy-aceito-fora-do-environment)). Operação, consulta e provas no [runbook de homologação](docs/runbooks/homologacao.md).
 
 ## Documentação
 

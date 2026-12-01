@@ -450,7 +450,7 @@ São **11 tarefas**, acima do limite de ~8 (`PROCESSO.md` §5). **Dividida pela 
 - CI: a publicação passa a ter duas execuções; a retirada ocupa o runner durante a janela de cache (cerca de 10 min). Tempo da conferência de atestados: `n/d`, cresce com o número de versões no ar.
 
 ## Riscos
-- Deploy aceito fora do environment (H1, não confirmado) → prova P1 antes da primeira tag.
+- Deploy aceito fora do environment (H1, **confirmado** pela prova P1 em 01/12/2026) → risco aceito para a homologação e barreira antes do endereço principal: [ADR 0009, emenda](../../docs/adr/0009-homologacao-no-github-pages.md#emenda-de-01122026-deploy-aceito-fora-do-environment).
 - Credencial compartilhada com os agentes → travas contornáveis, rulesets e regra de processo; risco residual declarado no ADR 0009.
 - Atestado de uma versão antiga deixar de verificar (API, retenção, limite de requisições, histórico reescrito) → falha fechada, ruleset na `main`, emergência pelo "Unpublish" do Pages.
 - Cache do CDN fazer a conferência no ar falhar ou passar por resposta antiga → prazo igual à janela mais margem; prova P5.

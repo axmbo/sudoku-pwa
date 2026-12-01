@@ -2,7 +2,7 @@
 
 Publica, retira e confere versões em `https://sudoku.axmbo.dev/hml/<tag>/`. A raiz do domínio fica reservada ao endereço principal. Decisões no [ADR 0009](../adr/0009-homologacao-no-github-pages.md); critérios na [spec 006](../../specs/006-homologacao/spec.md); assinatura em [assinatura.md](assinatura.md).
 
-**Situação em 30/11/2026:** nada deste runbook foi executado no GitHub. O que está como "não confirmado" só se confirma nas [provas](#roteiro-e-provas).
+**Situação em 01/12/2026:** executados os passos 1 a 9 de [Antes da primeira tag](#antes-da-primeira-tag) (`iniciar` passou na 2ª execução), a [prova P1](#prova-p1-só-a-main-publica), **reprovada**, e um `restaurar`. Nenhuma tag enviada e nenhuma versão publicada; publicar, retirar, conferir a proveniência, despublicar e o roteiro ainda não foram executados. O que está como "não confirmado" só se confirma nas [provas](#roteiro-e-provas).
 
 **Guardrail:** os passos com chave privada (criar tag assinada) são do Diretor, no terminal dele, um por vez, só avançando após a verificação. Nenhum agente os executa. Enviar e apagar tag também é do Diretor.
 
@@ -56,7 +56,7 @@ Nesta ordem (documentação do GitHub consultada em 29/11/2026; fontes no ADR 00
 ### Armazenamento e primeira prova
 
 9. [Inicie o armazenamento](#iniciar).
-10. Faça a [prova P1](#prova-p1-só-a-main-publica). Sem ela aprovada, não envie tag.
+10. [Prova P1](#prova-p1-só-a-main-publica): feita em 01/12/2026 e reprovada; o Diretor aceitou o risco. Não envie tag antes do merge na `main` do PR da emenda ao ADR 0009, e cumpra as [condições](#condições-da-homologação).
 11. Envie **uma tag por vez** (`git push origin refs/tags/<tag>`), nunca `--tags`: há uma tag local de teste, `v0.0.0-assinatura-teste`.
 
 ## Iniciar
@@ -75,7 +75,16 @@ git ls-remote origin refs/heads/gh-pages                                   # uma
 ```
 
 - Falha com `storage-exists`: a branch já existe; não há o que iniciar.
-- Falha com `url-check-failed` e detalhe "raiz mudou": **hipótese não confirmada** de que a página 404 do GitHub muda entre "domínio sem site" e "site sem o arquivo". Confira que `state.sha256` responde 200 e dispare `iniciar` mais uma vez. Se falhar de novo, pare e leve o resumo ao agente.
+- Falha com `url-check-failed` e detalhe "raiz mudou": observada em 01/12/2026 na [1ª execução](https://github.com/axmbo/sudoku-pwa/actions/runs/46662863713) ("hash diferente do observado"); a [2ª](https://github.com/axmbo/sudoku-pwa/actions/runs/46663555196) passou. Causa provável, **hipótese não confirmada**: a página 404 do GitHub muda entre "domínio sem site" e "site sem o arquivo". Confira que `state.sha256` responde 200 e dispare `iniciar` mais uma vez. Se falhar de novo, pare e leve o resumo ao agente.
+
+## Condições da homologação
+
+O GitHub aceita deploy feito por fora do pipeline ([prova P1](#prova-p1-só-a-main-publica)). O risco está aceito até existir a barreira, sob estas condições ([ADR 0009, emenda](../adr/0009-homologacao-no-github-pages.md#emenda-de-01122026-deploy-aceito-fora-do-environment)):
+
+- (a) aceite registrado no ADR e na spec, em PR revisado e mergeado antes da primeira tag;
+- (b) antes de **cada** avaliação, [confira a proveniência](#conferir-a-proveniência); se reprovar, não avalie: confira o site e [restaure](#restaurar). A conferência vale para aquele instante e para os arquivos da versão no registro: não detecta arquivo a mais, raiz trocada nem troca posterior;
+- (c) abra a homologação só em navegador ou perfil separado, no computador e no celular (um service worker plantado poderia persistir: hipótese não testada);
+- (d) nenhum app com escrita em workflows (Renovate incluído) até a barreira, salvo novo aceite.
 
 ## Publicar
 
@@ -105,7 +114,7 @@ Passo 3:
 git push origin "refs/tags/$TAG"
 ```
 
-Nada mais a fazer: acompanhe em [Consultar](#consultar).
+Nada mais a fazer: acompanhe em [Consultar](#consultar). Antes de avaliar, cumpra as [condições](#condições-da-homologação).
 
 ## Consultar
 
@@ -206,6 +215,8 @@ Repõe no ar o que o armazenamento diz que está no ar. Não muda o registro.
 
 Esperado: "Resultado: site restaurado.", `state.sha256` igual ao armazenado, versões `online` com 200 e retiradas com 404.
 
+**Depois de um deploy por fora do pipeline** que pôs página na raiz, a 1ª execução falha com "raiz mudou: respondia 200 e agora responde 404", mesmo restaurando (observado em 01/12/2026, [execução](https://github.com/axmbo/sudoku-pwa/actions/runs/46665297356)). Confira o site (resumos do passo 3 iguais e `curl -sS -o /dev/null -w '%{http_code}\n' https://sudoku.axmbo.dev/` com 404) e dispare de novo (essa segunda execução ainda não foi observada).
+
 ### Registro errado
 
 O registro está errado se marca `online` o que não deve estar no ar, omite o que deveria estar, ou o histórico traz escrita que você não pediu. Não há operação que edite o registro: pelos comandos, ele só muda pelo envio de `iniciar`, publicar ou retirar (na [retirada aplicada, mas não concluída](#retirada-não-concluída), ele já mudou). Nada desta seção foi confirmado no GitHub.
@@ -300,7 +311,7 @@ Defeito achado vira correção por PR. Em `release.yml`, a correção só vale p
 
 ## Roteiro e provas
 
-Manual do Diretor, com tag real; nada aqui é automatizado. Use nomes de prova (`v0.0.0-prova.N`): nome publicado fica preso. Siga a ordem e anote o resultado de cada linha (com o link da execução) nas notas da spec. O que não puder ser medido fica "n/d". O roteiro supõe [Antes da primeira tag](#antes-da-primeira-tag) concluída.
+Manual do Diretor, com tag real; nada aqui é automatizado. Use nomes de prova (`v0.0.0-prova.N`): nome publicado fica preso. Siga a ordem e anote o resultado de cada linha (com o link da execução) nas notas da spec. O que não puder ser medido fica "n/d". O roteiro supõe [Antes da primeira tag](#antes-da-primeira-tag) concluída (com a P1 reprovada: passos 1 a 9 feitos e o PR da emenda mergeado). Antes de abrir uma versão para avaliar (a partir do passo 3), cumpra as [condições](#condições-da-homologação), inclusive a conferência de proveniência.
 
 ### Prova P1: só a `main` publica
 
@@ -309,6 +320,10 @@ Depois de `iniciar` e antes da primeira tag. Exige a sua autorização: um agent
 - Esperado: os três recusados, e `state.sha256` igual ao de antes.
 - Se algum for aceito: dispare `restaurar`, pare e leve ao Diretor. A garantia "só a `main` publica" não existe.
 - Depois: apague a branch e o environment criado por (b). Referenciar um environment inexistente o cria, sem regras de proteção (documentação do GitHub, 30/11/2026).
+
+**Resultado em 01/12/2026: reprovada** ([execução](https://github.com/axmbo/sudoku-pwa/actions/runs/46664581688), commit `a90f7dc`): (a) e (b) **aceitos**, (c) recusado. O `restaurar` devolveu o site ([execução](https://github.com/axmbo/sudoku-pwa/actions/runs/46665297356), em falha pela conferência da raiz; ver [Restaurar](#restaurar)); branch e environment da prova apagados.
+
+**O que destrava a primeira tag:** o merge na `main` do PR da emenda ao ADR 0009 (condição a); as demais [condições](#condições-da-homologação) valem daí em diante. A P1 é refeita contra a barreira, antes do endereço principal.
 
 ### Roteiro
 

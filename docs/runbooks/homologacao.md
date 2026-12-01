@@ -208,12 +208,12 @@ Esperado: "Resultado: site restaurado.", `state.sha256` igual ao armazenado, ver
 
 ### Registro errado
 
-O registro está errado se marca `online` o que não deve estar no ar, omite o que deveria estar, ou o histórico traz escrita que você não pediu. Não há operação que edite o registro: pelos comandos, ele só muda quando `iniciar`, publicar ou retirar conclui. Nada desta seção foi confirmado no GitHub.
+O registro está errado se marca `online` o que não deve estar no ar, omite o que deveria estar, ou o histórico traz escrita que você não pediu. Não há operação que edite o registro: pelos comandos, ele só muda pelo envio de `iniciar`, publicar ou retirar (a [retirada não concluída](#retirada-não-concluída) já o mudou). Nada desta seção foi confirmado no GitHub.
 
-Compare os dois resumos (passo 3 acima):
+Compare os dois resumos (passo 3 acima). Se diferirem com o site no ar, espere terminar qualquer execução `homologação`, deixe passar a janela de cache (cerca de 10 min) e repita os passos 2 e 3: logo depois de um deploy, o endereço pode servir o resumo antigo.
 
-- **Iguais** (o ar é o que o registro diz): [retire](#retirar) a versão indesejada. Não restaure nem despublique.
-- **Diferentes, ou site despublicado:** publicar e retirar falham com `live-state-diverged`. A volta é restaurar, que **põe no ar a versão indesejada** até a retirada dela ser aplicada (mais a janela de cache). Só se você aceitar essa exposição:
+- **Iguais** (o ar é o que o registro diz): [retire](#retirar) a versão indesejada, sem restaurar nem despublicar. Se a retirada falhar, siga a [Emergência](#emergência).
+- **Ainda diferentes, ou site despublicado:** publicar e retirar falham com `live-state-diverged`. A volta é restaurar, que **põe no ar a versão indesejada** até a retirada dela ser aplicada (mais a janela de cache). Só se você aceitar essa exposição:
   1. dispare `restaurar` (passo 5) e espere terminar: a fila não garante ordem;
   2. repita o passo 3, mesmo que a execução tenha falhado (com `url-check-failed`, o site pode já estar no ar); se os resumos continuarem diferentes, veja o motivo no resumo da execução antes de repetir;
   3. com os resumos iguais, [retire](#retirar) cada versão indesejada, uma por vez.
@@ -223,10 +223,10 @@ Depois, versão que faltava (ausente ou `retired`) pode ser [publicada de novo](
 **Sem saída pelos comandos** quando:
 
 - você não aceita a exposição;
-- restaurar falha com `provenance` (com o ar diferente ou despublicado, não há como retirar a versão citada);
-- a falha é `storage-corrupt` ou `storage-missing`: publicar, retirar e restaurar param nela, e, com a `gh-pages` ainda presente, `iniciar` também recusa.
+- restaurar falha com `provenance` (com o ar diferente ou despublicado, não há como retirar a versão citada). Não vale para causa passageira, indicada no detalhe do resumo (API fora ou limite de requisições): [espere e repita](#emergência);
+- a falha é `storage-corrupt` ou `storage-missing`: publicar, retirar e restaurar param nela.
 
-Nesses casos, pare: não envie tag nem edite a `gh-pages`; se o que está no ar precisa sair, [despublique](#emergência) e deixe assim. Leve ao agente o resumo da execução e o histórico (passo 2). Este runbook não tem procedimento para corrigir a `gh-pages` à mão: depende de decisão sua.
+Nesses casos, pare: não envie tag, não edite a `gh-pages` e **não rode `iniciar`** (sem a branch, ele criaria um registro vazio, e os nomes publicados deixariam de estar presos aos commits). Se o que está no ar precisa sair, [despublique](#despublicar-tudo), siga até o último passo de lá e deixe assim: sem reexecutar a `release` nem disparar `restaurar`. Leve ao agente o resumo da execução e o histórico (passo 2). Este runbook não tem procedimento para corrigir a `gh-pages` à mão: depende de decisão sua.
 
 ## Conferir a proveniência
 
@@ -266,9 +266,30 @@ Use quando o site precisa sair do ar já, ou quando publicar e retirar falham e 
 
 - Falha de proveniência (`provenance`) que cita uma versão no ar bloqueia publicações e retiradas das **outras**. Tente primeiro retirar a versão citada: a que sai não é reconferida.
 - Se a causa for indisponibilidade da API ou limite de requisições, espere e peça de novo. Cada operação confere o atestado de todos os arquivos de todas as versões no ar; com muitas versões, o tempo do job (30 min no `prepare`) ou o limite da API pode estourar (não medido). Nada é publicado nesse caso. Retirar versões reduz a conferência, mas a própria retirada confere as que ficam.
-- Despublicar tudo: repositório → Settings → Pages → no menu de três pontos junto de "Your site is live at", **"Unpublish site"** ([documentação](https://docs.github.com/en/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site), consultada em 30/11/2026; posição exata na tela não confirmada). Tira do ar a raiz e todas as versões; a `gh-pages` fica. **Mantenha** o `TXT` de verificação do domínio.
-- Para voltar: faça os passos 1 e 2 de [Restaurar](#restaurar) (no 3, o endereço responde 404). Se tudo bater, passo 5; se não, [Registro errado](#registro-errado). Não confirmado: se o domínio e o "Enforce HTTPS" permanecem após despublicar (confira a tela) e se o primeiro `restaurar` passa. Se falhar com "raiz mudou" (mesma hipótese de [Iniciar](#iniciar)), confira o site e restaure mais uma vez.
-- Execução presa na fila ou travada: cancele-a na página dela e confira o site antes de nova operação.
+- Execução presa na fila ou travada: cancele-a na página dela. Se já tinha começado, o `rollback` pode rodar mesmo assim: espere-o e confira o site antes de nova operação.
+
+### Despublicar tudo
+
+Uma execução `homologação` pendente pode devolver o site ao ar. Siga a ordem; nada disto foi confirmado no GitHub.
+
+1. Liste as execuções não terminadas e cancele **as que esperam na fila**, sem nenhum job iniciado (`gh run cancel <id>` ou na página dela). Um `restaurar` na fila republicaria o site. Até o fim, não envie tag nem reexecute a `release`.
+
+   ```bash
+   gh run list --workflow=pages.yml --limit 120 --json databaseId,status,displayTitle \
+     --jq '.[] | select(.status != "completed")'
+   ```
+
+2. Não cancele a que já começou: pelo YAML, o `rollback` usa `always()`, pode rodar mesmo após o cancelamento e repor o site.
+   - Podendo esperar: aguarde-a terminar por inteiro, inclusive o `rollback` (pelos limites dos jobs, pode passar de uma hora), e vá ao passo 3.
+   - Sem poder esperar: vá já ao passo 3 e acompanhe-a até o fim, porque o `deploy` ou o `rollback` dela pode republicar (não confirmado: se o Pages republica um site despublicado).
+3. Repositório → Settings → Pages → no menu de três pontos junto de "Your site is live at", **"Unpublish site"** ([documentação](https://docs.github.com/en/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site), consultada em 30/11/2026; posição exata na tela não confirmada). Tira do ar a raiz e todas as versões; a `gh-pages` fica. **Mantenha** o `TXT` de verificação do domínio.
+4. Repita a lista do passo 1 até ela sair vazia (uma `release` que termina cria execução nova), espere a janela de cache (cerca de 10 min) e confira. Se não der 404, volte ao passo 1.
+
+   ```bash
+   curl -sS -o /dev/null -w '%{http_code}\n' https://sudoku.axmbo.dev/hml/state.sha256   # 404
+   ```
+
+Para voltar: faça os passos 1 e 2 de [Restaurar](#restaurar) (no 3, o endereço responde 404). Se tudo bater, passo 5; se não, [Registro errado](#registro-errado). Não confirmado: se o domínio e o "Enforce HTTPS" permanecem após despublicar (confira a tela) e se o primeiro `restaurar` passa. Se falhar com "raiz mudou" (mesma hipótese de [Iniciar](#iniciar)), confira o site e restaure mais uma vez.
 
 ## Quando houver defeito
 

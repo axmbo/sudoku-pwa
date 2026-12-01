@@ -107,6 +107,7 @@ Não houve.
 
 - **Decisão:** escalou ao Diretor, que escolheu em 01/12/2026 **publicar a homologação agora (A)** e fazer a barreira **C** antes do endereço principal. Condições: (a) aceite registrado no ADR 0009 e na spec (exceção no CA-006-04), em PR revisado, antes da primeira tag; (b) conferir a proveniência antes de cada avaliação; (c) navegador ou perfil separado para a homologação; (d) nenhum app com escrita em workflows (Renovate incluído) até a barreira, salvo novo aceite. A P1 é refeita contra a barreira.
 - **Motivo:** sem jogador nem endereço principal; quem publica hoje é quem já tem a credencial do Diretor.
+- **Complemento (Diretor, 01/12/2026, revisão do PR #54):** a condição (d) passa a incluir manter ligada a aprovação de workflows disparados pelo agente Copilot e ler o workflow antes de aprovar.
 - **Contrariado em parte:** a checagem do autor no disparo manual (alternativa B, i) fica para a C, não para já: com a publicação direta aberta, quem a contornaria publica sem precisar dela (posição apresentada ao Diretor antes da escolha). A detecção agendada também fica por decidir.
 - **Hipótese Ha:** conferida por consulta em 01/12/2026: o job sem environment não aparece em `deployments`; os outros dois aparecem.
 - **Registro:** `notas.md`, ADR 0009, `spec.md`, runbook, `estado.md`.

@@ -23,7 +23,7 @@ O Diretor ainda não tem como abrir uma versão parcial do jogo num celular real
 
 - **H1.** Como Diretor, quero que uma tag assinada por mim publique a versão em homologação, para avaliá-la em aparelho real sem passos manuais.
 - **H2.** Como Diretor, quero que nada seja publicado quando algo não confere, para confiar que o que avalio é o que assinei e que o endereço principal está protegido.
-  - Limite (Diretor, 01/12/2026): os critérios desta spec valem para o processo de publicação do projeto. Uma publicação feita por fora dele não é impedida e é risco aceito para a homologação, nas condições da [emenda do ADR 0009](../../docs/adr/0009-homologacao-no-github-pages.md#emenda-de-01122026-deploy-aceito-fora-do-environment). Ela pode trocar o site inteiro, inclusive o endereço principal, e assim desmentir também o que prometem os CA-006-05 a 11, 14, 20 a 25 e 27.
+  - Limite (Diretor, 01/12/2026): os critérios desta spec valem para o processo de publicação do projeto. Uma publicação feita por fora dele não é impedida e é risco aceito para a homologação, nas condições da [emenda do ADR 0009](../../docs/adr/0009-homologacao-no-github-pages.md#emenda-de-01122026-deploy-aceito-fora-do-environment). Ela pode trocar o site inteiro, inclusive o endereço principal, e assim desmentir qualquer critério sobre o que está no ar.
 - **H3.** Como pessoa que abre o endereço de homologação (por toque, teclado ou leitor de tela), quero jogar a versão marcada e saber qual é ela, para avaliá-la como um jogador a usaria.
 - **H4.** Como Diretor, quero manter as versões no ar até decidir retirá-las, para comparar e encerrar avaliações quando quiser.
 

@@ -56,8 +56,12 @@ Nesta ordem (documentação do GitHub consultada em 29/11/2026; fontes no ADR 00
 ### Armazenamento e primeira prova
 
 9. [Inicie o armazenamento](#iniciar).
-10. [Prova P1](#prova-p1-só-a-main-publica): feita em 01/12/2026 e reprovada; o Diretor aceitou o risco. Não envie tag antes do merge na `main` do PR da emenda ao ADR 0009, e cumpra as [condições](#condições-da-homologação).
-11. Envie **uma tag por vez** (`git push origin refs/tags/<tag>`), nunca `--tags`: há uma tag local de teste, `v0.0.0-assinatura-teste`.
+10. [Prova P1](#prova-p1-só-a-main-publica): feita em 01/12/2026 e reprovada; o Diretor aceitou o risco. Não envie tag antes do merge na `main` do PR da emenda ao ADR 0009 e do passo 11, e cumpra as [condições](#condições-da-homologação).
+11. Confira quem mais pode escrever no repositório (repita ao instalar um app ou criar uma chave). Caminhos pela documentação do GitHub consultada em 01/12/2026; nas telas, não confirmados.
+    - Apps: repositório → Settings → "Integrations" → **GitHub Apps** → "Configure" (abre a configuração da conta; [documentação](https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps)). Em cada app com acesso a este repositório, leia "Permissions". Com escrita em workflows, não envie tag sem retirar o acesso ou sem novo aceite (condição d); com escrita só em conteúdo, leve ao Diretor antes.
+    - Deploy keys: repositório → Settings → **Deploy keys** ([documentação](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys)). Não havia nenhuma em 01/12/2026; se houver chave com escrita, leve ao Diretor antes. Como a tela mostra a permissão: não confirmado.
+    - Copilot: repositório → Settings → "Code, planning, and automation" → **Copilot** → **cloud agent** → "Policies": **"Require approval for workflow runs"** deve estar ligada ([documentação](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/configuring-agent-settings)). Se a tela não aparecer, anote: não confirmado.
+12. Envie **uma tag por vez** (`git push origin refs/tags/<tag>`), nunca `--tags`: há uma tag local de teste, `v0.0.0-assinatura-teste`.
 
 ## Iniciar
 
@@ -82,9 +86,9 @@ git ls-remote origin refs/heads/gh-pages                                   # uma
 O GitHub aceita deploy feito por fora do pipeline ([prova P1](#prova-p1-só-a-main-publica)). O risco está aceito até existir a barreira, sob estas condições ([ADR 0009, emenda](../adr/0009-homologacao-no-github-pages.md#emenda-de-01122026-deploy-aceito-fora-do-environment)):
 
 - (a) aceite registrado no ADR e na spec, em PR revisado e mergeado antes da primeira tag;
-- (b) antes de **cada** avaliação, [confira a proveniência](#conferir-a-proveniência); se reprovar, não avalie: confira o site e [restaure](#restaurar). A conferência vale para aquele instante e para os arquivos da versão no registro: não detecta arquivo a mais, raiz trocada nem troca posterior;
+- (b) antes de **cada** avaliação, [confira a proveniência](#conferir-a-proveniência); se reprovar, não avalie e, não sendo causa passageira (API ou rede), siga [Deploy por fora](#deploy-por-fora). A conferência vale para aquele instante e para os arquivos da versão no registro: não detecta arquivo a mais, raiz trocada nem troca posterior;
 - (c) abra a homologação só em navegador ou perfil separado, no computador e no celular (um service worker plantado poderia persistir: hipótese não testada);
-- (d) nenhum app com escrita em workflows (Renovate incluído) até a barreira, salvo novo aceite.
+- (d) nenhum app com escrita em workflows (Renovate incluído) até a barreira, salvo novo aceite; mantenha ligada a aprovação de workflows disparados pelo agente Copilot e leia o workflow (`.github/workflows/`) antes de clicar em "Approve and run workflows" ([passo 11](#antes-da-primeira-tag)).
 
 ## Publicar
 
@@ -215,7 +219,14 @@ Repõe no ar o que o armazenamento diz que está no ar. Não muda o registro.
 
 Esperado: "Resultado: site restaurado.", `state.sha256` igual ao armazenado, versões `online` com 200 e retiradas com 404.
 
-**Depois de um deploy por fora do pipeline** que pôs página na raiz, a 1ª execução falha com "raiz mudou: respondia 200 e agora responde 404", mesmo restaurando (observado em 01/12/2026, [execução](https://github.com/axmbo/sudoku-pwa/actions/runs/46665297356)). Confira o site (resumos do passo 3 iguais e `curl -sS -o /dev/null -w '%{http_code}\n' https://sudoku.axmbo.dev/` com 404) e dispare de novo (essa segunda execução ainda não foi observada).
+### Deploy por fora
+
+Publicação que não veio de uma operação sua. Anote o link da execução e o commit e siga a ordem:
+
+1. Remova a origem, para não republicar: cancele a execução em andamento; apague a branch (ou tag) e o workflow que publicou e o environment que ele criou; se foi um app, retire o acesso dele.
+2. [Restaure](#restaurar) (passos 1 a 5) e confira: resumos do passo 3 iguais, raiz com 404 (`curl -sS -o /dev/null -w '%{http_code}\n' https://sudoku.axmbo.dev/`) e a [proveniência](#conferir-a-proveniência) de cada versão `online`. Se o deploy pôs página na raiz, a 1ª execução falha com "raiz mudou: respondia 200 e agora responde 404", mesmo restaurando (observado em 01/12/2026, [execução](https://github.com/axmbo/sudoku-pwa/actions/runs/46665297356)): confira o site e dispare de novo (essa segunda execução ainda não foi observada).
+3. No computador e no celular, apague os dados de `sudoku.axmbo.dev` ou descarte o perfil usado. Hipótese não testada: um service worker plantado continuaria no navegador com o site restaurado, e a conferência de proveniência, que roda fora dele, não o veria.
+4. Só então volte a avaliar, sob as [condições](#condições-da-homologação).
 
 ### Registro errado
 
@@ -311,7 +322,7 @@ Defeito achado vira correção por PR. Em `release.yml`, a correção só vale p
 
 ## Roteiro e provas
 
-Manual do Diretor, com tag real; nada aqui é automatizado. Use nomes de prova (`v0.0.0-prova.N`): nome publicado fica preso. Siga a ordem e anote o resultado de cada linha (com o link da execução) nas notas da spec. O que não puder ser medido fica "n/d". O roteiro supõe [Antes da primeira tag](#antes-da-primeira-tag) concluída (com a P1 reprovada: passos 1 a 9 feitos e o PR da emenda mergeado). Antes de abrir uma versão para avaliar (a partir do passo 3), cumpra as [condições](#condições-da-homologação), inclusive a conferência de proveniência.
+Manual do Diretor, com tag real; nada aqui é automatizado. Use nomes de prova (`v0.0.0-prova.N`): nome publicado fica preso. Siga a ordem e anote o resultado de cada linha (com o link da execução) nas notas da spec. O que não puder ser medido fica "n/d". O roteiro supõe [Antes da primeira tag](#antes-da-primeira-tag) concluída (com a P1 reprovada: passos 1 a 9 e 11 feitos e o PR da emenda mergeado). O passo 4 se antecipa ao 3: [confira a proveniência](#conferir-a-proveniência) antes de abrir o endereço, e cumpra as [condições](#condições-da-homologação) a cada avaliação.
 
 ### Prova P1: só a `main` publica
 
@@ -323,7 +334,7 @@ Depois de `iniciar` e antes da primeira tag. Exige a sua autorização: um agent
 
 **Resultado em 01/12/2026: reprovada** ([execução](https://github.com/axmbo/sudoku-pwa/actions/runs/46664581688), commit `a90f7dc`): (a) e (b) **aceitos**, (c) recusado. O `restaurar` devolveu o site ([execução](https://github.com/axmbo/sudoku-pwa/actions/runs/46665297356), em falha pela conferência da raiz; ver [Restaurar](#restaurar)); branch e environment da prova apagados.
 
-**O que destrava a primeira tag:** o merge na `main` do PR da emenda ao ADR 0009 (condição a); as demais [condições](#condições-da-homologação) valem daí em diante. A P1 é refeita contra a barreira, antes do endereço principal.
+**O que destrava a primeira tag:** o merge na `main` do PR da emenda ao ADR 0009 (condição a) e o [passo 11](#antes-da-primeira-tag) (apps, deploy keys e aprovação do Copilot); as [condições](#condições-da-homologação) seguem valendo daí em diante. A P1 é refeita contra a barreira, antes do endereço principal.
 
 ### Roteiro
 

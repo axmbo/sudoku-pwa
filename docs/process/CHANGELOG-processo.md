@@ -2,6 +2,12 @@
 
 Toda mudança aprovada em regra (`PROCESSO.md`, `CLAUDE.md`, constituição, skills, agentes) entra aqui com versão. Mudanças vêm de candidatas aprovadas em [melhorias.md](melhorias.md).
 
+## v0.20 — 30/11/2026
+
+Determinado pelo Diretor em 30/11/2026, depois da revisão do [PR #51](https://github.com/axmbo/sudoku-pwa/pull/51) (M-042, [melhorias.md](melhorias.md)):
+
+- `PROCESSO.md` §5: toda correção que atende a um achado é revisada no PR antes do merge, também quando a revisão é atendida em parte; revisão ignorada por inteiro não pede nova revisão. A skill `git-fluxo` aponta para a regra.
+
 ## v0.19 — 30/11/2026
 
 Aprovado pelo Diretor em 29/11/2026 (M-006; texto proposto no [plano da spec 006](../../specs/006-homologacao/plan.md), aplicado na T10):

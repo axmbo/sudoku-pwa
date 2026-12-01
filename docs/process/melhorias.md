@@ -355,3 +355,9 @@ Formato:
 - **Recomendação: A**, pelo critério do §9.
 - Lugar de promoção: `PROCESSO.md` §6
 - Estado: **aprovada em 30/11/2026, alternativa A** (v0.18)
+
+## M-042 — Toda correção é revisada no PR (spec 006, PR #51, 30/11/2026)
+- Lição: as correções da revisão do PR #51 iriam para o merge sem que ninguém além do autor as visse.
+- Proposta (diff), `PROCESSO.md` §5: toda mudança que atende a um achado passa por nova revisão do delta antes do merge; revisão ignorada por inteiro não pede nova revisão.
+- Lugar de promoção: `PROCESSO.md` §5 (a skill `git-fluxo` aponta)
+- Estado: **aprovada em 30/11/2026** (pedido direto do Diretor; v0.20)

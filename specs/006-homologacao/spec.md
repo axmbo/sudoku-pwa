@@ -2,7 +2,7 @@
 
 - **Status:** aprovada
 - **Issue:** #40
-- **Autor:** `produto-ux` · **Aprovação do Diretor:** 29/11/2026
+- **Autor:** `produto-ux` · **Aprovação do Diretor:** 29/11/2026; limite de H2 e exceção do CA-006-04 em 01/12/2026
 - **Item do backlog:** B-11 · spec enxuta (decisão 21 de [estado](../../docs/estado.md))
 
 ## Problema e motivação
@@ -23,6 +23,7 @@ O Diretor ainda não tem como abrir uma versão parcial do jogo num celular real
 
 - **H1.** Como Diretor, quero que uma tag assinada por mim publique a versão em homologação, para avaliá-la em aparelho real sem passos manuais.
 - **H2.** Como Diretor, quero que nada seja publicado quando algo não confere, para confiar que o que avalio é o que assinei e que o endereço principal está protegido.
+  - Limite (Diretor, 01/12/2026): os critérios desta spec valem para o processo de publicação do projeto. Uma publicação feita por fora dele não é impedida e é risco aceito para a homologação, nas condições da [emenda do ADR 0009](../../docs/adr/0009-homologacao-no-github-pages.md#emenda-de-01122026-deploy-aceito-fora-do-environment). Ela pode trocar o site inteiro, inclusive o endereço principal, e assim desmentir também o que prometem os CA-006-05 a 11, 14, 20 a 25 e 27.
 - **H3.** Como pessoa que abre o endereço de homologação (por toque, teclado ou leitor de tela), quero jogar a versão marcada e saber qual é ela, para avaliá-la como um jogador a usaria.
 - **H4.** Como Diretor, quero manter as versões no ar até decidir retirá-las, para comparar e encerrar avaliações quando quiser.
 
@@ -46,6 +47,7 @@ O Diretor ainda não tem como abrir uma versão parcial do jogo num celular real
   - Dado um envio de trabalho sem tag de versão, inclusive a entrada de mudanças na linha principal
   - Quando o envio chega ao repositório
   - Então nenhuma versão é publicada nem alterada em homologação
+  - Exceção (Diretor, 01/12/2026): o critério vale para o processo de publicação do projeto. Um envio de trabalho que traga a própria publicação, por fora desse processo, consegue mudar o site: risco aceito para a homologação (limite de H2)
 - **CA-006-20** — Endereço próprio por versão
   - Dado uma ou mais versões publicadas
   - Quando uma versão com outro nome é publicada
@@ -233,6 +235,7 @@ O Diretor ainda não tem como abrir uma versão parcial do jogo num celular real
 | 14 | Nome após publicação que falhou | (a) nunca publicado, a tag pode ser refeita com o mesmo nome e outro conteúdo; o nome só fica preso ao publicar | 36 |
 | 15 | Divisão da spec | (a) decide-se no planejamento, com as tarefas contadas pelo arquiteto | — |
 | 16 | Falha depois de o site ir ao ar (planejamento) | o CA vale como estado final; aceita-se a janela até a reversão, e, se ela falhar, o resultado diz que o estado no ar não está confirmado | 11 |
+| 17 | Publicação por fora do processo do projeto (01/12/2026) | publicar a homologação agora, com o risco aceito e condições; barreira antes do endereço principal; os CA valem para o processo do projeto | 04 (e limite de H2) |
 
 A numeração segue a da conversa com o Diretor (9 a 12 são pendências fora da spec).
 

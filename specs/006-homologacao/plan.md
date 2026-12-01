@@ -113,7 +113,7 @@ Toda saída diferente de 0 e de 2 grava `stage`, `reason` e `detail`.
 Regras por operação:
 - `init`: a branch não pode existir; o estado no ar responde 404 ou é o resumo do registro vazio; senão falha. Cria a branch órfã no `confirm`.
 - `publish` e `retire`: branch ou registro ausente falha (4). Estado no ar igual ao do armazenamento, tentando até a janela de cache mais uma margem (6).
-- `restore`: pula a comparação com o ar; com `--expect`, recusa (4) armazenamento fora dos dois resumos. Manual, sem `--expect`; o resumo mostra os dois resumos. Ainda lê o `max-age` e observa a raiz: sem resposta numa das duas leituras, sai 6; resposta sem `max-age` não falha (vale 600 s).
+- `restore`: pula a comparação com o ar; com `--expect`, recusa (4) armazenamento fora dos dois resumos. Manual, sem `--expect`; o resumo da execução diz só o resultado, sem os resumos do registro: a comparação é feita antes do disparo, pelo [runbook](../../docs/runbooks/homologacao.md#restaurar) (decisão do Diretor de 30/11/2026, revisão r1 da 006b; débito [#49](https://github.com/axmbo/sudoku-pwa/issues/49)). Ainda lê o `max-age` e observa a raiz: sem resposta numa das duas leituras, sai 6; resposta sem `max-age` não falha (vale 600 s).
 - Prazo da conferência no ar: a janela de cache mais uma margem, porque o CDN pode servir resposta anterior.
 
 ### `store-branch.sh`

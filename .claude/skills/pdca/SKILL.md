@@ -15,6 +15,7 @@ Fontes: `PROCESSO.md` §8–9; definições de coluna em `docs/process/metricas.
 5. Grave uma linha por tarefa × agente em `metrics.csv` **antes** de começar; `limpeza_antes` = `sim`/`nao`.
 6. Reancore só com 2 ou mais tarefas consecutivas acima de 1,5× do provável, pela mediana das razões, não pela razão acumulada (M-026).
 7. Tarefa de reducer com propriedade e gerador estendido: pessimista = 4× o provável (M-026).
+8. Revisão (M-044): uma linha por spawn, gravada antes dele. Âncoras (006): `revisar` 340k; revisão do PR e cada rodada de delta 150k e 3 min; correção 235k. Ao planejar, conte `revisar`, a revisão do PR, uma rodada de delta e uma correção.
 
 ## Coletar o real (depois)
 1. Recorte o log `~/.claude/projects/<projeto>/<sessão>.jsonl` do commit anterior ao commit da tarefa.

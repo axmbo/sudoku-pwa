@@ -361,3 +361,46 @@ Formato:
 - Proposta (diff), `PROCESSO.md` §5: toda mudança que atende a um achado passa por nova revisão do delta antes do merge; revisão ignorada por inteiro não pede nova revisão.
 - Lugar de promoção: `PROCESSO.md` §5 (a skill `git-fluxo` aponta)
 - Estado: **aprovada em 30/11/2026** (pedido direto do Diretor; v0.20)
+- Origem das exceções (01/12/2026, M-046): "correção anterior ao PR é revisada com ele" e "registrar a revisão não é correção" vieram da redação, não do pedido; o Diretor as manteve em 30/11/2026.
+
+## M-043 — Manifestos preparados uma vez por parte (ciclo 07, 30/11/2026)
+- Lição: a 006b gastou 939,0k em 5 preparos do `curador-pdca` (161,9k a 206,5k cada, sem linha de estimativa; um deles escreveu a T08b), 21% do real da parte e 55% das cinco tarefas; com os 5 fechamentos (499,6k), o `curador-pdca` somou 1,44M contra 1,69M das tarefas. Motivo: o n3 da revisão do PR #46 mandou aplicar a M-040 e a M-038 "antes do RED", e a aplicação foi feita tarefa a tarefa. As leituras fora do manifesto não caíram (8,7 por linha em 6 linhas; 6,5 na 006a).
+- Proposta (diff), skill `implementar`, passo 1, acrescentar: "Não há preparo por tarefa. Regra que muda manifesto ou estimativa é aplicada num só spawn do `curador-pdca` a todas as tarefas pendentes da parte. Descoberta de tarefa anterior o Orquestrador passa como ponteiro (linhas de `notas.md`) no prompt. Novo spawn só para tarefa nova (M-031) ou mudança de escopo ou de arquivos, e com linha de estimativa em `metrics.csv`."
+- Custo: duas ou três linhas na skill (25 hoje, limite 80). Ganho: teto de ~0,6M numa parte como a 006b (T09 a T11: 609,9k), sem contar o spawn único, maior que um preparo simples (n/d). Risco: manifesto desatualizado e mais leituras fora (n/d).
+- Alternativas: **A** o diff. **B** manter o preparo por tarefa em `haiku` (mesmos tokens, preço menor, n/d; qualidade do manifesto não medida). **C** manter e só estimar a linha. **D** manter.
+- **Recomendação: A**, medindo as leituras fora na próxima spec.
+- Lugar de promoção: skill `implementar`
+- Estado: **aprovada em 01/12/2026**, alternativa A (v0.21)
+
+## M-044 — Estimar cada rodada de revisão e a correção (ciclo 07, 30/11/2026)
+- Lição: as revisões da 006b somaram 1,24M contra 245k estimados (5,06x): `revisar` 353,9k contra 210k (1,69x), revisão do PR 194,6k contra 35k (5,56x) e 690,8k sem estimativa (r2 155,5k, correção 259,2k, 2ª e 3ª do PR 276,2k).
+- Proposta (diff), skill `pdca`, "Estimar", item novo: "Revisão: uma linha por spawn, gravada antes dele. Âncoras (006): `revisar` 340k; revisão do PR e cada rodada de delta 150k e 3 min; correção 235k. Ao planejar, conte `revisar`, a revisão do PR, uma rodada de delta e uma correção."
+- Custo: três linhas na skill (51 de 80) e uma linha de métrica por spawn. Ganho: a estimativa do ciclo passa a incluir a parte que, na 006b, foi 28% do real; não reduz tokens. Âncoras de poucas amostras (correção: 2; delta: 3).
+- Alternativas: **A** o diff. **B** só trocar as âncoras de `revisar` e da revisão do PR, sem prever delta e correção (menos texto; deixa ~0,7M fora). **C** manter.
+- **Recomendação: A.**
+- Lugar de promoção: skill `pdca`
+- Estado: **aprovada em 01/12/2026**, alternativa A (v0.21)
+
+## M-045 — Bash de leitura do `revisor` (ciclo 07, 30/11/2026)
+- Lição: os 5 pareceres da 006b registram Bash além de `git` e `npm run check` (`ls`, `grep`, `awk`, `head`, `gh` de leitura), contra a instrução; nada foi gravado. A revisão do PR precisa de `gh`, que o texto não admite.
+- Proposta (diff), `.claude/agents/revisor.md`, "Entradas": "Bash só para `git` e `npm run check`." → "Bash só para leitura (`git` e `gh` sem escrita; `ls`, `grep`, `wc`, `head`, sem redirecionamento) e `npm run check`; para ler arquivo e buscar, prefira Read, Grep e Glob."
+- Custo: uma linha. Ganho: instrução que pode ser cumprida e ressalva que deixa de se repetir; tokens n/d. Contra: afrouxa uma restrição; a garantia de só leitura continua sendo texto e as regras de permissão.
+- Alternativas: **A** o diff. **B** manter a restrição e repeti-la no prompt, com `gh` de leitura (já falhou: a r2 descumpriu com a instrução). **C** hook `PreToolUse` que barre o que sair da lista (garante; custo n/d, tarefa do `devsecops` com conferência do formato, regra de ouro 13).
+- **Recomendação: A**; C só se houver escrita indevida.
+- Lugar de promoção: agente `revisor`
+- Estado: **aprovada em 01/12/2026**, alternativa A (v0.21)
+
+## M-046 — Fecha a regra de revisão das correções (issue #52; retro da 006, 30/11/2026)
+- Lição: a regra da v0.20 (M-042) não diz como as revisões de correção contam nas 3 rodadas, o registro não distingue o pedido do Diretor das duas exceções da redação, o alcance omite conserto de CI e defeito visto pelo autor, e não diz o efeito de ignorar achado ([parecer](../../specs/006-homologacao/revisao-pr51-r3.md), achados 1 a 3). A 006b teve 5 revisões, só a r1 reprovada.
+- (1) Contagem. **A** só a rodada que não atinge o critério soma no teto, loop e PR juntos: a 006b contaria 1; o teto continua; rodadas aprovadas com correção não têm limite (acabam sem achado ou com o Diretor ignorando; ~150k cada). **B** toda revisão soma: teto rígido; a 006b (5) teria disparado o G1 (opus) e a escalada com tudo aprovado. **C** 3 no loop e 3 no PR: simples; até 6 e as aprovadas ainda contam. **Recomendação: A.**
+- (2) Exceções. **A** manter as duas e registrar a origem (acrescentadas na redação, mantidas pelo Diretor em 30/11/2026) em M-042 e no CHANGELOG: sem mudança de comportamento. **B** retirá-las: fiel à letra do pedido; registrar parecer passaria a pedir revisão, sem fim, e correção anterior ao PR ganharia rodada própria (~150k). **Recomendação: A.**
+- (3) Alcance. **A** toda mudança enviada depois de aberto o PR, salvo o registro: cobre CI vermelho e defeito do autor, como em "toda correção"; custa uma rodada também em ajuste pequeno (mudanças juntadas num envio pagam uma só). **B** só código, teste, regra e runbook: mais barata; fronteira discutível. **C** só achado de revisão, dito no texto: custo zero; correção sem revisor. **Recomendação: A.**
+- (4) Ignorar. **A** só o Diretor ignora, e isso não muda o critério de saída. **B** deixar o critério à decisão do Diretor, registrada: flexível; esvazia o gate. **Recomendação: A.**
+- Proposta (diff, nas recomendadas), `PROCESSO.md` §5, "Loop de revisão":
+  - "Máximo de **3 rodadas**; a 3ª sem sair" → "Máximo de **3 rodadas reprovadas** por parte (as que não atingem o critério de saída, no loop ou no PR; rodada aprovada não conta); a 3ª reprovada"; o resto da linha fica.
+  - Item "Toda correção", texto novo: "**Toda correção é revisada no PR, sempre.** Toda mudança enviada depois de aberto o PR (achado de revisão de qualquer origem ou severidade, CI vermelho ou defeito visto pelo autor; em código, teste, documento ou corpo do PR) passa por nova revisão do `revisor`, só do delta, antes do merge, também quando o achado é atendido em parte. Só o Diretor decide ignorar achado; revisão ignorada por inteiro, sem mudança, não pede outra, e ignorar não muda o critério de saída. Correção feita antes de o PR existir é revisada com ele, sem dispensar a rodada do loop que o critério de saída exigir. Registrar a própria revisão (parecer, métricas, estado) não é correção, salvo quando é a mudança que atende a um achado."
+  - Skill `revisao`, "Critério de saída": "Máximo de 3 rodadas; a 3ª sem sair" → "Máximo de 3 rodadas reprovadas (contagem em `PROCESSO.md` §5); a 3ª". Skill `revisar`, passo 6: "A 3ª rodada sem sair" → "A 3ª rodada reprovada". Skill `consulta`, G1: "a rodada 3 não saiu do loop" → "a 3ª rodada reprovada" e "na 4ª" fica.
+  - `CHANGELOG-processo.md`, versão nova: os quatro pontos e a origem das exceções; em M-042, uma linha com a mesma origem. A entrada v0.20 não é reescrita. A issue #52 fecha no PR que aplicar.
+- Custo: poucas linhas, sem teste; tokens só os das rodadas que o alcance (3A) acrescentar (n/d). Ganho: teto e alcance sem ambiguidade.
+- Lugar de promoção: `PROCESSO.md` §5 (skills `revisao`, `revisar` e `consulta` apontam)
+- Estado: **aprovada em 01/12/2026**, alternativa A (v0.21)

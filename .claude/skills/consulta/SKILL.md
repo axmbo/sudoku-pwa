@@ -10,7 +10,7 @@ Regra: `PROCESSO.md` §1, "Escalonamento ao consultor" (M-028). O Orquestrador c
 
 ## Quando acionar
 **Gatilhos objetivos (obrigatórios)**, disparados nas skills de etapa:
-- **G1** (`revisar`): a rodada 3 não saiu do loop. Consulte antes de escalar na 4ª; o parecer vai no relatório ao Diretor.
+- **G1** (`revisar`): a 3ª rodada reprovada. Consulte antes de escalar na 4ª; o parecer vai no relatório ao Diretor.
 - **G2** (`implementar`, CI): a mesma falha persiste depois de 2 tentativas de correção.
 - **G3** (`analisar`, `implementar`, `revisar`): agentes divergem (ex.: `revisor` × `arquiteto`, `dev` × `eng-testes`) e a spec ou o plano não resolvem.
 - **G4** (`planejar`): ADR novo ou mudança em ADR aceito que crie dependência tecnológica relevante ou toque os princípios 5 a 8 da constituição, antes de levá-lo ao Diretor.

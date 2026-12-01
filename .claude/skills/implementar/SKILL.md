@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Pré-requisito: análise de consistência `ok` em `tasks.md`.
 
-1. Leia só a tarefa em `tasks.md`. Passe o **manifesto** dela a cada agente, nunca o conteúdo.
+1. Leia só a tarefa em `tasks.md`. Passe o **manifesto** dela a cada agente, nunca o conteúdo. Não há preparo por tarefa. Regra que muda manifesto ou estimativa é aplicada num só spawn do `curador-pdca` a todas as tarefas pendentes da parte. Descoberta de tarefa anterior o Orquestrador passa como ponteiro (linhas de `notas.md`) no prompt. Novo spawn só para tarefa nova (M-031) ou mudança de escopo ou de arquivos, e com linha de estimativa em `metrics.csv` (M-043).
 2. Tarefa com `tdd: sim`:
    1. `eng-testes` escreve o(s) teste(s), confirma a falha certa (`PROCESSO.md` §6, "Motivo do vermelho"), commita `test(...)`.
    2. `dev` implementa até o verde, commita; refatora se houver o que melhorar.

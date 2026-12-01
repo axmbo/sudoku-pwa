@@ -2,6 +2,15 @@
 
 Toda mudança aprovada em regra (`PROCESSO.md`, `CLAUDE.md`, constituição, skills, agentes) entra aqui com versão. Mudanças vêm de candidatas aprovadas em [melhorias.md](melhorias.md).
 
+## v0.21 — 01/12/2026
+
+Aprovado pelo Diretor em 01/12/2026, na retro do ciclo 07 (M-043 a M-046, todas na alternativa A, [melhorias.md](melhorias.md)):
+
+- M-043: skill `implementar`, passo 1: manifestos preparados uma vez por parte, sem preparo por tarefa.
+- M-044: skill `pdca`: uma linha de estimativa por spawn de revisão, com âncoras de `revisar`, delta e correção.
+- M-045: agente `revisor`: Bash só para leitura (`git` e `gh` sem escrita, utilitários sem redirecionamento) e `npm run check`.
+- M-046 ([#52](https://github.com/axmbo/sudoku-pwa/issues/52)): `PROCESSO.md` §5: só rodada reprovada soma no teto de 3, loop e PR juntos (skills `revisao`, `revisar` e `consulta` apontam); toda mudança enviada depois de aberto o PR é revisada; só o Diretor ignora achado, sem mudar o critério de saída. Das exceções da v0.20, duas vieram da redação, não do pedido do Diretor, que as manteve em 30/11/2026: correção anterior ao PR é revisada com ele; registrar a revisão não é correção.
+
 ## v0.20 — 30/11/2026
 
 Determinado pelo Diretor em 30/11/2026, depois da revisão do [PR #51](https://github.com/axmbo/sudoku-pwa/pull/51) (M-042, [melhorias.md](melhorias.md)):

@@ -10,6 +10,7 @@ Aprovado pelo Diretor em 01/12/2026, na retro do ciclo 07 (M-043 a M-046, todas 
 - M-044: skill `pdca`: uma linha de estimativa por spawn de revisão, com âncoras de `revisar`, delta e correção.
 - M-045: agente `revisor`: Bash só para leitura (`git` e `gh` sem escrita, utilitários sem redirecionamento) e `npm run check`.
 - M-046 ([#52](https://github.com/axmbo/sudoku-pwa/issues/52)): `PROCESSO.md` §5: só rodada reprovada soma no teto de 3, loop e PR juntos (skills `revisao`, `revisar` e `consulta` apontam); toda mudança enviada depois de aberto o PR é revisada; só o Diretor ignora achado, sem mudar o critério de saída. Das exceções da v0.20, duas vieram da redação, não do pedido do Diretor, que as manteve em 30/11/2026: correção anterior ao PR é revisada com ele; registrar a revisão não é correção.
+- Revisão do [PR #53](https://github.com/axmbo/sudoku-pwa/pull/53) (corrigir aprovado pelo Diretor em 01/12/2026): lista reservada do `PROCESSO.md` §1 alinhada ao §5 (ignorar achado de qualquer severidade é do Diretor); descrição do `curador-pdca` ajustada à M-043; `rodadas_revisao` conta todas as rodadas (`metricas.md`).
 
 ## v0.20 — 30/11/2026
 

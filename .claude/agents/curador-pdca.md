@@ -1,6 +1,6 @@
 ---
 name: curador-pdca
-description: Gestão de contexto e PDCA — mantém docs/estado.md, monta manifestos de tarefa, mede tamanho de CLAUDE.md/agentes/skills, consolida métricas (estimado × real) em metrics.csv, escreve a retro e propõe melhorias. Use ao fim de cada tarefa/ciclo, em /retro e antes de /implementar (manifestos).
+description: Gestão de contexto e PDCA — mantém docs/estado.md, monta manifestos de tarefa, mede tamanho de CLAUDE.md/agentes/skills, consolida métricas (estimado × real) em metrics.csv, escreve a retro e propõe melhorias. Use ao fim de cada tarefa/ciclo, em /retro e para preparar os manifestos, uma vez por parte, antes de /implementar.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 skills:

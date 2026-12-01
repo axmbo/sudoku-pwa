@@ -147,6 +147,8 @@ A execução só termina depois da janela de cache (cerca de 10 min), e a fila f
 curl -sS -o /dev/null -w '%{http_code}\n' "$BASE/hml/$TAG/"   # 404
 ```
 
+A retirada não impede nova publicação: [reexecutar qualquer job da `release`](#repetir-ou-publicar-de-novo) dessa tag pode devolver a versão ao ar.
+
 ### Retirada não concluída
 
 **Numa execução `homologação: retirar <tag>`, qualquer recusa ou falha significa que a retirada não foi concluída**, mesmo que o resumo diga só "pedido recusado" ou "falha" seguido de "Nada novo foi publicado". Só "retirada concluída" encerra o pedido.
@@ -167,6 +169,8 @@ Vale para tentativa que falhou e para versão retirada que deve voltar (mesmo no
 git push origin ":refs/tags/$TAG"
 git push origin "refs/tags/$TAG"     # a tag local continua a mesma
 ```
+
+**Cuidado ao reexecutar a `release` com qualquer outro fim** (por exemplo, só o job `measure`, para medir de novo): trate como pedido de publicação. O `pages.yml` dispara de novo, e o registro aceita uma versão retirada com o mesmo commit. Antes, confira no [registro](#consultar) se a versão está `retired`; se ela deve ficar fora do ar, não reexecute. Não confirmado no GitHub: esse novo disparo e, na reexecução parcial, se a lista de jobs traz os não reexecutados (sem eles, o pedido falha com `tag-job-failed`).
 
 Nome que **nunca** foi publicado pode ser refeito com outro commit (apague a tag local e a remota e crie outra). Nome já publicado com outro commit é recusado.
 
@@ -193,7 +197,7 @@ Repõe no ar o que o armazenamento diz que está no ar. Não muda o registro.
    curl -sS https://sudoku.axmbo.dev/hml/state.sha256; echo
    ```
 
-4. Se algo não bater com o que você pediu, **não restaure**: vá para [Emergência](#emergência).
+4. Se algo não bater com o que você pediu, **não siga para o passo 5**: vá para [Registro errado](#registro-errado).
 5. Dispare:
 
    ```bash
@@ -201,6 +205,28 @@ Repõe no ar o que o armazenamento diz que está no ar. Não muda o registro.
    ```
 
 Esperado: "Resultado: site restaurado.", `state.sha256` igual ao armazenado, versões `online` com 200 e retiradas com 404.
+
+### Registro errado
+
+O registro está errado se marca `online` o que não deve estar no ar, omite o que deveria estar, ou o histórico traz escrita que você não pediu. Não há operação que edite o registro: pelos comandos, ele só muda quando `iniciar`, publicar ou retirar conclui. Nada desta seção foi confirmado no GitHub.
+
+Compare os dois resumos (passo 3 acima):
+
+- **Iguais** (o ar é o que o registro diz): [retire](#retirar) a versão indesejada. Não restaure nem despublique.
+- **Diferentes, ou site despublicado:** publicar e retirar falham com `live-state-diverged`. A volta é restaurar, que **põe no ar a versão indesejada** até a retirada dela ser aplicada (mais a janela de cache). Só se você aceitar essa exposição:
+  1. dispare `restaurar` (passo 5) e espere terminar: a fila não garante ordem;
+  2. repita o passo 3, mesmo que a execução tenha falhado (com `url-check-failed`, o site pode já estar no ar); se os resumos continuarem diferentes, veja o motivo no resumo da execução antes de repetir;
+  3. com os resumos iguais, [retire](#retirar) cada versão indesejada, uma por vez.
+
+Depois, versão que faltava (ausente ou `retired`) pode ser [publicada de novo](#repetir-ou-publicar-de-novo). Nome preso no registro a um commit errado não se solta: retire-o, se estiver no ar, e publique com outro nome.
+
+**Sem saída pelos comandos** quando:
+
+- você não aceita a exposição;
+- restaurar falha com `provenance` (com o ar diferente ou despublicado, não há como retirar a versão citada);
+- a falha é `storage-corrupt` ou `storage-missing`: publicar, retirar e restaurar param nela, e, com a `gh-pages` ainda presente, `iniciar` também recusa.
+
+Nesses casos, pare: não envie tag nem edite a `gh-pages`; se o que está no ar precisa sair, [despublique](#emergência) e deixe assim. Leve ao agente o resumo da execução e o histórico (passo 2). Este runbook não tem procedimento para corrigir a `gh-pages` à mão: depende de decisão sua.
 
 ## Conferir a proveniência
 
@@ -241,7 +267,7 @@ Use quando o site precisa sair do ar já, ou quando publicar e retirar falham e 
 - Falha de proveniência (`provenance`) que cita uma versão no ar bloqueia publicações e retiradas das **outras**. Tente primeiro retirar a versão citada: a que sai não é reconferida.
 - Se a causa for indisponibilidade da API ou limite de requisições, espere e peça de novo. Cada operação confere o atestado de todos os arquivos de todas as versões no ar; com muitas versões, o tempo do job (30 min no `prepare`) ou o limite da API pode estourar (não medido). Nada é publicado nesse caso. Retirar versões reduz a conferência, mas a própria retirada confere as que ficam.
 - Despublicar tudo: repositório → Settings → Pages → no menu de três pontos junto de "Your site is live at", **"Unpublish site"** ([documentação](https://docs.github.com/en/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site), consultada em 30/11/2026; posição exata na tela não confirmada). Tira do ar a raiz e todas as versões; a `gh-pages` fica. **Mantenha** o `TXT` de verificação do domínio.
-- Para voltar: confira o registro e [restaure](#restaurar). Não confirmado: se o domínio e o "Enforce HTTPS" permanecem após despublicar (confira a tela) e se o primeiro `restaurar` passa. Se falhar com "raiz mudou" (mesma hipótese de [Iniciar](#iniciar)), confira o site e restaure mais uma vez.
+- Para voltar: faça os passos 1 e 2 de [Restaurar](#restaurar) (no 3, o endereço responde 404). Se tudo bater, passo 5; se não, [Registro errado](#registro-errado). Não confirmado: se o domínio e o "Enforce HTTPS" permanecem após despublicar (confira a tela) e se o primeiro `restaurar` passa. Se falhar com "raiz mudou" (mesma hipótese de [Iniciar](#iniciar)), confira o site e restaure mais uma vez.
 - Execução presa na fila ou travada: cancele-a na página dela e confira o site antes de nova operação.
 
 ## Quando houver defeito
@@ -332,7 +358,7 @@ git tag -d "$TAG"
 | P5 | segunda publicação: a primeira fica igual e o deploy substitui o site como suposto | 15 | correção por PR |
 | P6 | cache na retirada, raiz, rede no domínio, Android, TalkBack, janela anônima | 18, 21, 7, 8, 10, 5 | correção por PR |
 
-**P3, reexecução (passo 16).** Faça as duas, esperando cada execução `homologação v0.0.0-prova.1` terminar:
+**P3, reexecução (passo 16).** Faça as duas com `prova.1` no ar ([retirada, ela poderia voltar](#repetir-ou-publicar-de-novo)), esperando cada execução `homologação v0.0.0-prova.1` terminar:
 
 1. Na execução `release` de `prova.1`, reexecute **só o job `measure`** (ícone ao lado do job). Esperado: "a versão já estava no ar; nada mudou". Se vier "falha" com `tag-job-failed`, a lista de jobs da API não traz os não reexecutados.
 2. Reexecute **todos os jobs** da mesma execução. Esperado: o mesmo "nada mudou". Se o `build` falhar por artefato `site` repetido, o resumo diz falha e nada muda.

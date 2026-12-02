@@ -138,7 +138,7 @@ A checagem do autor no disparo manual fica para a barreira C; a detecção agend
 
 ## Pontos não confirmados
 
-Persistência de um service worker plantado na raiz e o alcance dele sobre o endereço principal (não testado); apps com escrita no repositório (a listar; deploy keys: nenhuma na revisão do PR #54, 01/12/2026); `max-age` do Pages e limpeza do CDN a cada deploy; deploy substituir o site inteiro de forma atômica; `workflow_run` disparar de novo em reexecução (a doc só exclui isso para o tipo `requested`); `source-ref` e `source-digest` com tag anotada; permissão mínima para verificar atestado no workflow; maior valor aceito em `--limit` e requisições por verificação; retenção dos atestados; regra padrão do environment `github-pages`; cabeçalhos próprios no Pages; se o token dos agentes (escopo `repo`, entre outros) muda environment e rulesets.
+Persistência de um service worker plantado na raiz e o alcance dele sobre o endereço principal (não testado); apps com escrita no repositório (resolvido em 01/12/2026: um único, o Codex, suspenso pelo Diretor; deploy keys: nenhuma; [runbook](../runbooks/homologacao.md#antes-da-primeira-tag)); `max-age` do Pages e limpeza do CDN a cada deploy; deploy substituir o site inteiro de forma atômica; `workflow_run` disparar de novo em reexecução (a doc só exclui isso para o tipo `requested`); `source-ref` e `source-digest` com tag anotada; permissão mínima para verificar atestado no workflow; maior valor aceito em `--limit` e requisições por verificação; retenção dos atestados; regra padrão do environment `github-pages`; cabeçalhos próprios no Pages; se o token dos agentes (escopo `repo`, entre outros) muda environment e rulesets.
 
 ## Fontes (consultadas em 29/11/2026)
 

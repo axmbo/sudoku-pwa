@@ -287,3 +287,4 @@ fase-1,006,revisar-pr-prova-p1,revisor,claude-sonnet-5-5,nao,100000,150000,20000
 fase-1,006,revisar-pr-prova-p1-fix,arquiteto,claude-sonnet-5-5,nao,150000,235000,300000,,,,12,137892,11173,465941,149077,n/d,,1.5,,,,,,,,,M-044: âncora de correção; achados 1 a 6 do PR 54 | agente retomado; diferença do mesmo log
 fase-1,006,revisar-pr-prova-p1-r2,revisor,claude-sonnet-5-5,nao,100000,150000,200000,2,3,5,12,93042,13856,226509,106910,n/d,,1.7,,2,0,0,1,,,,"M-044: delta do PR 54 | agent-a8ff1c2a901b27fde; saiu, 3 nit"
 fase-1,006,revisar-pr-audit,revisor,claude-sonnet-5-5,nao,100000,150000,200000,2,3,5,20,89991,19604,453319,109615,n/d,,5.8,,1,0,0,0,,,,"M-044: revisão do PR do audit | agent-ac89267faa04ba6d6; saiu, 1 nit"
+fase-1,006,revisar-pr-passo-11,revisor,claude-sonnet-5-5,nao,100000,150000,200000,2,3,5,,,,,,,,,,,,,,,,,M-044: revisão do PR do passo 11
